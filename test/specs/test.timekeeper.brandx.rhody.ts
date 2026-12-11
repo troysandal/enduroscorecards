@@ -1,4 +1,4 @@
-import raceData from '../fixtures/2026-little-rhody-brandx.json' with { type: 'json' };
+import raceData from '../fixtures/races/20260719_NETRA_BrandX_LITTLE RHODY.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest'
 import { TimeKeeperEnduro, Secret, Known, Emergency, ScoreFormat } from '../../src/models/timekeeper'
 import { ScoreKeeper } from '../../src/lib/scoring/timekeeper.scoring';
