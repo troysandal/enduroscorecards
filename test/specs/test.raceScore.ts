@@ -37,14 +37,22 @@ describe('scoreSummary (time keeper)', () => {
     const summary = scoreSummary(tk([check(CheckpointTypes.Known, 200)]))
     expect(summary.disqualified).toBe(true)
     expect(summary.label).toContain('Disqualified')
-    expect(summary.text).toMatch(/^\d+\(\d+\)$/)
+    expect(summary.text).toContain('--(---)')
   })
 
-  it('is empty with no checks, or only dropped or blank checks', () => {
-    const cards = [[], [check(CheckpointTypes.Known, 5, 0, true)], [check(CheckpointTypes.Secret, NaN, NaN)]]
-    for (const checkpoints of cards) {
-      expect(scoreSummary(tk(checkpoints))).toMatchObject({ text: '--(---)', empty: true, label: 'No score yet' })
-    }
+  it('is empty with no checks', () => {
+    expect(scoreSummary(tk([])))
+      .toMatchObject({ text: '--(---)', empty: true, label: 'No score yet' })
+  })
+
+  it('single dropped check is valid 0 point race', () => {
+    expect(scoreSummary(tk([check(CheckpointTypes.Known, 5, 0, true)])))
+      .toMatchObject({ text: '0(0)', empty: false, label: 'Score 0 points, 0 emergency points' })
+  })
+
+  it('is empty with invalid checks', () => {
+    expect(scoreSummary(tk([check(CheckpointTypes.Secret, NaN, NaN)])))
+      .toMatchObject({ text: '--(---)', empty: true, label: 'No score yet' })
   })
 
   it('shows a perfect score as 0(0)', () => {

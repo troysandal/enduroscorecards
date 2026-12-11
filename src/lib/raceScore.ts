@@ -29,18 +29,30 @@ export function scoreSummary(race: Race): ScoreSummary {
 function noScore(text: string): ScoreSummary {
   return { text, label: 'No score yet', empty: true, disqualified: false }
 }
-
+// @todo - this is a mess, it was based on weird assumptions like an empty
+// race is not disualified (1 Known, 200 min late). It also can't tell when a
+// race has no score because scoring returns 0 (we'll fix that in the same PR as this)
 function timeKeeperSummary(race: TimeKeeperRace): ScoreSummary {
-  const { points, emergencyPoints, disqualified, nonDroppedChecks } = ScoreKeeper.scoreEnduro(race.timeCard)
-  if (nonDroppedChecks === 0) return noScore('--(---)')
+  const { points, emergencyPoints, disqualified, scoredChecks } = ScoreKeeper.scoreEnduro(race.timeCard)
   const spoken = `${plural(points, 'point')}, ${plural(emergencyPoints, 'emergency point')}`
-  return {
-    text: `${points}(${emergencyPoints})`,
-    timeKeeper: { points, emergencyPoints },
-    label: disqualified ? `Disqualified, ${spoken}` : `Score ${spoken}`,
-    empty: false,
+  let label = ""
+  if (scoredChecks === 0) {
+    label = `No score yet${disqualified ? ' Disqualified' : ''}`
+  } else if (disqualified) {
+    label = `Disqualified, ${spoken}`
+  } else {
+    label = `Score ${spoken}`
+  }
+  const result: ScoreSummary = {
+    text: scoredChecks === 0 ? '--(---)' : `${points}(${emergencyPoints})`,
+    label,
+    empty: scoredChecks === 0 && !disqualified,
     disqualified,
   }
+  if (scoredChecks !== 0) {
+    result.timeKeeper = { points, emergencyPoints }
+  }
+  return result
 }
 
 function sprintSummary(race: SprintRace): ScoreSummary {

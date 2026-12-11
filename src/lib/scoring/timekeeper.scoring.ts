@@ -21,8 +21,8 @@ export { type Score } from "./timekeeper.scoring.base"
  * Scores a time keeping enduro of a given format.  Every checkpoint is scored 
  * to our best ability.  When a checkpoint has invalid minutes or seconds a 
  * score of 0 is still returned and `score.invalid=true`.  For dropped checks
- * a score is still produced but for enduros where the rider minute changes
- * this can produce wonky numbers so display as you see fit.
+ * a score is still produced but not included in the totals. Totals are computed
+ * up to the last check before a DQ checkpoint.
  */
 export class ScoreKeeper {
     private static checkToScoring(format: ScoreFormat, check: Checkpoint): CheckScoring {
@@ -70,15 +70,19 @@ export class ScoreKeeper {
             return score
         })
 
-        // Compute Overall Totals
-        const validChecks = checkScores.filter((check) => !check.dropped && !check.invalid)
+        // Compute Overall Totals - Skip DQ and later checks. Dropped are counted
+        // as marked but are not included in the score.  
+        const validChecks = checkScores.filter((check) => !check.invalid)
+        const dqIndex = validChecks.findIndex((check) => check.disqualified && !check.dropped)
+        const dq = dqIndex !== -1
+        const scoredChecks = dq ? validChecks.slice(0, dqIndex) : validChecks
         
         return {
-            points:           validChecks.reduce((p, c) => (p + c.points), 0),
-            emergencyPoints:  validChecks.reduce((p, c) => (p + c.emergencyPoints), 0),
-            disqualified:     validChecks.some((c) => c.disqualified),
+            points:           scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.points)), 0),
+            emergencyPoints:  scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.emergencyPoints)), 0),
+            disqualified:     dq,
             checkScores,
-            nonDroppedChecks: checkScores.reduce((p, c) => (p + ((c.invalid || c.dropped) ? 0 : 1)), 0)
+            scoredChecks: scoredChecks.length
         }
     }
 }

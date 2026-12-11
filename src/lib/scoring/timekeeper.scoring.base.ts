@@ -19,7 +19,7 @@ export type ScoreCard = {
     emergencyPoints: number
     disqualified: boolean
     checkScores: Score[]
-    nonDroppedChecks: number
+    scoredChecks: number
 }
 
 export interface ScoreContext {

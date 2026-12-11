@@ -56,17 +56,17 @@ describe('BrandX Time Keeper Enduros', async () => {
         expect(score.checkScores[1]?.invalid).to.be.true
     })
 
-    it('Does not include dropped or invalid checks', () => {
+    it('Does not include invalid checks', () => {
         const enduro = new BrandXEnduro(17)
         enduro.checkpoints.push(new Secret(NaN))
         enduro.checkpoints.push(new Secret(18, true))
         enduro.checkpoints.push(new Secret(7))
         
         const score = enduro.score
-        expect(score.points).to.equal(47)
+        expect(score.points).to.equal(0)
         expect(score.checkScores[0]?.invalid).to.be.true
         expect(score.checkScores[1]?.dropped).to.be.true
-        expect(score.nonDroppedChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(1)
     })
 
     it('Throws on unknown checkpoint type or format', () => {
@@ -94,7 +94,7 @@ describe('BrandX Time Keeper Enduros', async () => {
         const score = enduro.score
         expect(score.points).to.equal(0)
         expect(score.checkScores.length).to.equal(2)
-        expect(score.nonDroppedChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(2)
         expect(score.disqualified).to.be.false
 
         enduro.checkpoints = [ new Secret(11) ]

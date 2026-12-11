@@ -39,7 +39,7 @@ describe('AMA Time Keeper Enduro', () => {
         expect(score.points).to.equal(0)
         expect(score.emergencyPoints).to.equal(0)
         expect(score.disqualified).to.be.false
-        expect(score.nonDroppedChecks).to.equal(0)
+        expect(score.scoredChecks).to.equal(0)
         expect(score.checkScores[0]?.invalid).to.be.true
         expect(score.checkScores[1]?.invalid).to.be.true
     })
@@ -54,7 +54,7 @@ describe('AMA Time Keeper Enduro', () => {
         expect(score.checkScores[1]?.invalid).to.be.true
     })
 
-    it('Does not include dropped or invalid checks', () => {
+    it('Does not include invalid checks', () => {
         const enduro = new TimeKeeperEnduroTest(17)
         enduro.checkpoints.push(new Secret(NaN))
         enduro.checkpoints.push(new Secret(18, true))
@@ -64,7 +64,7 @@ describe('AMA Time Keeper Enduro', () => {
         expect(score.points).to.equal(47)
         expect(score.checkScores[0]?.invalid).to.be.true
         expect(score.checkScores[1]?.dropped).to.be.true
-        expect(score.nonDroppedChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(2)
     })
 
     it('Throws on unknown checkpoint type or format', () => {
@@ -115,8 +115,33 @@ describe('AMA Time Keeper Enduro', () => {
         const score = enduro.score
         expect(score.points).to.equal(0)
         expect(score.checkScores.length).to.equal(2)
-        expect(score.nonDroppedChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(2)
         expect(score.disqualified).to.be.false
+    })
+
+    it("does not disqualify dropped DQs", () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints = [
+            new Known(200)
+        ]
+        expect(enduro.points).to.equal(0)
+        expect(enduro.disqualified).to.be.true
+
+        enduro.checkpoints[0]!.drop = true
+        expect(enduro.points).to.equal(0)
+        expect(enduro.disqualified).to.be.false
+        expect(enduro.score.scoredChecks).to.eq(1)
+    })
+
+    it("counts dropped checks", () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints = [
+            new Secret(18),
+            new Secret(20, true),
+            new Secret(17)
+        ]
+        expect(enduro.points).to.equal(1)
+        expect(enduro.score.scoredChecks).to.eq(3)
     })
 
     describe('Start Controls', () => {

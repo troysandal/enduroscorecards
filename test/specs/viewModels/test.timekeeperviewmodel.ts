@@ -84,7 +84,7 @@ describe("TimeKeeperViewModel", () => {
           "invalid": true,
           "points": 0,
         }],
-        nonDroppedChecks: 0,
+        scoredChecks: 0,
       })
     })
   })

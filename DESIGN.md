@@ -10,7 +10,7 @@ Rules for the mobile UI. Values (colors, sizes, radii) live in `src/app.css` and
 
 ## Color and theme
 - Follow the system light/dark setting. There is no in-app theme override.
-- Colors come from the tokens in `src/app.css` (`background`, `foreground`, `card`, `header` (title bar on Home and Edit: card in light, solid black in dark), `primary`, `emergency` (emergency points, in the score footer and on Home), `secondary`, `muted`, `muted-foreground`, `accent`, `border`, `ring`, each with a `-foreground` pair where one exists). Use the Tailwind utilities generated from them (`bg-card`, `text-muted-foreground`, …).
+- Colors come from the tokens in `src/app.css` (`background`, `foreground`, `card`, `header` (title bar on Home and Edit: card in light, solid black in dark), `primary`, `emergency` (emergency points in the Edit score footer; Home shows them in the plain score color), `secondary`, `muted`, `muted-foreground`, `accent`, `border`, `ring`, each with a `-foreground` pair where one exists). Use the Tailwind utilities generated from them (`bg-card`, `text-muted-foreground`, …).
 - Do not hard-code hex values or Tailwind palette colors (`bg-white`, `text-gray-500`) in components. A hard-coded color will not flip in dark mode. Existing ones are removed as each screen is restyled (spec step 10).
 - Scanned time-card photos are shown as-is in both themes.
 - `index.html` carries one `theme-color` meta per scheme; keep them in step with the `background` token.
