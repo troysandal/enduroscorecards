@@ -50,9 +50,9 @@ describe('scoreSummary (time keeper)', () => {
       .toMatchObject({ text: '0(0)', empty: false, label: 'Score 0 points, 0 emergency points' })
   })
 
-  it('is empty with invalid checks', () => {
+  it('is DQ with a blank check', () => {
     expect(scoreSummary(tk([check(CheckpointTypes.Secret, NaN, NaN)])))
-      .toMatchObject({ text: '--(---)', empty: true, label: 'No score yet' })
+      .toMatchObject({ text: '--(---)', empty: false, disqualified: true })
   })
 
   it('shows a perfect score as 0(0)', () => {

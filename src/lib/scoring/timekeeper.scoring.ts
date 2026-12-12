@@ -72,10 +72,11 @@ export class ScoreKeeper {
 
         // Compute Overall Totals - Skip DQ and later checks. Dropped are counted
         // as marked but are not included in the score.  
-        const validChecks = checkScores.filter((check) => !check.invalid)
-        const dqIndex = validChecks.findIndex((check) => check.disqualified && !check.dropped)
+        // Invalid checks are excluded from totals but can still DQ the card.
+        const dqIndex = checkScores.findIndex((check) => check.disqualified && !check.dropped)
         const dq = dqIndex !== -1
-        const scoredChecks = dq ? validChecks.slice(0, dqIndex) : validChecks
+        const beforeDQ = dq ? checkScores.slice(0, dqIndex) : checkScores
+        const scoredChecks = beforeDQ.filter((check) => !check.invalid)
         
         return {
             points:           scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.points)), 0),

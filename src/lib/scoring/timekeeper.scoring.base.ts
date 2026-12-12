@@ -54,6 +54,9 @@ export abstract class CheckScoring {
         if (isNaN(this.check.minute) || isNaN(this.check.seconds) ||
             isNaN(context.currentMinute) || isNaN(context.startingMinute)) {
             score.invalid = true
+            // A check with no time entered can't be verified, so it DQs.
+            // A missing rider minute is just an unfinished card, not a DQ.
+            score.disqualified = isNaN(this.check.minute) || isNaN(this.check.seconds)
         }
         else {
             score = this.scoreImpl(context)

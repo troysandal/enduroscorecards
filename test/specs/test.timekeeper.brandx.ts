@@ -56,17 +56,18 @@ describe('BrandX Time Keeper Enduros', async () => {
         expect(score.checkScores[1]?.invalid).to.be.true
     })
 
-    it('Does not include invalid checks', () => {
+    it('Blank check minute disqualifies and stops scoring', () => {
         const enduro = new BrandXEnduro(17)
         enduro.checkpoints.push(new Secret(NaN))
         enduro.checkpoints.push(new Secret(18, true))
         enduro.checkpoints.push(new Secret(7))
         
         const score = enduro.score
+        expect(score.disqualified).to.be.true
         expect(score.points).to.equal(0)
         expect(score.checkScores[0]?.invalid).to.be.true
         expect(score.checkScores[1]?.dropped).to.be.true
-        expect(score.scoredChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(0)
     })
 
     it('Throws on unknown checkpoint type or format', () => {
