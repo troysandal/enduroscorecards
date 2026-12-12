@@ -261,12 +261,14 @@ describe('BrandX Time Keeper Enduros', async () => {
         })
     
         it('Computes Early Points', () => {
+            // Early points count from the START minute (5d - 3), not from the riding minute.
+            // Was 4 (2 + 2, measured from the riding minute); now 2 + 7.
             const enduro: BrandXEnduro = new BrandXEnduro(17)
             enduro.checkpoints = [
                 new Known(16),
                 new Known(15)
             ]
-            expect(enduro.points).to.equal(4)
+            expect(enduro.points).to.equal(2 + 7)
             expect(enduro.emergencyPoints).to.equal(0)
         })
 
@@ -275,9 +277,10 @@ describe('BrandX Time Keeper Enduros', async () => {
             enduro.checkpoints.push(new Secret(10))
             expect(enduro.score.points).to.equal(1)
 
-            // Come in early - before start minute
+            // Come in early - before start minute. One minute early = 2 points,
+            // counted from the start minute (was 7, counted from the riding minute 10).
             enduro.checkpoints.push(new Known(8))
-            expect(enduro.score.points).to.equal(1 + 7)
+            expect(enduro.score.points).to.equal(1 + 2)
         })
 
         it("Penalize if after last minute (like a secret)", () => {
@@ -289,10 +292,72 @@ describe('BrandX Time Keeper Enduros', async () => {
             expect(enduro.score.points).to.equal(1 + 1)
         })
 
-        it ('Does NOT disqualify when early by more than 5 minutes', () => {
-            const enduro: BrandXEnduro = new BrandXEnduro(30)
-            enduro.checkpoints = [ new Known(24) ]
-            expect(enduro.disqualified).to.be.false
+        // NOT in the NETRA rules (VII.C.2 suspends early arrivals only at Secret
+        // and Emergency checks), but moto-tally ends the card at a Known more than
+        // 5 minutes before the start minute: 5 of 5 cards 2023-2025, none counter.
+        // Was: 'Does NOT disqualify when early by more than 5 minutes'.
+        describe('Known more than 5 minutes before the start minute (moto-tally behaviour)', () => {
+            const known = (start: number, ...minutes: number[]) => {
+                const enduro: BrandXEnduro = new BrandXEnduro(start)
+                enduro.checkpoints = minutes.map(m => new Known(m))
+                return enduro
+            }
+
+            it('does not disqualify at 5 minutes early or less', () => {
+                expect(known(30, 25).disqualified).to.be.false
+                expect(known(30, 29).disqualified).to.be.false
+            })
+
+            it('disqualifies at 6 minutes early', () => {
+                expect(known(30, 24).disqualified).to.be.true
+            })
+
+            // Real cards: Noble Woods 2025 #68 (start 32, K at 25), King Philip 2024 Short #65 (start 20, K at 12),
+            // King Philip 2023 #68 (start 37, K at 22), Short #64 (33, 4) and #87 (45, 5)
+            it.each([[32, 25], [20, 12], [37, 22], [33, 4], [45, 5]])('disqualifies start %i, Known at %i', (start, minute) => {
+                expect(known(start, minute).disqualified).to.be.true
+            })
+
+            it('is measured from the start minute, not the riding minute', () => {
+                // King Philip 2024 Short #9: start 23, riding minute 47, Known at 22 is 1 early (2 points) and no DQ
+                const enduro: BrandXEnduro = new BrandXEnduro(23)
+                enduro.checkpoints = [new Secret(47), new Known(22)]
+                expect(enduro.disqualified).to.be.false
+                expect(enduro.score.checkScores[1]!.points).to.equal(2)
+            })
+        })
+
+        describe('Known early points count from the start minute (5d - 3)', () => {
+            const early = (start: number, ridingMinute: number, minute: number) => {
+                const enduro: BrandXEnduro = new BrandXEnduro(start)
+                enduro.checkpoints = [new Secret(ridingMinute), new Known(minute)]
+                return enduro.score.checkScores[1]!.points
+            }
+
+            // Real cards: Noble Woods 2025 #55 (start 29, riding 38, K 27: 7);
+            // Rocktoberfast 2023 Short #41 (start 8, riding 37, K 4: 17); King Philip 2024 Short #9 (23, 47, 22: 2)
+            it.each([[29, 38, 27, 7], [8, 37, 4, 17], [23, 47, 22, 2], [30, 30, 29, 2], [30, 30, 25, 22]])(
+                'start %i riding %i Known %i -> %i', (start, riding, minute, expected) => {
+                    expect(early(start, riding, minute)).to.equal(expected)
+                })
+
+            it('is free between the start minute and the riding minute', () => {
+                expect(early(30, 45, 30)).to.equal(0)
+                expect(early(30, 45, 40)).to.equal(0)
+                expect(early(30, 45, 45)).to.equal(0)
+            })
+
+            it('costs 1 per minute after the riding minute', () => {
+                expect(early(30, 45, 47)).to.equal(2)
+            })
+
+            // Tom Noble 2017 #50: start 11, a check moved the riding minute down to 9.
+            // The free window still begins at the start minute: K at 9 is 2 early (7), K at 16 is 5 late (5)
+            it('keeps the window at the start minute when the riding minute is below it', () => {
+                expect(early(11, 9, 9)).to.equal(7)
+                expect(early(11, 9, 16)).to.equal(5)
+                expect(early(11, 9, 11)).to.equal(0)
+            })
         })
 
         it('Rule VII A.7 - DQ at > 1 hour late from starting minute', () => {
