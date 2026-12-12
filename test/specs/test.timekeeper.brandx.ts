@@ -93,7 +93,9 @@ describe('BrandX Time Keeper Enduros', async () => {
         enduro.checkpoints[0]!.drop = true
 
         const score = enduro.score
-        expect(score.points).to.equal(0)
+        // The dropped check (16) scores nothing but still sets the rider's minute to 16
+        // (B.3 Thrown Out Checks), so the next check at 17 is 1 minute late.
+        expect(score.points).to.equal(1)
         expect(score.checkScores.length).to.equal(2)
         expect(score.scoredChecks).to.equal(2)
         expect(score.disqualified).to.be.false
@@ -102,6 +104,50 @@ describe('BrandX Time Keeper Enduros', async () => {
         expect(enduro.disqualified).to.be.true
         enduro.checkpoints[0]!.drop = true
         expect(enduro.disqualified).to.be.false
+    })
+
+    describe('Dropped checks and the rider minute (B.3 Thrown Out Checks)', () => {
+        it('a dropped check with a time still resets the rider minute', () => {
+            // 2025 King Philip: dropped E at 15, next S also at 15 scores 0
+            const enduro = new BrandXEnduro(10)
+            enduro.checkpoints = [
+                new Emergency(15, 0, true),
+                new Secret(15)
+            ]
+            const score = enduro.score
+            expect(score.checkScores[0]!.dropped).to.be.true
+            expect(score.checkScores[1]!.points).to.equal(0)
+            expect(score.points).to.equal(0)
+            expect(score.scoredChecks).to.equal(2)
+            expect(score.disqualified).to.be.false
+        })
+
+        it('a dropped check at the previous time leaves the rider minute alone', () => {
+            // How the fixtures store a check with no recorded time: the previous check's time
+            const enduro = new BrandXEnduro(10)
+            enduro.checkpoints = [
+                new Secret(12),
+                new Secret(12, true),
+                new Secret(13)
+            ]
+            const score = enduro.score
+            expect(score.checkScores.map((c) => (c.dropped ? 0 : c.points))).to.deep.equal([2, 0, 1])
+            expect(score.points).to.equal(3)
+            expect(score.scoredChecks).to.equal(3)
+        })
+
+        it('a dropped check with no time is not counted and does not move the minute', () => {
+            const enduro = new BrandXEnduro(10)
+            enduro.checkpoints = [
+                new Secret(12),
+                new Secret(NaN, true),
+                new Secret(13)
+            ]
+            const score = enduro.score
+            expect(score.checkScores[2]!.points).to.equal(1)
+            expect(score.points).to.equal(3)
+            expect(score.disqualified).to.be.false
+        })
     })
 
     describe('Start Controls', () => {

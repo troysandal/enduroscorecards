@@ -136,6 +136,16 @@ describe('AMA Time Keeper Enduro', () => {
         expect(score.disqualified).to.be.false
     })
 
+    it("a dropped check's time never changes later scores (always from the start minute)", () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints = [
+            new Secret(25, true),
+            new Secret(18)
+        ]
+        expect(enduro.score.checkScores.map((c) => (c.dropped ? 0 : c.points))).to.deep.equal([0, 1])
+        expect(enduro.points).to.equal(1)
+    })
+
     it("does not disqualify dropped DQs", () => {
         const enduro = new TimeKeeperEnduroTest(17)
         enduro.checkpoints = [

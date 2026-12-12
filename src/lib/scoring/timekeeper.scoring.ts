@@ -64,7 +64,11 @@ export class ScoreKeeper {
         const checkScores = scoringChecks.map((scorer) => {
             const score = scorer.score(scoreContext)
 
-            if (!score.dropped && !score.invalid) {
+            // A dropped check scores 0 but the rider's recorded arrival minute
+            // still becomes the "riding number" for the next check (NETRA Rule
+            // VII.B.3, Thrown Out Checks: "the rider's Arrival Number is fixed").
+            // Only invalid (missing) times can't move the minute.
+            if (!score.invalid) {
                 scoreContext.currentMinute = scorer.check.minute
             }
             return score

@@ -27,7 +27,8 @@ export interface ScoreContext {
     startingMinute: number
 
     // Initiallized to rider start row at first check, then changes to the
-    // minute of the last valid/undropped check the rider came into. This
+    // minute of the last check with a valid time (dropped checks included,
+    // they score 0 but still fix the rider's arrival minute). This
     // allows for Brand X scoring where the minute changes when you are 
     // early or late.
     currentMinute: number
