@@ -72,7 +72,7 @@ describe('Time Keeper Enduro', () => {
       checkScore(2, 2, 0, false)
 
       setSecret(NaN)
-      checkScore(1, 1, 0, false)
+      checkScore(1, 1, 0, true)
       saveAndExpectClean()
     })
   })
@@ -97,7 +97,7 @@ describe('Time Keeper Enduro', () => {
       checkScore(2, 1, 0, false)
 
       setSecret(NaN)
-      checkScore(1, 1, 0, false)
+      checkScore(1, 1, 0, true)
       saveAndExpectClean()
     })
   })

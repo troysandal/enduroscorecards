@@ -153,12 +153,26 @@ export class KnownScoring extends CheckScoring {
 
     points(riderMinute: number, startMinute: number): number {
         let score = 0
-        
+
+        // A rider may check through a Known Control any time between his/her
+        // original minute and the last checkpoint minute marked on his/he score card
+        // without penalty. 
+        const minGrace = Math.min(startMinute, riderMinute)
+        const maxGrace = Math.max(startMinute, riderMinute)
+
+        if (this.check.minute <= maxGrace && this.check.minute >=  minGrace) {
+            return 0;
+        }
+
+        // Outside grace - pay a penalty
         if (this.check.minute >= riderMinute) {
+            // Any time recorded later than the last minute written on said rider’s score card...
             score = this.check.minute - riderMinute
         } else if (this.check.minute < startMinute) {
+            // Any time recorded before the rider’s original minute...
             score = 5 * (riderMinute - this.check.minute) - 3
         }
+
         return score
     }
 

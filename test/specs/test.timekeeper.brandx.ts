@@ -195,6 +195,15 @@ describe('BrandX Time Keeper Enduros', async () => {
             expect(enduro.score.points).to.equal(7)
         })
 
+        it("B.4 - Can enter between start and current minute bug", () => {
+            const enduro: BrandXEnduro = new BrandXEnduro(18)
+
+            enduro.checkpoints.push(new Emergency(17, 56))
+            expect(enduro.score.points).to.equal(2)
+            enduro.checkpoints.push(new Known(18))
+            expect(enduro.score.points).to.equal(2)
+        })
+
         it('Computes Late Points @ 1pt/min', () => {
             const enduro: BrandXEnduro = new BrandXEnduro(17)
             enduro.checkpoints = [
