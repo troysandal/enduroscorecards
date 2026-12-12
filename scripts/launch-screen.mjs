@@ -29,6 +29,10 @@ body{width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:c
 svg{display:block} p{margin:0;font:700 30px/36px Inter;letter-spacing:-0.02em;color:${m.fg};white-space:nowrap}
 </style>${flag(m)}<p>Enduro Score Cards</p>`;
 
+for (const [what, file] of [['Chrome', chrome], ['the Inter font', font]]) {
+  if (!fs.existsSync(file)) { console.error(`${what} not found at ${file}${what === 'Chrome' ? ' (set CHROME=...)' : ''}`); process.exit(1); }
+}
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'launch-'));
 const imgDir = path.join(cat, 'LaunchLogo.imageset');
 fs.mkdirSync(imgDir, { recursive: true });
@@ -38,8 +42,13 @@ for (const [mode, m] of Object.entries(modes)) {
   fs.writeFileSync(page, html(m));
   for (const scale of [1, 2, 3]) {
     const name = `launch-logo${mode === 'dark' ? '-dark' : ''}${scale > 1 ? `@${scale}x` : ''}.png`;
+    const shot = path.join(imgDir, name);
+    fs.rmSync(shot, { force: true });
+    // --virtual-time-budget lets the page finish loading (the Inter @font-face) before the screenshot.
     execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
-      `--force-device-scale-factor=${scale}`, `--window-size=${W},${H}`, `--screenshot=${path.join(imgDir, name)}`, `file://${page}`], { stdio: 'ignore' });
+      '--virtual-time-budget=5000', `--force-device-scale-factor=${scale}`, `--window-size=${W},${H}`,
+      `--screenshot=${shot}`, `file://${page}`], { stdio: 'ignore' });
+    if (!fs.existsSync(shot)) throw new Error(`Chrome did not write ${shot}`);
     images.push({ idiom: 'universal', filename: name, scale: `${scale}x`, ...(mode === 'dark' && { appearances: [{ appearance: 'luminosity', value: 'dark' }] }) });
   }
 }

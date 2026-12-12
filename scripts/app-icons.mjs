@@ -1,9 +1,20 @@
 // Regenerates every app icon from resources/icon-*.svg: iOS, Android, and the web/PWA files.
-// Usage: node scripts/app-icons.mjs   (needs sharp, which @capacitor/assets already installs)
+// Usage: node scripts/app-icons.mjs   (sharp is a devDependency)
 // @capacitor/assets can't be used: v4 reads assets/, not resources/, and writes its own XML.
+//
+// The S in resources/icon-*.svg is live <text> in Arial Bold, and its baseline is placed from
+// Arial's cap height (see the comment in icon-only.svg). Run this where Arial is installed
+// (macOS has it); another font would shift the S off center, so the script refuses to run
+// without it. Set SKIP_FONT_CHECK=1 to override.
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
+
+const arial = ['/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/Library/Fonts/Arial Bold.ttf', '/usr/share/fonts/truetype/msttcorefonts/Arial_Bold.ttf'];
+if (!process.env.SKIP_FONT_CHECK && !arial.some((f) => fs.existsSync(f))) {
+  console.error('Arial Bold not found. The icons would be generated with a different S and off center. See the header of this script.');
+  process.exit(1);
+}
 
 const root = path.resolve(import.meta.dirname, '..');
 const res = (f) => path.join(root, 'resources', f);
@@ -32,6 +43,16 @@ for (const [d, k] of Object.entries(dpi)) {
   await write(svg('icon-background.svg', layer), `${res_}/mipmap-${d}/ic_launcher_background.png`);
   await write(svg('icon-monochrome.svg', layer), `${res_}/mipmap-${d}/ic_launcher_monochrome.png`);
 }
+// Splash icon for API 26-30 only. The compat splash there draws the adaptive icon unmasked and
+// oversized, so give it an image instead. Like an adaptive icon, the library shows only the central
+// two thirds of it, as a circle, so this is the whole flag on white at 240dp (160dp visible),
+// matching what API 31+ draws itself. Referenced by values/styles.xml.
+const splashBase = await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#fff' } })
+  .composite([{ input: await svg('icon-foreground.svg', 1024).png().toBuffer() }]).png().toBuffer();
+for (const [d, k] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
+  await write(sharp(splashBase).resize(240 * k, 240 * k), `${res_}/drawable-${d}/splash_icon.png`);
+}
+
 const adaptive = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
