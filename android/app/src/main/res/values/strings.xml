@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Enduro Score Cards</string>
-    <string name="title_activity_main">Enduro Score Cards</string>
+    <string name="app_name">Score Cards</string>
+    <string name="title_activity_main">Score Cards</string>
     <string name="package_name">com.troysandal.enduroscorecards</string>
     <string name="custom_url_scheme">com.troysandal.enduroscorecards</string>
 </resources>
