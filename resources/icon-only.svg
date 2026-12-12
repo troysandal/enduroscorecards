@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
   <rect width="100%" height="100%" style="fill:white" />
-  <polygon points="0,0 511,0 511,511" style="fill:rgb(255,255,0)" />
-  <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="black" style="font-size:356;font-family:Arial;font-weight:600">ST</text>
+  <polygon points="0,0 511,0 511,511" style="fill:rgb(204,1,51)" />
+  <!-- Alphabetic baseline, not dominant-baseline: librsvg and browsers disagree on "middle".
+       y = 256 + capHeight(0.716em) * size / 2, so the cap height is centered on the icon. -->
+  <text x="259" y="430.9" text-anchor="middle" fill="black" style="font-size:488px;font-family:Arial;font-weight:600">S</text>
 </svg>

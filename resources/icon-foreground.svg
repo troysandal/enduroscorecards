@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-  <polygon points="0,0 511,0 511,511" style="fill:rgb(255,255,0)" />
-  <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="black" style="font-size:356;font-family:Arial;font-weight:600">ST</text>
+  <polygon points="0,0 511,0 511,511" style="fill:rgb(204,1,51)" />
+  <!-- Baseline from cap height, see icon-only.svg. y = 256 + 0.716 * 440 / 2 -->
+  <text x="259" y="413.5" text-anchor="middle" fill="black" style="font-size:440px;font-family:Arial;font-weight:600">S</text>
 </svg>
