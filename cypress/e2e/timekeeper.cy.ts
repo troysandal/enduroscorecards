@@ -59,9 +59,14 @@ describe('Time Keeper Enduro', () => {
       addKnown(1)            // #14
       checkScore(13, 12, 566, true)
 
+      // The row that causes the DQ is the only one marked
+      cy.getBySel('tkr').filter('[data-dq]').should('have.length', 1)
+      cy.getBySel('tkr').eq(13).should('have.attr', 'data-dq')
+
       // Check that dropped DQ checks don't DQ you
       setDropped(14, true)
       checkScore(14, 12, 566, false)
+      cy.getBySel('tkr').filter('[data-dq]').should('have.length', 0)
       saveAndExpectClean()
     })
 
