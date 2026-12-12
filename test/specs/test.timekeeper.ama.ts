@@ -474,6 +474,32 @@ describe('AMA Time Keeper Enduro', () => {
         })
     })
 
+    describe('dqIndex', () => {
+        it('is -1 when not disqualified', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Secret(18) ]
+            expect(enduro.score.dqIndex).to.equal(-1)
+        })
+
+        it('is the first check that disqualifies', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Secret(18), new Known(1), new Known(1) ]
+            expect(enduro.score.dqIndex).to.equal(2)
+        })
+
+        it('skips a dropped DQ check', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Known(1, true), new Secret(18), new Known(1) ]
+            expect(enduro.score.dqIndex).to.equal(3)
+        })
+
+        it('counts a check with a blank minute', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Secret(NaN), new Secret(18) ]
+            expect(enduro.score.dqIndex).to.equal(1)
+        })
+    })
+
     describe('bug regressions', () => {
         it('returned negative emergency points', () => {
             let enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(10)

@@ -59,6 +59,9 @@ export class Secret extends CheckpointBase {
 
 export class Emergency extends CheckpointBase {
     constructor(minute: number, seconds: number, drop: boolean = false) {
+        if (!Number.isNaN(seconds) && !(seconds >= 0 && seconds <= 59)) {
+            throw new RangeError(`Emergency seconds must be 0-59, got ${seconds}`)
+        }
         super(CheckpointTypes.Emergency, minute, seconds, drop)
     }
 }

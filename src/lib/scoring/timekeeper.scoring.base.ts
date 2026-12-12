@@ -18,6 +18,8 @@ export type ScoreCard = {
     points: number
     emergencyPoints: number
     disqualified: boolean
+    // Index of the first non-dropped check that DQs the card (-1 => no DQ)
+    dqIndex: number
     checkScores: Score[]
     scoredChecks: number
 }

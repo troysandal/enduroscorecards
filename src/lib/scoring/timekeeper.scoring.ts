@@ -86,6 +86,7 @@ export class ScoreKeeper {
             points:           scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.points)), 0),
             emergencyPoints:  scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.emergencyPoints)), 0),
             disqualified:     dq,
+            dqIndex,
             checkScores,
             scoredChecks: scoredChecks.length
         }
