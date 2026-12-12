@@ -18,7 +18,14 @@
     </style>
 
 
+    <!-- Android's built-in splash: the adaptive launcher icon centered on the app background,
+         light or dark (values-night/colors.xml), on a white disc. No custom artwork. Capacitor's BridgeActivity
+         switches to AppTheme.NoActionBar once the activity starts. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/appBackground</item>
+        <!-- The splash draws only the adaptive icon's foreground layer. Back it with the icon's white,
+             or the flag's white half and the black S vanish into the app background. -->
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
