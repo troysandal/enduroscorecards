@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <!-- Android 13 themed icon and Safari pinned tab: only alpha is used, so the flag's red half
+       becomes a 40% tint and the S stays solid. Same S placement as icon-foreground.svg. -->
+  <polygon points="0,0 511,0 511,511" fill="black" fill-opacity="0.4" />
+  <text x="259" y="366.3" text-anchor="middle" fill="black" style="font-size:308px;font-family:Arial;font-weight:600">S</text>
+</svg>
