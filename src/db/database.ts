@@ -109,7 +109,6 @@ function wrapDB(db: Object) {
 export async function loadDB(): Promise<Object> {
   const db = await store.load();
   if (!db) {
-    console.info("database not found");
     // An unreadable database is not a first launch: don't write over it
     return await store.exists() ? {races: []} : seedDB()
   }

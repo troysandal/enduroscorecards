@@ -15,7 +15,9 @@ describe('web store exists()', () => {
 
   it('is true when storage is blocked, so nothing is seeded over it', async () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError') })
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     expect(await store.exists()).toBe(true)
+    expect(error).toHaveBeenCalledWith('localStorage is unavailable:', expect.any(Error))
   })
 })
