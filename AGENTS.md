@@ -35,7 +35,7 @@ npx cypress run --spec cypress/e2e/home.cy.ts
 
 ## Tests
 
-- `test/specs`: vitest unit tests for scoring, db migrations, sprint and view models. `test.timekeeper.races.ts` checks the scorer against real club results in `test/fixtures/races/*.json` (`format`: `"AMA"` or `"BrandX"`; per-card `checkTimes` and expected `checkScores`/totals). To add a race, add a fixture.
+- `test/specs`: vitest unit tests for scoring, db migrations, sprint and view models. `test.timekeeper.races.ts` checks the scorer against real club results in `test/fixtures/races/*.json` (`format`: `"AMA"` or `"BrandX"`). To add a race, add a fixture in the compact one-card-per-line format described at the top of `test/specs/raceFixture.ts`. A card with a `knownIssue` is quarantined (skipped with that reason), and races in `races/broken/` are not run. See `docs/race-fixture-triage.md`.
 - `cypress/e2e`: UI flows. `app_util.ts` and `timekeeper_util.ts` hold shared helpers.
 
 ## UI design

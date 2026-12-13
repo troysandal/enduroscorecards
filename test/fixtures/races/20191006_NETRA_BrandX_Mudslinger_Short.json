@@ -1,0 +1,27 @@
+{
+  "race": "2019 Mudslinger (Short)",
+  "format": "BrandX",
+  "checkTypes": "KESSSSSKESS",
+  "timeCards": [
+    {"startMinute": 12, "points": 72, "epoints": 1556, "scoredChecks": 11, "t": "12 23:18 23 32 x32 32 55 42 57:38 59 71", "s": "0 11/648 0 9 0 0 23 0 15/908 2 12"},
+    {"startMinute": 7, "points": 77, "epoints": 1706, "scoredChecks": 11, "t": "7 21:17 21 32 x32 32 59 38 53:09 53 63", "s": "0 14/827 0 11 0 0 27 0 15/879 0 10"},
+    {"startMinute": 19, "points": 114, "epoints": 2291, "scoredChecks": 10, "disqualified": true, "t": "19 41:09 36 48 x48 48 77 56 73:02 70 -", "s": "0 22/1299 22 12 0 0 29 0 17/992 12 0"},
+    {"startMinute": 17, "points": 65, "epoints": 1773, "scoredChecks": 9, "disqualified": true, "t": "17 32:26 32 42 x42 45 67 52 67:07 - -", "s": "0 15/896 0 10 0 3 22 0 15/877 0 0"},
+    {"startMinute": 10, "points": 55, "epoints": 776, "scoredChecks": 7, "disqualified": true, "t": "10 23:26 24 36 x36 35 62 - - - -", "s": "0 13/776 1 12 0 2 27 0 0 0 0"},
+    {"startMinute": 12, "points": 29, "epoints": 957, "scoredChecks": 6, "disqualified": true, "t": "12 28:27 28 41 x41 41 - - - - -", "s": "0 16/957 0 13 0 0 0 0 0 0 0"},
+    {"startMinute": 9, "points": 30, "epoints": 904, "scoredChecks": 6, "disqualified": true, "t": "9 24:34 24 37 x37 39 - - - - -", "s": "0 15/904 0 13 0 2 0 0 0 0 0"},
+    {"startMinute": 8, "points": 33, "epoints": 976, "scoredChecks": 6, "disqualified": true, "t": "8 24:46 27 41 x41 41 - - - - -", "s": "0 16/976 3 14 0 0 0 0 0 0 0"},
+    {"startMinute": 9, "points": 42, "epoints": 937, "scoredChecks": 6, "disqualified": true, "t": "9 25:07 33 44 x44 42 - - - - -", "s": "0 16/937 8 11 0 7 0 0 0 0 0"},
+    {"startMinute": 13, "points": 43, "epoints": 1402, "scoredChecks": 6, "disqualified": true, "t": "13 36:52 38 56 x56 56 - - - - -", "s": "0 23/1402 2 18 0 0 0 0 0 0 0"},
+    {"startMinute": 16, "points": 50, "epoints": 1830, "scoredChecks": 6, "disqualified": true, "t": "16 47:00 47 64 x64 63 - - - - -", "s": "0 31/1830 0 17 0 2 0 0 0 0 0"},
+    {"startMinute": 7, "points": 57, "epoints": 1612, "scoredChecks": 6, "disqualified": true, "t": "7 34:22 38 62 x62 61 - - - - -", "s": "0 27/1612 4 24 0 2 0 0 0 0 0"},
+    {"startMinute": 20, "points": 67, "epoints": 1455, "scoredChecks": 6, "disqualified": true, "t": "20 44:45 47 70 x70 66 - - - - -", "s": "0 24/1455 3 23 0 17 0 0 0 0 0"},
+    {"startMinute": 13, "points": 72, "epoints": 1687, "scoredChecks": 6, "disqualified": true, "t": "13 41:37 45 68 x68 64 - - - - -", "s": "0 28/1687 4 23 0 17 0 0 0 0 0"},
+    {"startMinute": 16, "points": 38, "epoints": 831, "scoredChecks": 4, "disqualified": true, "t": "16 30:21 27 39 - - - - - - -", "s": "0 14/831 12 12 0 0 0 0 0 0 0"},
+    {"startMinute": 20, "points": 52, "epoints": 1278, "scoredChecks": 4, "disqualified": true, "t": "20 41:48 39 63 - 48 - - - - -", "s": "0 21/1278 7 24 0 0 0 0 0 0 0"},
+    {"startMinute": 17, "points": 59, "epoints": 1900, "scoredChecks": 4, "disqualified": true, "t": "17 49:10 48 73 - - - - - - -", "s": "0 32/1900 2 25 0 0 0 0 0 0 0"},
+    {"startMinute": 12, "points": 9, "epoints": 560, "scoredChecks": 2, "disqualified": true, "t": "12 21:50 - - x- - - - - - -", "s": "0 9/560 0 0 0 0 0 0 0 0 0"},
+    {"startMinute": 7, "points": 11, "epoints": 647, "scoredChecks": 2, "disqualified": true, "t": "7 18:17 12 - x- - - - - - -", "s": "0 11/647 0 0 0 0 0 0 0 0 0"},
+    {"startMinute": 17, "points": 0, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "17 - - - x- - - - - - -", "s": "0 0 0 0 0 0 0 0 0 0 0"}
+  ]
+}

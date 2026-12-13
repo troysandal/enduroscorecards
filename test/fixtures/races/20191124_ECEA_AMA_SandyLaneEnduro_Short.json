@@ -1,0 +1,8 @@
+{
+  "race": "2019 Sandy Lane Enduro (Short)",
+  "format": "AMA",
+  "checkTypes": "KSESSSESESS",
+  "timeCards": [
+    {"startMinute": 14, "points": 60, "epoints": 2816, "scoredChecks": 11, "t": "14 14 26:06 14 20 14 30:28 14 33:52 14 21", "s": "0 0 12/696 0 6 0 16/958 0 19/1162 0 7"}
+  ]
+}

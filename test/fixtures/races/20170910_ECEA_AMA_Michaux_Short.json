@@ -1,0 +1,11 @@
+{
+  "race": "2017 Michaux (Short)",
+  "format": "AMA",
+  "checkTypes": "KSSSKEKSKSSSKEKSK",
+  "timeCards": [
+    {"startMinute": 33, "points": 39, "epoints": 1487, "scoredChecks": 17, "t": "33 36 x36 x36 33 45:37 33 37 33 36 x36 x36 33 46:10 33 37 33", "s": "0 3 0 0 0 12/727 0 4 0 3 0 0 0 13/760 0 4 0"},
+    {"startMinute": 4, "points": 61, "epoints": 2091, "scoredChecks": 17, "t": "4 9 x9 x9 4 20:14 4 10 4 9 x9 x9 4 23:37 5 13 4", "s": "0 5 0 0 0 16/944 0 6 0 5 0 0 0 19/1147 1 9 0"},
+    {"startMinute": 40, "points": 94, "epoints": 2729, "scoredChecks": 17, "t": "40 47 x47 x47 40 62:31 44 52 40 46 x46 x46 40 63:58 45 55 40", "s": "0 7 0 0 0 22/1321 4 12 0 6 0 0 0 23/1408 5 15 0"},
+    {"startMinute": 43, "points": 94, "epoints": 2051, "scoredChecks": 8, "disqualified": true, "t": "43 56 x56 x56 43 77:41 60 73 - - x- x- - - - - -", "s": "0 13 0 0 0 34/2051 17 30 0 0 0 0 0 0 0 0 0"}
+  ]
+}
