@@ -14,9 +14,11 @@
         onEnter: (index: number) => void,
         autoFocus?: boolean,
         selected?: boolean,
+        /** This row is the first check that disqualifies the card. */
+        dq?: boolean,
         onSelect?: (selected: boolean) => void
     }
-    let { check = $bindable(), index, score, onEnter = () => {}, autoFocus = false, selected = false, onSelect = () => {} }: Props = $props();
+    let { check = $bindable(), index, score, onEnter = () => {}, autoFocus = false, selected = false, dq = false, onSelect = () => {} }: Props = $props();
 
     // A row is "selected" while focus is anywhere inside it; moving between its own inputs keeps it selected.
     function onFocusOut(e: FocusEvent) {
@@ -145,9 +147,10 @@
 </script>
 
 <tr
-    class="{droppedRow} {selected ? 'bg-muted' : ''}"
+    class="{droppedRow} {dq ? (selected ? 'bg-destructive/25' : 'bg-destructive/15') : (selected ? 'bg-muted' : '')}"
     data-cy="tkr"
     data-selected={selected ? '' : undefined}
+    data-dq={dq ? '' : undefined}
     onfocusin={() => onSelect(true)}
     onfocusout={onFocusOut}>
     <td class="p-0 align-middle">

@@ -1,0 +1,8 @@
+{
+  "race": "2020 Greenbrier Enduro (Short)",
+  "format": "AMA",
+  "checkTypes": "KSESEESK",
+  "timeCards": [
+    {"startMinute": 95, "points": 2, "epoints": 31, "scoredChecks": 8, "t": "95 95 95:30 95 96:01 95:30 95 96", "s": "0 0 0 0 1/31 0 0 1"}
+  ]
+}

@@ -152,18 +152,39 @@ export class KnownScoring extends CheckScoring {
     }
 
     points(riderMinute: number, startMinute: number): number {
-        let score = 0
-        
-        if (this.check.minute >= riderMinute) {
-            score = this.check.minute - riderMinute
-        } else if (this.check.minute < startMinute) {
-            score = 5 * (riderMinute - this.check.minute) - 3
+        // Any time recorded before the rider’s original minute will 
+        // result in (early) penalty points assessed.
+        if (this.check.minute < startMinute) {
+            return 5 * (startMinute - this.check.minute) - 3
         }
-        return score
+
+        // A rider may check through a Known Control any time between his/her
+        // original minute and the last checkpoint minute marked on his/he score card
+        // without penalty. If the riding minute is below the start minute the
+        // window still begins at the start minute.
+        const windowEnd = Math.max(startMinute, riderMinute)
+        if (this.check.minute <= windowEnd) {
+            return 0
+        }
+
+        // Any time recorded later than the last minute written on said rider’s score card...
+        return this.check.minute - windowEnd
     }
 
+    /**
+     * Two disqualifications:
+     *  - more than 60 minutes after the start minute (Rule VII.A.7)
+     *  - more than 5 minutes BEFORE the start minute. NOT in the NETRA rules:
+     *    since 2013 the early-arrival suspension (VII.C.2) applies only to
+     *    Secret and Emergency checks. moto-tally nevertheless ends the card at
+     *    such a Known (5 of 5 cards, 2023-2025, d = 7..40 minutes, no
+     *    counter-examples; d = 5 and 6 are unobserved so the threshold is a
+     *    data fit). We match it so posted results reproduce.
+     *    See docs/race-fixture-triage.md.
+     */
     disqualified(context: ScoreContext): boolean {
-        return (this.check.minute - context.startingMinute) > 60
+        return (this.check.minute - context.startingMinute) > 60 ||
+            (context.startingMinute - this.check.minute) > 5
     }
 }
 

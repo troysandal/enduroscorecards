@@ -1,0 +1,13 @@
+{
+  "race": "2012 Michaux (Short)",
+  "format": "AMA",
+  "checkTypes": "SSSESESSSSSS",
+  "timeCards": [
+    {"startMinute": 4, "points": 38, "epoints": 953, "scoredChecks": 12, "t": "x4 x4 x4 14:31 4 10:22 x4 15 x15 x15 x4 15", "s": "0 0 0 10/601 0 6/352 0 11 0 0 0 11"},
+    {"startMinute": 5, "points": 62, "epoints": 1449, "scoredChecks": 12, "t": "x5 x5 x5 20:27 5 14:42 x5 18 x18 x18 x5 30", "s": "0 0 0 15/897 0 9/552 0 13 0 0 0 25"},
+    {"startMinute": 27, "points": 64, "epoints": 2003, "scoredChecks": 12, "t": "x27 x27 x27 48:05 27 40:18 x27 40 x40 x40 x27 44", "s": "0 0 0 21/1235 0 13/768 0 13 0 0 0 17"},
+    {"startMinute": 2, "points": 77, "epoints": 2645, "scoredChecks": 12, "t": "x2 x2 x2 27:55 2 21:10 x2 17 x17 x17 x2 20", "s": "0 0 0 25/1525 0 19/1120 0 15 0 0 0 18"},
+    {"startMinute": 31, "points": 117, "epoints": 3183, "scoredChecks": 12, "t": "x31 x31 x31 58:47 34 57:16 x31 53 x53 x53 x31 70", "s": "0 0 0 27/1637 3 26/1546 0 22 0 0 0 39"},
+    {"startMinute": 40, "points": 104, "epoints": 5151, "scoredChecks": 6, "disqualified": true, "t": "x40 x40 x40 82:06 58 84:45 - - x- x- x- -", "s": "0 0 0 42/2496 18 44/2655 0 0 0 0 0 0"}
+  ]
+}

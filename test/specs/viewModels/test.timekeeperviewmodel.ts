@@ -70,6 +70,7 @@ describe("TimeKeeperViewModel", () => {
         points: 0,
         emergencyPoints: 0,
         disqualified: false,
+        dqIndex: -1,
         checkScores: [{
           "disqualified": false,
           "dropped": false,
@@ -84,7 +85,7 @@ describe("TimeKeeperViewModel", () => {
           "invalid": true,
           "points": 0,
         }],
-        nonDroppedChecks: 0,
+        scoredChecks: 0,
       })
     })
   })

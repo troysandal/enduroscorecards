@@ -1,0 +1,18 @@
+{
+  "race": "2019 Snow Run (Short)",
+  "format": "BrandX",
+  "checkTypes": "KSKESEKS",
+  "timeCards": [
+    {"startMinute": 2, "points": 27, "epoints": 296, "scoredChecks": 8, "t": "2 6 2 x14:52 17 22:26 7 22", "s": "0 4 0 0 3 5/296 0 15"},
+    {"startMinute": 2, "points": 34, "epoints": 365, "scoredChecks": 8, "t": "2 6 2 x11:56 15 21:35 10 30", "s": "0 4 0 0 4 6/365 0 20"},
+    {"startMinute": 7, "points": 37, "epoints": 454, "scoredChecks": 8, "t": "7 11 7 x26:21 25 33:04 11 34", "s": "0 4 0 0 2 8/454 0 23"},
+    {"startMinute": 3, "points": 38, "epoints": 493, "scoredChecks": 8, "t": "3 9 3 x18:39 18 26:43 5 29", "s": "0 6 0 0 0 8/493 0 24"},
+    {"startMinute": 2, "points": 41, "epoints": 429, "scoredChecks": 8, "t": "2 5 2 x11:53 13 20:39 7 36", "s": "0 3 0 0 2 7/429 0 29"},
+    {"startMinute": 2, "points": 43, "epoints": 398, "scoredChecks": 8, "t": "2 10 2 x16:18 17 24:08 6 33", "s": "0 8 0 0 1 7/398 0 27"},
+    {"startMinute": 10, "points": 51, "epoints": 473, "scoredChecks": 8, "t": "10 16 10 x27:43 28 36:23 24 60", "s": "0 6 0 0 1 8/473 0 36"},
+    {"startMinute": 10, "points": 17, "epoints": 585, "scoredChecks": 7, "disqualified": true, "t": "10 16 10 x34:03 35 45:15 37 -", "s": "0 6 0 0 1 10/585 0 0"},
+    {"startMinute": 5, "points": 23, "epoints": 0, "scoredChecks": 5, "disqualified": true, "t": "13 26 24 x58:18 60 - - -", "s": "8 13 0 0 2 0 0 0"},
+    {"startMinute": 10, "points": 48, "epoints": 0, "scoredChecks": 3, "disqualified": true, "t": "10 58 52 - - - - -", "s": "0 48 0 0 0 0 0 0"},
+    {"startMinute": 3, "points": 2, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "5 - - x- - - - -", "s": "2 0 0 0 0 0 0 0"}
+  ]
+}

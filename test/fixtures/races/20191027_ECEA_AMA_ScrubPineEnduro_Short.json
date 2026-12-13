@@ -1,0 +1,9 @@
+{
+  "race": "2019 Scrub Pine Enduro (Short)",
+  "format": "AMA",
+  "checkTypes": "KSSESSSESSSSSS",
+  "timeCards": [
+    {"startMinute": 2, "points": 23, "epoints": 444, "scoredChecks": 14, "t": "2 2 7 3:34 2 3 2 8:50 2 2 2 7 2 7", "s": "0 0 5 1/64 0 1 0 6/380 0 0 0 5 0 5"},
+    {"startMinute": 29, "points": 206, "epoints": 2630, "scoredChecks": 14, "t": "29 33 46 42:41 43 49 44 60:09 24 32 25 43 40 54", "s": "0 4 17 13/791 14 20 15 31/1839 22 3 17 14 11 25"}
+  ]
+}

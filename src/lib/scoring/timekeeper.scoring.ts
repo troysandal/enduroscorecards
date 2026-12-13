@@ -21,8 +21,8 @@ export { type Score } from "./timekeeper.scoring.base"
  * Scores a time keeping enduro of a given format.  Every checkpoint is scored 
  * to our best ability.  When a checkpoint has invalid minutes or seconds a 
  * score of 0 is still returned and `score.invalid=true`.  For dropped checks
- * a score is still produced but for enduros where the rider minute changes
- * this can produce wonky numbers so display as you see fit.
+ * a score is still produced but not included in the totals. Totals are computed
+ * up to the last check before a DQ checkpoint.
  */
 export class ScoreKeeper {
     private static checkToScoring(format: ScoreFormat, check: Checkpoint): CheckScoring {
@@ -64,21 +64,31 @@ export class ScoreKeeper {
         const checkScores = scoringChecks.map((scorer) => {
             const score = scorer.score(scoreContext)
 
-            if (!score.dropped && !score.invalid) {
+            // A dropped check scores 0 but the rider's recorded arrival minute
+            // still becomes the "riding number" for the next check (NETRA Rule
+            // VII.B.3, Thrown Out Checks: "the rider's Arrival Number is fixed").
+            // Only invalid (missing) times can't move the minute.
+            if (!score.invalid) {
                 scoreContext.currentMinute = scorer.check.minute
             }
             return score
         })
 
-        // Compute Overall Totals
-        const validChecks = checkScores.filter((check) => !check.dropped && !check.invalid)
+        // Compute Overall Totals - Skip DQ and later checks. Dropped are counted
+        // as marked but are not included in the score.  
+        // Invalid checks are excluded from totals but can still DQ the card.
+        const dqIndex = checkScores.findIndex((check) => check.disqualified && !check.dropped)
+        const dq = dqIndex !== -1
+        const beforeDQ = dq ? checkScores.slice(0, dqIndex) : checkScores
+        const scoredChecks = beforeDQ.filter((check) => !check.invalid)
         
         return {
-            points:           validChecks.reduce((p, c) => (p + c.points), 0),
-            emergencyPoints:  validChecks.reduce((p, c) => (p + c.emergencyPoints), 0),
-            disqualified:     validChecks.some((c) => c.disqualified),
+            points:           scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.points)), 0),
+            emergencyPoints:  scoredChecks.reduce((p, c) => (p + (c.dropped ? 0 : c.emergencyPoints)), 0),
+            disqualified:     dq,
+            dqIndex,
             checkScores,
-            nonDroppedChecks: checkScores.reduce((p, c) => (p + ((c.invalid || c.dropped) ? 0 : 1)), 0)
+            scoredChecks: scoredChecks.length
         }
     }
 }

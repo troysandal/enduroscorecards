@@ -1,0 +1,23 @@
+{
+  "race": "2020 Snow Run (Short)",
+  "format": "BrandX",
+  "checkTypes": "KEKEKEKE",
+  "timeCards": [
+    {"startMinute": 4, "points": 30, "epoints": 1812, "scoredChecks": 8, "t": "4 6:38 7 17:59 17 26:55 11 19:40", "s": "0 2/128 1 10/629 0 9/565 0 8/490"},
+    {"startMinute": 6, "points": 36, "epoints": 2009, "scoredChecks": 8, "t": "6 10:26 12 25:14 25 34:41 21 29:08", "s": "0 4/236 2 13/764 0 9/551 0 8/458"},
+    {"startMinute": 10, "points": 37, "epoints": 2176, "scoredChecks": 8, "t": "10 15:46 15 28:01 28 37:25 17 27:04", "s": "0 5/316 0 13/751 0 9/535 0 10/574"},
+    {"startMinute": 2, "points": 38, "epoints": 2230, "scoredChecks": 8, "t": "2 6:57 6 20:37 21 32:06 21 29:30", "s": "0 4/267 0 14/847 1 11/636 0 8/480"},
+    {"startMinute": 12, "points": 40, "epoints": 2363, "scoredChecks": 8, "t": "12 17:11 14 29:12 29 40:02 21 30:58", "s": "0 5/281 0 15/882 0 11/632 0 9/568"},
+    {"startMinute": 13, "points": 41, "epoints": 2414, "scoredChecks": 8, "t": "13 18:01 17 31:51 31 41:10 28 40:12", "s": "0 5/271 0 14/861 0 10/580 0 12/702"},
+    {"startMinute": 10, "points": 42, "epoints": 2298, "scoredChecks": 8, "t": "10 13:32 13 26:54 30 39:28 21 34:24", "s": "0 3/182 0 13/804 4 9/538 0 13/774"},
+    {"startMinute": 2, "points": 44, "epoints": 2504, "scoredChecks": 8, "t": "2 7:02 7 23:37 25 37:41 17 26:24", "s": "0 5/272 0 16/967 2 12/731 0 9/534"},
+    {"startMinute": 10, "points": 48, "epoints": 2867, "scoredChecks": 8, "t": "10 15:44 15 33:41 33 45:00 21 34:22", "s": "0 5/314 0 18/1091 0 12/690 0 13/772"},
+    {"startMinute": 11, "points": 49, "epoints": 1915, "scoredChecks": 8, "t": "11 15:41 16 29:15 28 23:00 19 28:59", "s": "0 4/251 1 13/765 0 22/330 0 9/569"},
+    {"startMinute": 8, "points": 49, "epoints": 2715, "scoredChecks": 8, "t": "8 13:02 16 31:55 32 44:23 16 29:55", "s": "0 5/272 3 15/925 1 12/713 0 13/805"},
+    {"startMinute": 4, "points": 59, "epoints": 3407, "scoredChecks": 8, "t": "4 10:38 12 32:48 32 47:02 24 40:19", "s": "0 6/368 2 20/1218 0 15/872 0 16/949"},
+    {"startMinute": 14, "points": 62, "epoints": 3678, "scoredChecks": 8, "t": "14 19:33 17 40:28 39 54:11 40 59:06", "s": "0 5/303 0 23/1378 0 15/881 0 19/1116"},
+    {"startMinute": 7, "points": 63, "epoints": 3644, "scoredChecks": 8, "t": "7 12:09 14 36:37 36 50:36 22 42:22", "s": "0 5/279 2 22/1327 0 14/846 0 20/1192"},
+    {"startMinute": 9, "points": 7, "epoints": 432, "scoredChecks": 3, "disqualified": true, "t": "9 16:42 16 10:47 64 64:54 84 -", "s": "0 7/432 0 0 48 0/24 0 0"},
+    {"startMinute": 8, "points": 12, "epoints": 705, "scoredChecks": 3, "disqualified": true, "t": "8 20:15 16 - - - - -", "s": "0 12/705 0 0 0 0 0 0"}
+  ]
+}

@@ -33,13 +33,13 @@ describe('AMA Time Keeper Enduro', () => {
 
     it('Handles No Rider #', () => {
         const enduro = new TimeKeeperEnduroTest(NaN)
-        enduro.checkpoints.push(new Secret(NaN))
+        enduro.checkpoints.push(new Secret(2))
         enduro.checkpoints.push(new Secret(1))
         const score = enduro.score
         expect(score.points).to.equal(0)
         expect(score.emergencyPoints).to.equal(0)
         expect(score.disqualified).to.be.false
-        expect(score.nonDroppedChecks).to.equal(0)
+        expect(score.scoredChecks).to.equal(0)
         expect(score.checkScores[0]?.invalid).to.be.true
         expect(score.checkScores[1]?.invalid).to.be.true
     })
@@ -54,17 +54,34 @@ describe('AMA Time Keeper Enduro', () => {
         expect(score.checkScores[1]?.invalid).to.be.true
     })
 
-    it('Does not include dropped or invalid checks', () => {
+    it('Blank check minute disqualifies and stops scoring', () => {
         const enduro = new TimeKeeperEnduroTest(17)
         enduro.checkpoints.push(new Secret(NaN))
         enduro.checkpoints.push(new Secret(18, true))
         enduro.checkpoints.push(new Secret(7))
         
         const score = enduro.score
-        expect(score.points).to.equal(47)
+        expect(score.disqualified).to.be.true
+        expect(score.points).to.equal(0)
         expect(score.checkScores[0]?.invalid).to.be.true
         expect(score.checkScores[1]?.dropped).to.be.true
-        expect(score.nonDroppedChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(0)
+    })
+
+    it('Blank check minute after a good check keeps earlier points', () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints.push(new Secret(7))
+        enduro.checkpoints.push(new Secret(NaN))
+        const score = enduro.score
+        expect(score.disqualified).to.be.true
+        expect(score.scoredChecks).to.equal(1)
+        expect(score.points).to.equal(47)
+    })
+
+    it('Dropped blank check does not disqualify', () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints.push(new Secret(NaN, true))
+        expect(enduro.score.disqualified).to.be.false
     })
 
     it('Throws on unknown checkpoint type or format', () => {
@@ -115,8 +132,43 @@ describe('AMA Time Keeper Enduro', () => {
         const score = enduro.score
         expect(score.points).to.equal(0)
         expect(score.checkScores.length).to.equal(2)
-        expect(score.nonDroppedChecks).to.equal(1)
+        expect(score.scoredChecks).to.equal(2)
         expect(score.disqualified).to.be.false
+    })
+
+    it("a dropped check's time never changes later scores (always from the start minute)", () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints = [
+            new Secret(25, true),
+            new Secret(18)
+        ]
+        expect(enduro.score.checkScores.map((c) => (c.dropped ? 0 : c.points))).to.deep.equal([0, 1])
+        expect(enduro.points).to.equal(1)
+    })
+
+    it("does not disqualify dropped DQs", () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints = [
+            new Known(200)
+        ]
+        expect(enduro.points).to.equal(0)
+        expect(enduro.disqualified).to.be.true
+
+        enduro.checkpoints[0]!.drop = true
+        expect(enduro.points).to.equal(0)
+        expect(enduro.disqualified).to.be.false
+        expect(enduro.score.scoredChecks).to.eq(1)
+    })
+
+    it("counts dropped checks", () => {
+        const enduro = new TimeKeeperEnduroTest(17)
+        enduro.checkpoints = [
+            new Secret(18),
+            new Secret(20, true),
+            new Secret(17)
+        ]
+        expect(enduro.points).to.equal(1)
+        expect(enduro.score.scoredChecks).to.eq(3)
     })
 
     describe('Start Controls', () => {
@@ -419,6 +471,32 @@ describe('AMA Time Keeper Enduro', () => {
             expect(enduro.disqualified).to.be.false
             enduro.checkpoints = [ new Emergency(78, 30) ]
             expect(enduro.disqualified).to.be.true
+        })
+    })
+
+    describe('dqIndex', () => {
+        it('is -1 when not disqualified', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Secret(18) ]
+            expect(enduro.score.dqIndex).to.equal(-1)
+        })
+
+        it('is the first check that disqualifies', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Secret(18), new Known(1), new Known(1) ]
+            expect(enduro.score.dqIndex).to.equal(2)
+        })
+
+        it('skips a dropped DQ check', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Known(1, true), new Secret(18), new Known(1) ]
+            expect(enduro.score.dqIndex).to.equal(3)
+        })
+
+        it('counts a check with a blank minute', () => {
+            const enduro = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Secret(17), new Secret(NaN), new Secret(18) ]
+            expect(enduro.score.dqIndex).to.equal(1)
         })
     })
 

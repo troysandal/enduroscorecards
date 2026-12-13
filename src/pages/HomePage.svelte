@@ -87,7 +87,7 @@
                     : 'text-foreground'}"
               >
                 <!-- One line: any whitespace here would show between the digits and brackets. -->
-                {#if score.timeKeeper}{score.timeKeeper.points}(<span data-cy="race-score-epoints" class="text-emergency">{score.timeKeeper.emergencyPoints}</span>){:else}{score.text}{/if}
+                {#if score.timeKeeper}{score.timeKeeper.points}({score.timeKeeper.emergencyPoints}){:else}{score.text}{/if}
               </span>
               <svg
                 class="text-muted-foreground shrink-0"

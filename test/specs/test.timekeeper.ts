@@ -25,6 +25,17 @@ describe('TimeKeeper', () => {
             expect(new Emergency(4, 30)).toMatchObject({ minute: 4, seconds: 30, drop: false })
             expect(new Emergency(4, 30, true).drop).toBe(true)
         })
+
+        it('Emergency accepts seconds 0-59 and NaN (not entered)', () => {
+            for (const sec of [0, 1, 30, 59]) expect(new Emergency(4, sec).seconds).toBe(sec)
+            expect(new Emergency(4, NaN).seconds).toBeNaN()
+        })
+
+        it('Emergency rejects seconds outside 0-59 (validated at the edge, not scored)', () => {
+            for (const sec of [60, 84, 98, -1]) {
+                expect(() => new Emergency(4, sec)).toThrow(RangeError)
+            }
+        })
     })
 
     describe('areEqual', () => {

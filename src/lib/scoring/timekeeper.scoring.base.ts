@@ -18,8 +18,10 @@ export type ScoreCard = {
     points: number
     emergencyPoints: number
     disqualified: boolean
+    // Index of the first non-dropped check that DQs the card (-1 => no DQ)
+    dqIndex: number
     checkScores: Score[]
-    nonDroppedChecks: number
+    scoredChecks: number
 }
 
 export interface ScoreContext {
@@ -27,7 +29,8 @@ export interface ScoreContext {
     startingMinute: number
 
     // Initiallized to rider start row at first check, then changes to the
-    // minute of the last valid/undropped check the rider came into. This
+    // minute of the last check with a valid time (dropped checks included,
+    // they score 0 but still fix the rider's arrival minute). This
     // allows for Brand X scoring where the minute changes when you are 
     // early or late.
     currentMinute: number
@@ -54,6 +57,9 @@ export abstract class CheckScoring {
         if (isNaN(this.check.minute) || isNaN(this.check.seconds) ||
             isNaN(context.currentMinute) || isNaN(context.startingMinute)) {
             score.invalid = true
+            // A check with no time entered can't be verified, so it DQs.
+            // A missing rider minute is just an unfinished card, not a DQ.
+            score.disqualified = isNaN(this.check.minute) || isNaN(this.check.seconds)
         }
         else {
             score = this.scoreImpl(context)

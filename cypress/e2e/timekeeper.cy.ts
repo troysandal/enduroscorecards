@@ -36,7 +36,7 @@ describe('Time Keeper Enduro', () => {
       addEmergency(21, 40);  // #12
       addKnown(17);          // #13
 
-      checkScore(12, 16, 816, false)
+      checkScore(13, 16, 816, false)
       // Per-row scores add up to the totals above
       const sum = (cells: JQuery) =>
         Cypress._.sumBy(cells.toArray(), (cell) => Number(cell.textContent))
@@ -45,7 +45,7 @@ describe('Time Keeper Enduro', () => {
 
       // Check that dropped emergencies drop epoints
       setDropped(12, true)
-      checkScore(11, 12, 566, false)
+      checkScore(13, 12, 566, false)
 
       // Dropped rows are struck through, in the inputs and the scores
       cy.getBySel('tkr').eq(11).find('input').first()
@@ -57,11 +57,16 @@ describe('Time Keeper Enduro', () => {
 
       // Check that < 15s early to known DQs
       addKnown(1)            // #14
-      checkScore(12, 12, 566, true)
+      checkScore(13, 12, 566, true)
+
+      // The row that causes the DQ is the only one marked
+      cy.getBySel('tkr').filter('[data-dq]').should('have.length', 1)
+      cy.getBySel('tkr').eq(13).should('have.attr', 'data-dq')
 
       // Check that dropped DQ checks don't DQ you
       setDropped(14, true)
-      checkScore(11, 12, 566, false)
+      checkScore(14, 12, 566, false)
+      cy.getBySel('tkr').filter('[data-dq]').should('have.length', 0)
       saveAndExpectClean()
     })
 
@@ -72,7 +77,7 @@ describe('Time Keeper Enduro', () => {
       checkScore(2, 2, 0, false)
 
       setSecret(NaN)
-      checkScore(1, 1, 0, false)
+      checkScore(1, 1, 0, true)
       saveAndExpectClean()
     })
   })
@@ -97,7 +102,7 @@ describe('Time Keeper Enduro', () => {
       checkScore(2, 1, 0, false)
 
       setSecret(NaN)
-      checkScore(1, 1, 0, false)
+      checkScore(1, 1, 0, true)
       saveAndExpectClean()
     })
   })

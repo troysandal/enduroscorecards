@@ -2,7 +2,7 @@
   "extends": "./tsconfig.svelte.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
-    "types": ["svelte", "node"],
+    "types": ["svelte", "node", "vite/client"],
   },
   "references": [{"path": "./tsconfig.app.json"}],
   "include": [
@@ -10,6 +10,7 @@
     "test/fixtures/**/*.json"
   ],
   "exclude": [
-    "node_modules/**/*"
+    "node_modules/**/*",
+    "test/fixtures/races/**"
   ]
 }

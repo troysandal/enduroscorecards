@@ -1,0 +1,29 @@
+{
+  "race": "2018 Rocktoberfast (Short)",
+  "format": "BrandX",
+  "checkTypes": "KSSSSSSKSSESSKE",
+  "timeCards": [
+    {"startMinute": 8, "points": 64, "epoints": 101, "scoredChecks": 15, "t": "8 8 20 26 28 37 43 36 x36 x36 36:47 42 64 64 65:54", "s": "0 0 12 6 2 9 6 0 0 0 0/17 6 22 0 1/84"},
+    {"startMinute": 2, "points": 71, "epoints": 140, "scoredChecks": 15, "t": "2 3 16 21 21 32 36 15 x15 x15 17:05 25 51 51 52:15", "s": "0 1 13 5 0 11 4 0 0 0 2/95 8 26 0 1/45"},
+    {"startMinute": 6, "points": 75, "epoints": 133, "scoredChecks": 15, "t": "6 6 22 29 29 39 42 25 x25 x25 23:59 29 54 52 53:12", "s": "0 0 16 7 0 10 3 0 0 0 7/91 6 25 0 1/42"},
+    {"startMinute": 6, "points": 76, "epoints": 284, "scoredChecks": 15, "t": "6 6 19 24 24 31 33 20 x20 x20 16:09 22 46 48 48:53", "s": "0 0 13 5 0 7 2 0 0 0 17/261 6 24 2 0/23"},
+    {"startMinute": 10, "points": 82, "epoints": 44, "scoredChecks": 15, "t": "10 10 27 33 31 42 46 30 x30 x30 30:12 36 67 67 67:56", "s": "0 0 17 6 7 11 4 0 0 0 0/18 6 31 0 0/26"},
+    {"startMinute": 5, "points": 82, "epoints": 148, "scoredChecks": 15, "t": "5 5 18 22 21 32 36 20 x20 x20 18:57 27 58 57 58:25", "s": "0 0 13 4 2 11 4 0 0 0 7/93 9 31 0 1/55"},
+    {"startMinute": 8, "points": 83, "epoints": 130, "scoredChecks": 15, "t": "8 8 26 33 31 46 49 36 x36 x36 35:07 42 64 65 66:17", "s": "0 0 18 7 7 15 3 0 0 0 2/83 7 22 1 1/47"},
+    {"startMinute": 10, "points": 87, "epoints": 311, "scoredChecks": 15, "t": "10 10 20 25 22 32 30 12 x12 x12 8:04 12 33 32 33:15", "s": "0 0 10 5 12 10 7 0 0 0 17/266 4 21 0 1/45"},
+    {"startMinute": 15, "points": 55, "epoints": 61, "scoredChecks": 12, "disqualified": true, "t": "15 16 34 42 40 53 54 44 x44 x44 45:31 51 79 77 78:34", "s": "0 1 18 8 7 13 1 0 0 0 1/61 6 0 0 0"},
+    {"startMinute": 15, "points": 55, "epoints": 65, "scoredChecks": 12, "disqualified": true, "t": "15 15 32 41 41 53 58 42 x42 x42 43:35 54 85 - -", "s": "0 0 17 9 0 12 5 0 0 0 1/65 11 0 0 0"},
+    {"startMinute": 6, "points": 62, "epoints": 154, "scoredChecks": 12, "disqualified": true, "t": "6 6 27 33 31 47 49 27 x27 x27 30:04 37 78 75 -", "s": "0 0 21 6 7 16 2 0 0 0 3/154 7 0 0 0"},
+    {"startMinute": 9, "points": 66, "epoints": 60, "scoredChecks": 12, "disqualified": true, "t": "9 10 26 23 33 45 48 35 x35 x35 34:30 44 72 72 73:15", "s": "0 1 16 12 10 12 3 0 0 0 2/60 10 0 0 0"},
+    {"startMinute": 14, "points": 67, "epoints": 189, "scoredChecks": 12, "disqualified": true, "t": "14 15 43 51 50 64 65 50 x50 x50 53:39 63 89 - -", "s": "0 1 28 8 2 14 1 0 0 0 3/189 10 0 0 0"},
+    {"startMinute": 11, "points": 85, "epoints": 158, "scoredChecks": 12, "disqualified": true, "t": "11 11 37 47 43 63 63 37 x37 x37 40:08 49 81 - -", "s": "0 0 26 10 17 20 0 0 0 0 3/158 9 0 0 0"},
+    {"startMinute": 8, "points": 93, "epoints": 116, "scoredChecks": 12, "disqualified": true, "t": "8 9 38 47 42 62 63 38 x38 x38 40:26 49 86 - -", "s": "0 1 29 9 22 20 1 0 0 0 2/116 9 0 0 0"},
+    {"startMinute": 8, "points": 97, "epoints": 1623, "scoredChecks": 11, "disqualified": true, "t": "8 9 29 36 31 47 51 36 x36 x36 63:33 75 - - -", "s": "0 1 20 7 22 16 4 0 0 0 27/1623 0 0 0 0"},
+    {"startMinute": 1, "points": 35, "epoints": 0, "scoredChecks": 8, "disqualified": true, "t": "1 1 15 21 21 33 36 14 - x- - - - - -", "s": "0 0 14 6 0 12 3 0 0 0 0 0 0 0 0"},
+    {"startMinute": 8, "points": 36, "epoints": 0, "scoredChecks": 8, "disqualified": true, "t": "8 9 20 26 24 34 35 8 - x- - - - - -", "s": "0 1 11 6 7 10 1 0 0 0 0 0 0 0 0"},
+    {"startMinute": 1, "points": 46, "epoints": 0, "scoredChecks": 8, "disqualified": true, "t": "1 1 13 16 12 23 26 11 - x- - - - - -", "s": "0 0 12 3 17 11 3 0 0 0 0 0 0 0 0"},
+    {"startMinute": 10, "points": 54, "epoints": 0, "scoredChecks": 7, "disqualified": true, "t": "10 11 29 37 35 50 55 - x- x- - - - - -", "s": "0 1 18 8 7 15 5 0 0 0 0 0 0 0 0"},
+    {"startMinute": 15, "points": 58, "epoints": 0, "scoredChecks": 6, "disqualified": true, "t": "15 16 43 55 57 73 78 74 x- x- 86:07 - - - -", "s": "0 1 27 12 2 16 0 1 0 0 0 0 0 0 0"},
+    {"startMinute": 11, "points": 44, "epoints": 0, "scoredChecks": 5, "disqualified": true, "t": "11 12 41 53 52 74 - - x- x- - - - - -", "s": "0 1 29 12 2 0 0 0 0 0 0 0 0 0 0"}
+  ]
+}

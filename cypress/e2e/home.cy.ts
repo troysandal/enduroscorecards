@@ -54,20 +54,10 @@ describe('Home Page', () => {
 
     it('shows each score, or dashes when there is none', () => {
       score(0).invoke('text').invoke('trim').should('eq', '12(0)')
-      score(1).invoke('text').invoke('trim').should('eq', '199(0)')
+      score(1).invoke('text').invoke('trim').should('eq', '--(---)')
       score(2).invoke('text').invoke('trim').should('eq', '01:23:45')
       score(3).invoke('text').invoke('trim').should('eq', '--:--:--')
       score(4).invoke('text').invoke('trim').should('eq', '--(---)')
-    })
-
-    it('colors emergency points the same on the card and in the score footer', () => {
-      cy.getBySel('race-score-epoints')
-        .first()
-        .invoke('css', 'color')
-        .then((color) => {
-          rows().eq(0).find('[data-cy="race-edit"]').click()
-          cy.getBySel('score-epoints').should('have.css', 'color', color)
-        })
     })
 
     it('uses the mono font, right-aligned in one column, red when disqualified', () => {

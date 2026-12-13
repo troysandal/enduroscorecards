@@ -1,0 +1,26 @@
+{
+  "race": "2018 Snow Run (Short)",
+  "format": "BrandX",
+  "checkTypes": "KSESKSE",
+  "timeCards": [
+    {"startMinute": 3, "points": 54, "epoints": 1778, "scoredChecks": 7, "t": "3 14 27:09 x27:09 5 18 35:29", "s": "0 11 13/759 0 0 13 17/1019"},
+    {"startMinute": 8, "points": 82, "epoints": 2830, "scoredChecks": 7, "t": "8 25 46:05 x46:05 21 38 65:05", "s": "0 17 21/1235 0 0 17 27/1595"},
+    {"startMinute": 5, "points": 85, "epoints": 2930, "scoredChecks": 7, "t": "5 20 39:06 x39:06 7 28 58:44", "s": "0 15 19/1116 0 0 21 30/1814"},
+    {"startMinute": 1, "points": 93, "epoints": 3444, "scoredChecks": 7, "t": "1 16 38:19 x38:19 5 25 61:05", "s": "0 15 22/1309 0 0 20 36/2135"},
+    {"startMinute": 10, "points": 49, "epoints": 883, "scoredChecks": 6, "disqualified": true, "t": "11 25 40:13 x40:13 20 39 72:30", "s": "1 14 15/883 0 0 19 0"},
+    {"startMinute": 9, "points": 55, "epoints": 1330, "scoredChecks": 6, "disqualified": true, "t": "9 23 45:40 x45:40 42 61 83:15", "s": "0 14 22/1330 0 0 19 0"},
+    {"startMinute": 6, "points": 68, "epoints": 1474, "scoredChecks": 6, "disqualified": true, "t": "6 26 51:04 x51:04 25 48 83:41", "s": "0 20 25/1474 0 0 23 0"},
+    {"startMinute": 1, "points": 71, "epoints": 1992, "scoredChecks": 6, "disqualified": true, "t": "1 17 50:42 x50:42 14 36 79:11", "s": "0 16 33/1992 0 0 22 0"},
+    {"startMinute": 8, "points": 72, "epoints": 1499, "scoredChecks": 6, "disqualified": true, "t": "8 25 50:29 x50:29 18 48 79:55", "s": "0 17 25/1499 0 0 30 0"},
+    {"startMinute": 1, "points": 73, "epoints": 1070, "scoredChecks": 6, "disqualified": true, "checkTypes": "KSESKSS", "t": "1 13 31:20 x31:20 52 47 70", "s": "0 12 18/1070 0 21 22 0"},
+    {"startMinute": 2, "points": 73, "epoints": 1831, "scoredChecks": 6, "disqualified": true, "t": "2 20 51:01 x51:01 20 44 80:15", "s": "0 18 31/1831 0 0 24 0"},
+    {"startMinute": 5, "points": 74, "epoints": 1008, "scoredChecks": 6, "disqualified": true, "checkTypes": "KSESKSS", "t": "5 19 36:18 x36:18 57 52 78", "s": "0 14 17/1008 0 21 22 0"},
+    {"startMinute": 1, "points": 74, "epoints": 1670, "scoredChecks": 6, "disqualified": true, "t": "2 20 48:20 x48:20 23 50 -", "s": "1 18 28/1670 0 0 27 0"},
+    {"startMinute": 9, "points": 76, "epoints": 1867, "scoredChecks": 6, "disqualified": true, "t": "9 28 59:37 x59:37 42 68 -", "s": "0 19 31/1867 0 0 26 0"},
+    {"startMinute": 3, "points": 54, "epoints": 1706, "scoredChecks": 5, "disqualified": true, "t": "3 29 57:56 x57:56 25 - -", "s": "0 26 28/1706 0 0 0 0"},
+    {"startMinute": 12, "points": 54, "epoints": 1870, "scoredChecks": 5, "disqualified": true, "t": "12 35 66:40 x66:40 38 76 -", "s": "0 23 31/1870 0 0 0 0"},
+    {"startMinute": 9, "points": 46, "epoints": 1707, "scoredChecks": 3, "disqualified": true, "t": "9 27 55:57 - - - -", "s": "0 18 28/1707 0 0 0 0"},
+    {"startMinute": 11, "points": 26, "epoints": 0, "scoredChecks": 2, "disqualified": true, "t": "11 37 77:41 x- - - -", "s": "0 26 0 0 0 0 0"},
+    {"startMinute": 11, "points": 39, "epoints": 0, "scoredChecks": 2, "disqualified": true, "t": "14 50 - x- - - -", "s": "3 36 0 0 0 0 0"}
+  ]
+}
