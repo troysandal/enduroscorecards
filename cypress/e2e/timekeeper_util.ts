@@ -5,8 +5,8 @@ import { visitHome, addRace, expectClean, bar } from './app_util'
 enum CheckType {
   Secret = 0,
   Emergency = 1,
-  Start = 2,
-  Known = 3
+  Known = 2,
+  Start = 3
 };
 
 export function setCheck(type: number, minute: number, seconds: number | undefined, drop?: boolean) {
