@@ -98,12 +98,12 @@
     }
 
     function toggleType() {
-        // Order we cycle through check types
+        // Order we cycle through check types. New rows start on Secret.
         const flagOrder = [
-            CheckpointTypes.Start,
-            CheckpointTypes.Known,
             CheckpointTypes.Secret,
-            CheckpointTypes.Emergency
+            CheckpointTypes.Emergency,
+            CheckpointTypes.Known,
+            CheckpointTypes.Start
         ];
         let currentIndex = flagOrder.indexOf(check.type);
         const next = flagOrder[(currentIndex + 1) % flagOrder.length]!;

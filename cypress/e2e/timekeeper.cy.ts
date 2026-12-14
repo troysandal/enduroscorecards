@@ -258,9 +258,17 @@ describe('Time Keeper Enduro', () => {
         flagButton().click()                   // a new row is Secret -> Emergency
         rowInputs().should('have.length', 2)
         rowInputs().eq(1).focus()
-        flagButton().click()                   // -> Start
+        flagButton().click()                   // -> Known
         rowInputs().should('have.length', 1)
         rowInputs().first().should('have.focus')
+      })
+
+      it('cycles Secret -> Emergency -> Known -> Start -> Secret', () => {
+        flagSrc().should('include', 'secret')
+        for (const type of ['emergency', 'known', 'start', 'secret']) {
+          flagButton().click()
+          flagSrc().should('include', type)
+        }
       })
 
       it('does not focus anything when nothing was focused', () => {
