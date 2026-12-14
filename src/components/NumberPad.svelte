@@ -14,7 +14,7 @@
     // Sizes are px on purpose, not rem: like the iOS and Android keyboards, the keypad does not grow
     // or shrink with the OS text size (DESIGN.md "Text scaling" lists this exception). 52px keys
     // stay above the 44pt tap target at every text size.
-    import { numberPad, numberPadShowing, press, type PadKey } from '../lib/numberPad.svelte'
+    import { numberPad, numberPadShowing, press, reportKeypadHeight, type PadKey } from '../lib/numberPad.svelte'
     import { setCustomKeyboardHeight } from '../lib/keyboardState.svelte'
     import { getKeyboardContext } from '../lib/keyboardCoordinator.svelte'
     import plusSvg from '../assets/plus.svg?raw'
@@ -84,7 +84,7 @@
 
     // Report our height so the page lays out above the keypad, as it does for the OS keyboard.
     function measure(el: HTMLElement) {
-        const report = () => setCustomKeyboardHeight(Math.round(el.getBoundingClientRect().height))
+        const report = () => reportKeypadHeight(Math.round(el.getBoundingClientRect().height))
         const ro = new ResizeObserver(report)
         ro.observe(el)
         report()

@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../../src/lib/haptics', () => ({ keyTap: vi.fn() }))
 
 import { keyTap } from '../../src/lib/haptics'
-import { attach, detach, focusRowField, numberPad, numberPadShowing, press, selectOnNextAttach, setNumberPadEnabled, type PadKey } from '../../src/lib/numberPad.svelte'
+import { getCustomKeyboardHeight, setCustomKeyboardHeight } from '../../src/lib/keyboardState.svelte'
+import { attach, detach, focusRowField, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, reportKeypadHeight, selectOnNextAttach, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
 
 // A race details field (Rider Minute) above a score card body of two rows: minute, minute + seconds.
 function build() {
@@ -52,6 +53,51 @@ describe('numberPad', () => {
     if (numberPad.target) detach(numberPad.target)
     document.body.innerHTML = ''
     setNumberPadEnabled(false)
+  })
+
+  describe('while the Android keyboard is hiding', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+      reportKeypadHeight(300) // the keypad has been up once...
+      setCustomKeyboardHeight(0) // ...and closed
+      setOsKeyboardUp(true)
+    })
+
+    afterEach(() => {
+      setOsKeyboardUp(false)
+      vi.useRealTimers()
+    })
+
+    it('holds the keypad, with its height reserved, until the keyboard has gone', () => {
+      f.m0.focus()
+      expect(numberPadShowing()).toBe(false)
+      expect(getCustomKeyboardHeight()).toBe(300)
+      setOsKeyboardUp(false)
+      expect(numberPadShowing()).toBe(true)
+      expect(getCustomKeyboardHeight()).toBe(300)
+    })
+
+    it('shows the keypad anyway if the hide is never reported', () => {
+      f.m0.focus()
+      vi.advanceTimersByTime(OS_KEYBOARD_TIMEOUT)
+      expect(numberPadShowing()).toBe(true)
+      type('next')
+      expect(document.activeElement).toBe(f.m1)
+      expect(numberPadShowing()).toBe(true)
+    })
+
+    it('gives the height back if focus leaves during the wait', () => {
+      f.m0.focus()
+      f.m0.blur()
+      expect(numberPad.waitingForOsKeyboard).toBe(false)
+      expect(getCustomKeyboardHeight()).toBe(0)
+    })
+
+    it('shows at once when the keyboard is already down', () => {
+      setOsKeyboardUp(false)
+      f.m0.focus()
+      expect(numberPadShowing()).toBe(true)
+    })
   })
 
   it('types digits at the caret and fires input events like typing', () => {

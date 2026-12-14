@@ -10,10 +10,15 @@
 // bind:value and validation, and the OS keyboard stays down. Keys edit the input with
 // setRangeText and fire an `input` event, exactly what typing does, so components can't tell
 // the difference.
+//
+// On Android, coming from a text field, the OS keyboard is still sliding away when the number
+// field takes focus. The keypad waits until it has gone (setOsKeyboardUp), or both would be on
+// screen at once (issue #16).
 
 import { tick } from 'svelte'
 import { keyTap } from './haptics'
 import { keepVisible } from './keepFocusedVisible'
+import { setCustomKeyboardHeight } from './keyboardState.svelte'
 
 export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'minus' | 'del' | 'prev' | 'next' | 'done'
 
@@ -40,11 +45,47 @@ export const numberPad = $state({
   allowMinus: false,
   canPrev: false,
   canNext: false,
+  /** A field is focused, but the Android OS keyboard has not finished hiding. */
+  waitingForOsKeyboard: false,
 })
 
 /** The keypad is on screen (its button bar is the top row, so the bar shows exactly when this is true). */
 export function numberPadShowing(): boolean {
-  return numberPad.enabled && numberPad.target !== null
+  return numberPad.enabled && numberPad.target !== null && !numberPad.waitingForOsKeyboard
+}
+
+/** Show the keypad anyway if Android never reports that its keyboard finished hiding. */
+export const OS_KEYBOARD_TIMEOUT = 500
+
+let osKeyboardUp = false
+let osKeyboardTimer: ReturnType<typeof setTimeout> | undefined
+let lastKeypadHeight = 0
+
+/** Android only (lib/keyboard.ts): the OS keyboard started to show, or finished hiding. */
+export function setOsKeyboardUp(up: boolean): void {
+  osKeyboardUp = up
+  if (!up) stopWaiting()
+}
+
+/** The keypad on screen measured itself (components/NumberPad.svelte). */
+export function reportKeypadHeight(height: number): void {
+  lastKeypadHeight = height
+  setCustomKeyboardHeight(height)
+}
+
+function waitForOsKeyboard(): void {
+  numberPad.waitingForOsKeyboard = true
+  clearTimeout(osKeyboardTimer)
+  // Timing out counts as hidden, or every later field would wait again.
+  osKeyboardTimer = setTimeout(() => setOsKeyboardUp(false), OS_KEYBOARD_TIMEOUT)
+  // Lay the page out for the keypad now, so the rows don't move again when it appears. Unknown
+  // until the keypad has been up once.
+  if (lastKeypadHeight > 0) setCustomKeyboardHeight(lastKeypadHeight)
+}
+
+function stopWaiting(): void {
+  clearTimeout(osKeyboardTimer)
+  numberPad.waitingForOsKeyboard = false
 }
 
 /**
@@ -132,6 +173,7 @@ export function attach(input: HTMLInputElement, opts: PadField): void {
   numberPad.target = input
   numberPad.allowMinus = opts.allowMinus
   updateNeighbours(input)
+  if (numberPad.enabled && osKeyboardUp) waitForOsKeyboard()
   if (selectOnAttach) {
     // A row just added by the bar's +: select it and bring it into view, as Next does.
     selectOnAttach = false
@@ -148,6 +190,11 @@ export function attach(input: HTMLInputElement, opts: PadField): void {
 export function detach(input: HTMLInputElement): void {
   if (numberPad.target !== input) return
   numberPad.target = null
+  if (numberPad.waitingForOsKeyboard) {
+    stopWaiting()
+    // The keypad never mounted, so nothing else gives the reserved height back.
+    setCustomKeyboardHeight(0)
+  }
 }
 
 /** Replace start..end with text, as typing would. False when maxlength refuses it. */

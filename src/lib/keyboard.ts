@@ -1,4 +1,5 @@
-// iOS keyboard setup. See DESIGN.md "Keyboard".
+// Native keyboard setup. See DESIGN.md "Zoom, keyboard and
+// full-screen height" and "Number keypad".
 //
 // With @capacitor/keyboard installed, iOS resizes the web view when the keyboard
 // appears (resize: 'native', the plugin default), so the page never becomes taller
@@ -13,13 +14,14 @@
 // It also forwards the plugin's keyboardWillShow / keyboardWillHide events (exact height,
 // sent as the keyboard starts to move) to keyboardState, so the layout reacts at once.
 //
-// Everything is iOS-only and a silent no-op elsewhere (Android handles the keyboard
-// through Capacitor's SystemBars insets; the web and PWA use lib/viewportHeight.ts).
+// All of the above is iOS. On Android, Capacitor's SystemBars insets handle the layout, and we
+// only forward when the OS keyboard shows and has finished hiding, so our keypad can wait for it
+// (issue #16). A silent no-op on the web and PWA (lib/viewportHeight.ts covers them).
 
 import { Capacitor } from '@capacitor/core'
 import { Keyboard } from '@capacitor/keyboard'
 import { setNativeKeyboardHeight } from './keyboardState.svelte'
-import { numberPad } from './numberPad.svelte'
+import { numberPad, setOsKeyboardUp } from './numberPad.svelte'
 
 let barVisible: boolean | null = null
 
@@ -35,7 +37,18 @@ async function showAccessoryBar(isVisible: boolean): Promise<void> {
   }
 }
 
+async function installAndroidKeyboard(): Promise<void> {
+  try {
+    await Keyboard.addListener('keyboardWillShow', () => setOsKeyboardUp(true))
+    await Keyboard.addListener('keyboardDidHide', () => setOsKeyboardUp(false))
+  } catch (error) {
+    // Without these the keypad just shows at once.
+    console.warn('Keyboard events could not be subscribed', error)
+  }
+}
+
 export async function installKeyboard(): Promise<void> {
+  if (Capacitor.getPlatform() === 'android') return installAndroidKeyboard()
   if (Capacitor.getPlatform() !== 'ios') return
   // Decided on each focus, before the OS shows anything for the new field.
   const update = () => {
