@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { TimeKeeperViewModel } from "../../../src/viewModels/viewModels.svelte"
+import { createViewModel, TimeKeeperViewModel } from "../../../src/viewModels/viewModels.svelte"
 import type { TimeKeeperScore } from '../../../src/viewModels/ViewModelTypes';
 import { TimeKeeperEnduro, type TimeKeeperRace } from "../../../src/models/race";
-import { CheckpointTypes, ScoreFormat, Secret } from '../../../src/models/timekeeper';
+import { CheckpointTypes, riderMinuteNumber, ScoreFormat, Secret } from '../../../src/models/timekeeper';
 import { ScoreKeeper } from '../../../src/lib/scoring/timekeeper.scoring';
 vi.mock('../../../src/lib/scanCard', async (orig) => ({
   ...(await orig<typeof import('../../../src/lib/scanCard')>()),
@@ -62,7 +62,7 @@ describe("TimeKeeperViewModel", () => {
       expect(scoreCard(viewModel).checkScores.length).toBe(2)
     })
 
-    it("falls back to an empty scorecard when riderMinute is NaN", () => {
+    it("falls back to an empty scorecard when riderMinute is blank", () => {
       const enduro = new TimeKeeperEnduro(NaN)
       enduro.checkpoints.push(new Secret(1), new Secret(2, true))
       const viewModel = new TimeKeeperViewModel(makeTimeKeeperRace(enduro))
@@ -123,7 +123,7 @@ describe("TimeKeeperViewModel", () => {
     viewModel.resetCard()
     expect(viewModel.race.timeCard.checkpoints).toEqual([{
       type: CheckpointTypes.Secret,
-      minute: viewModel.race.timeCard.riderMinute,
+      minute: riderMinuteNumber(viewModel.race.timeCard),
       seconds: 30,
       drop: false
     }])
@@ -198,7 +198,8 @@ describe("TimeKeeperViewModel", () => {
     })
 
     it.each<[string, (viewModel: TimeKeeperViewModel) => void]>([
-      ['riderMinute', (vm) => { vm.race.timeCard.riderMinute = 2 }],
+      ['riderMinute', (vm) => { vm.race.timeCard.riderMinute = '2' }],
+      ['rider row letter', (vm) => { vm.race.timeCard.riderMinute += 'B' }],
       ['format', (vm) => { vm.race.timeCard.format = ScoreFormat.NETRA_BrandX }],
       ['check type', (vm) => { vm.race.timeCard.checkpoints[0]!.type = CheckpointTypes.Known }],
       ['check seconds', (vm) => { vm.race.timeCard.checkpoints[0]!.seconds = 15 }],
@@ -218,14 +219,25 @@ describe("TimeKeeperViewModel", () => {
       expect(viewModel.isDirty).toBe(false)
     })
 
-    it('treats a NaN riderMinute as equal to a NaN riderMinute', () => {
+    it('treats a blank riderMinute as equal to a blank riderMinute', () => {
       const viewModel = makeOneCheckViewModel()
-      viewModel.race.timeCard.riderMinute = NaN
+      viewModel.race.timeCard.riderMinute = ''
       viewModel.save(() => {})
       expect(viewModel.isDirty).toBe(false)
-      viewModel.race.timeCard.riderMinute = NaN
+      viewModel.race.timeCard.riderMinute = ''
       expect(viewModel.isDirty).toBe(false)
     })
+  })
+
+  it('gives a card saved with no checks one row, without going dirty', () => {
+    const viewModel = createViewModel(makeTimeKeeperRace(new TimeKeeperEnduro('7B'))) as TimeKeeperViewModel
+    expect(viewModel.race.timeCard.checkpoints).toMatchObject([{ minute: 7 }])
+    expect(viewModel.isDirty).toBe(false)
+  })
+
+  it('does not open a card with no checks and no rider minute as disqualified', () => {
+    const viewModel = createViewModel(makeTimeKeeperRace(new TimeKeeperEnduro(''))) as TimeKeeperViewModel
+    expect(scoreCard(viewModel).disqualified).toBe(false)
   })
 
   describe('saves', () => {
@@ -362,4 +374,5 @@ describe("TimeKeeperViewModel photo & scan", () => {
     expect(await newVm().scan()).toBe('cancelled')
     expect(deleteImage).not.toHaveBeenCalled()
   })
+
 })

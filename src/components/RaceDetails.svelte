@@ -1,7 +1,6 @@
 <script lang="ts">
     import type { Race } from "../models/race";
-    import { ScoreFormat } from "../models/timekeeper";
-    import NumberInput from "./NumberInput.svelte";
+    import { isValidRiderMinute, normalizeRiderMinute, ScoreFormat } from "../models/timekeeper";
     import { pickRaceDate } from "../lib/raceDate";
 
   interface Props {
@@ -15,17 +14,6 @@
     { label: 'Brand X', value: ScoreFormat.NETRA_BrandX }
   ]
 
-  function validMinute(value: string) {
-      if (value === undefined || value.trim() === '') {
-          return false
-      }
-      const ivalue = parseInt(value)
-      return !isNaN(ivalue) && (ivalue >= 1)
-  }
-
-  function minuteString(minute: number) {
-    return Number.isFinite(minute) ? String(minute) : '';
-  }
   // Dismissing the picker resolves to null: keep the current date.
   let picking = false
   async function pickDate() {
@@ -39,10 +27,12 @@
     }
   }
 
-  let riderMinuteText = $state(
-    race.raceType === "time_keeper" ? minuteString(race.timeCard.riderMinute) : ''
-  );
-    
+  // Tidy "12 b" to "12B" once typing is done; invalid text stays as typed.
+  function tidyRiderMinute() {
+    if (race.raceType !== "time_keeper") return
+    const text = race.timeCard.riderMinute
+    if (isValidRiderMinute(text)) race.timeCard.riderMinute = normalizeRiderMinute(text)
+  }
 </script>
 
 <section class="shrink-0 border-b border-border bg-card px-4 py-4">
@@ -83,13 +73,17 @@
         <div class="w-24">
           <label class="text-xs text-muted-foreground uppercase tracking-wider block mb-1">
             Rider Minute
-            <NumberInput
-              datacy="rider-minute"
-              maxlength="3"
-              class="block w-full border border-border bg-background text-foreground text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-ring transition-shadow"
-              bind:strValue={riderMinuteText}
+            <input
+              data-cy="rider-minute"
+              class="mono field block h-10 w-full border border-border bg-background text-foreground text-sm normal-case tracking-normal px-3 py-2 focus:outline-none focus:ring-1 focus:ring-ring transition-shadow aria-invalid:bg-destructive/50"
+              aria-invalid={!isValidRiderMinute(race.timeCard.riderMinute)}
+              maxlength="5"
+              autocapitalize="characters"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
               bind:value={race.timeCard.riderMinute}
-              validator={validMinute}
+              onblur={tidyRiderMinute}
             />
           </label>
         </div>

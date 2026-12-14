@@ -6,7 +6,7 @@
 import { seedRace } from './app_util'
 
 const DB_KEY = 'enduro_time_card'
-const SCHEMA_VERSION = 4
+const SCHEMA_VERSION = 5
 
 const ANDROID_WEBVIEW_UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UD1A.230803.041; wv) AppleWebKit/537.36 ' +
@@ -14,7 +14,7 @@ const ANDROID_WEBVIEW_UA =
 
 const tk = seedRace('tk1', 'Input Mode TK', 'time_keeper', '2026-03-01T10:00:00Z')
 tk.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: [
     { type: 'start', minute: 1, seconds: 0, drop: false },

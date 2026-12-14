@@ -10,7 +10,7 @@
  */
 
 import type { Checkpoint } from "../../models/timekeeper"
-import { CheckpointTypes, TimeKeeperEnduro, ScoreFormat } from "../../models/timekeeper"
+import { CheckpointTypes, TimeKeeperEnduro, ScoreFormat, riderMinuteNumber } from "../../models/timekeeper"
 import * as AMA from "./timekeeper.scoring.ama"
 import * as BrandX from "./timekeeper.scoring.brandx"
 import { type ScoreContext, CheckScoring, type ScoreCard } from "./timekeeper.scoring.base"
@@ -56,9 +56,10 @@ export class ScoreKeeper {
             })
         
         // Score Each Checkpoint
+        const riderMinute = riderMinuteNumber(enduro)
         const scoreContext: ScoreContext = {
-            currentMinute: enduro.riderMinute,
-            startingMinute: enduro.riderMinute
+            currentMinute: riderMinute,
+            startingMinute: riderMinute
         }
 
         const checkScores = scoringChecks.map((scorer) => {

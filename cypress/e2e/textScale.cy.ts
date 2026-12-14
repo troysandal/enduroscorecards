@@ -13,7 +13,7 @@ const MAX_SCALE = MAX_TEXT_SCALE
 
 const race = seedRace('tk1', 'Text Scale Sample', 'time_keeper', '2026-03-01T10:00:00Z')
 race.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: [
     { type: 'start', minute: 1, seconds: 0, drop: false },

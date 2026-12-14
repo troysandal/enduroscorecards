@@ -9,7 +9,7 @@ const MIN = 44
 
 const tk = seedRace('tk1', 'Touch TK', 'time_keeper', '2026-03-01T10:00:00Z')
 tk.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: [
     { type: 'start', minute: 1, seconds: 0, drop: false },

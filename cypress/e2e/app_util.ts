@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 const DB_KEY = 'enduro_time_card'
-const SCHEMA_VERSION = 4
+const SCHEMA_VERSION = 5
 
 export interface SeedRace {
   id: string
@@ -20,7 +20,7 @@ export function seedRace(
 ): SeedRace & { timeCard: object } {
   const timeCard =
     raceType === 'time_keeper'
-      ? { riderMinute: 1, format: 'AMA', checkpoints: [] }
+      ? { riderMinute: '1', format: 'AMA', checkpoints: [] }
       : { tests: [] }
   return { id, name, raceType, createdAt, raceDate, timeCard }
 }
@@ -129,16 +129,12 @@ export function enablePad() {
   cy.window().then((win) => (win as unknown as { __setNumberPadEnabled(on: boolean): void }).__setNumberPadEnabled(true))
 }
 
-/**
- * Make sure the keypad (and so the bar) is up, focusing the first row field if nothing has focus (Rider
- * Minute on a Time Keeper card that has no rows).
- */
+/** Make sure the keypad (and so the bar) is up, focusing the first row field if nothing has focus. */
 export function showBar() {
   enablePad()
   cy.get('body').then(($body) => {
     if ($body.find('[data-cy=number-pad]').length) return
-    const row = $body.find('tbody input[data-numpad]').first()
-    cy.wrap(row.length ? row : $body.find('[data-cy=rider-minute]').first()).focus()
+    cy.wrap($body.find('tbody input[data-numpad]').first()).focus()
   })
   cy.getBySel('number-pad').should('be.visible')
 }

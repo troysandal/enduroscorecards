@@ -47,7 +47,7 @@ describe('rowCount and the one-row rule', () => {
     const vm = createViewModel({
       ...base,
       raceType: 'time_keeper',
-      timeCard: { riderMinute: 1, format: 'AMA', checkpoints: [{ type: 'secret', minute: 1, seconds: 0, drop: false }] },
+      timeCard: { riderMinute: '1', format: 'AMA', checkpoints: [{ type: 'secret', minute: 1, seconds: 0, drop: false }] },
     } as unknown as Race)
     expect(vm.rowCount).toBe(1)
   })

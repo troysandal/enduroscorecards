@@ -15,16 +15,14 @@ function reviveSprintEnduroData(sprint: SprintEnduroData) {
 }
 
 function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
-  if (timekeeper.riderMinute === null) {
-    timekeeper.riderMinute = NaN;
-  }
+  timekeeper.riderMinute ??= '';
   timekeeper.checkpoints.forEach((checkpoint) => {
     if (checkpoint.minute === null) checkpoint.minute = NaN;
     if (checkpoint.seconds === null) checkpoint.seconds = NaN;
   });
 }
 
-const CURRENT_SCHEMA_VERSION = 4;
+const CURRENT_SCHEMA_VERSION = 5;
 type Migration = (data: any) => Object;
 
 const migrations: Record<number, Migration> = {
@@ -63,6 +61,20 @@ const migrations: Record<number, Migration> = {
     if (Array.isArray(races)) {
       races.forEach((race: any) => {
         race.raceDate ??= null;
+      });
+    }
+    return db;
+  },
+  // Migrate v4 -> v5
+  4: (db: any) => {
+    // riderMinute number -> string, to hold the row letter ("1B")
+    const races = db.data?.races;
+    if (Array.isArray(races)) {
+      races.forEach((race: any) => {
+        if (race.raceType === 'time_keeper' && race.timeCard) {
+          const minute = race.timeCard.riderMinute;
+          race.timeCard.riderMinute = Number.isFinite(minute) ? String(minute) : '';
+        }
       });
     }
     return db;

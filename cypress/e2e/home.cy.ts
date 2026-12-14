@@ -32,7 +32,7 @@ describe('Home Page', () => {
       ...seedRace(name, name, type, date),
       timeCard,
     })
-    const tk = (checkpoints: object[]) => ({ riderMinute: 1, format: 'AMA', checkpoints })
+    const tk = (checkpoints: object[]) => ({ riderMinute: '1', format: 'AMA', checkpoints })
     const known = (minute: number) => ({ type: 'known', minute, seconds: 0, drop: false })
     const time = (hour: number, minute: number, second: number) => ({ hour, minute, second })
 

@@ -75,16 +75,36 @@ export enum ScoreFormat {
 }
 
 /**
+ * The rider minute as printed on a score card: the minute, often followed by
+ * the rider's row letter ("1B").  The letter doesn't affect scoring.
+ */
+export function normalizeRiderMinute(text: string): string {
+    return text.replace(/\s/g, '').toUpperCase()
+}
+
+/** The minute part of a rider minute, NaN if the text isn't a valid one. */
+export function riderMinuteNumber(card: { riderMinute: string }): number {
+    const match = /^(\d{1,3})[A-Z]?$/.exec(normalizeRiderMinute(String(card.riderMinute)))
+    const minute = match ? parseInt(match[1]!) : NaN
+    return minute >= 1 ? minute : NaN
+}
+
+export function isValidRiderMinute(text: string): boolean {
+    return !Number.isNaN(riderMinuteNumber({ riderMinute: text }))
+}
+
+/**
  * Encapsulates an time keeper enduro score card, computing the points
  * emergency points, disqualified, etc.
  */
 export class TimeKeeperEnduro {
-    riderMinute: number = 1
+    riderMinute: string = '1A'
     checkpoints: Array<Checkpoint> = []
     format: ScoreFormat = ScoreFormat.AMA_National
 
-    constructor(riderMinute: number, format: ScoreFormat = ScoreFormat.AMA_National) {
-        this.riderMinute = riderMinute
+    constructor(riderMinute: string | number, format: ScoreFormat = ScoreFormat.AMA_National) {
+        // NaN is how a number says "blank".
+        this.riderMinute = Number.isNaN(riderMinute) ? '' : normalizeRiderMinute(String(riderMinute))
         this.format = format
     }
 }
@@ -99,7 +119,7 @@ export function areEqual(l: TimeKeeperEnduro, r: TimeKeeperEnduro): boolean {
                equalNumber(c1.seconds, c2.seconds) &&
                c1.drop === c2.drop
     }
-    return equalNumber(l.riderMinute, r.riderMinute) &&
+    return l.riderMinute === r.riderMinute &&
            l.format === r.format &&
            l.checkpoints.length === r.checkpoints.length &&
            l.checkpoints.every((c, i) => equalCheckpoint(c, r.checkpoints[i]!))

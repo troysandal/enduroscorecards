@@ -8,7 +8,7 @@ import { seedRace, visitHome } from './app_util'
 
 const tk = seedRace('tk1', 'Orientation TK', 'time_keeper', '2026-03-01T10:00:00Z')
 tk.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: [1, 2, 3, 4, 5, 6].map((i) => ({
     type: i === 1 ? 'start' : i % 2 ? 'known' : 'secret',
@@ -19,7 +19,7 @@ tk.timeCard = {
 }
 const tk11 = seedRace('tk11', 'Orientation TK 11', 'time_keeper', '2026-03-03T10:00:00Z')
 tk11.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: Array.from({ length: 11 }, (_, i) => ({
     type: i === 0 ? 'start' : i % 2 ? 'secret' : 'known',

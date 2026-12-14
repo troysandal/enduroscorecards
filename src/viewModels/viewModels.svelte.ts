@@ -12,7 +12,7 @@ export function createViewModel(race: Race): AnyRaceViewModel {
     case 'sprint':
       return new SprintViewModel(race).ensureRow();
     case 'time_keeper':
-      return new TimeKeeperViewModel(race);
+      return new TimeKeeperViewModel(race).ensureRow();
     default: {
       // Adding a new race type without handling it here is a compile error.
       const exhaustive: never = race;

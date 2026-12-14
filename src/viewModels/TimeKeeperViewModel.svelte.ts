@@ -1,6 +1,6 @@
 import { type TimeKeeperRace, } from '../models/race';
 import { ScoreKeeper } from '../lib/scoring/timekeeper.scoring';
-import { areEqual, CheckpointTypes, type Checkpoint } from "../models/timekeeper"
+import { areEqual, CheckpointTypes, riderMinuteNumber, type Checkpoint } from "../models/timekeeper"
 import { scanToCheckpoints, type ScanRow } from '../lib/scanCard';
 import { RaceViewModelBase } from './RaceViewModelBase.svelte';
 import type { RaceViewModel, TimeKeeperScore } from './ViewModelTypes';
@@ -10,6 +10,20 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
 
   get rowCount(): number {
     return this.race.timeCard.checkpoints.length
+  }
+
+  /**
+   * A card saved with no checks would have no number field to bring up the keypad, and with it the
+   * Add button. Give it one row, in the saved copy too so the card isn't dirty just for being opened.
+   */
+  ensureRow(): this {
+    if (this.race.timeCard.checkpoints.length === 0) {
+      // With no rider minute to copy, 1: a blank check would show the card as disqualified.
+      const minute = riderMinuteNumber(this.race.timeCard) || 1
+      this.race.timeCard.checkpoints = [{ type: CheckpointTypes.Secret, minute, seconds: 30, drop: false } as Checkpoint]
+      this.raceLKG.timeCard.checkpoints = $state.snapshot(this.race.timeCard.checkpoints) as Checkpoint[]
+    }
+    return this
   }
 
   get score(): TimeKeeperScore {
@@ -24,7 +38,7 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
       for (let i = 0 ; i < MAX ; i++) {
         checks.push({
           type: CheckpointTypes.Secret,
-          minute: this.race.timeCard.riderMinute,
+          minute: riderMinuteNumber(this.race.timeCard),
           seconds: 30,
           drop: false
         } as Checkpoint)
@@ -35,7 +49,7 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
   addCheck() {
     this.race.timeCard.checkpoints[this.race.timeCard.checkpoints.length] = {
       type: CheckpointTypes.Secret,
-      minute: this.race.timeCard.riderMinute,
+      minute: riderMinuteNumber(this.race.timeCard),
       seconds: 30,
       drop: false
     }
@@ -52,7 +66,6 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
   }
 
   resetCard() {
-    // this.race.timeCard.riderMinute = 1
     this.race.timeCard.checkpoints = this.initialChecks(1)
     this.clearPhoto()
   }

@@ -11,7 +11,7 @@ function visitWith(prepare: (win: Window & typeof globalThis, calls: string[]) =
   cy.visit('about:blank')
   cy.visit('/#', {
     onBeforeLoad(win) {
-      win.localStorage.setItem(DB_KEY, JSON.stringify({ schemaVersion: 3, data: { races: [tk] } }))
+      win.localStorage.setItem(DB_KEY, JSON.stringify({ schemaVersion: 5, data: { races: [tk] } }))
       prepare(win, calls)
     },
   })
@@ -88,7 +88,7 @@ describe('page transitions', () => {
     cy.visit('about:blank')
     cy.visit('/#/edit/tk1', {
       onBeforeLoad(win) {
-        win.localStorage.setItem(DB_KEY, JSON.stringify({ schemaVersion: 3, data: { races: [tk] } }))
+        win.localStorage.setItem(DB_KEY, JSON.stringify({ schemaVersion: 5, data: { races: [tk] } }))
         const original = win.document.startViewTransition.bind(win.document)
         win.document.startViewTransition = ((cb: () => Promise<void>) => {
           calls.push('called')

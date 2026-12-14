@@ -13,7 +13,7 @@ describe('TimeKeeper', () => {
     describe('model constructors', () => {
         it('TimeKeeperEnduro defaults to AMA format with no checkpoints', () => {
             const e = new TimeKeeperEnduro(5)
-            expect(e).toMatchObject({ riderMinute: 5, format: ScoreFormat.AMA_National, checkpoints: [] })
+            expect(e).toMatchObject({ riderMinute: '5', format: ScoreFormat.AMA_National, checkpoints: [] })
             expect(new TimeKeeperEnduro(5, ScoreFormat.NETRA_BrandX).format).toBe(ScoreFormat.NETRA_BrandX)
         })
 

@@ -58,7 +58,7 @@ const enabled = Boolean(Cypress.expose('SCREENSHOTS'))
         it('edit time keeper with checks at max text scale', () => {
           const withChecks = seedRace('tk2', 'Checks Sample', 'time_keeper', '2026-03-02T10:00:00Z')
           withChecks.timeCard = {
-            riderMinute: 1,
+            riderMinute: '1',
             format: 'AMA',
             checkpoints: [
               { type: 'start', minute: 1, seconds: 0, drop: false },

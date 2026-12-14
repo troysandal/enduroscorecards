@@ -5,7 +5,7 @@
   import RacePickerModal from './components/RacePickerModal.svelte'
   import { newRaceId, type Race, type RaceType } from './models/race'
   import { SprintTest, SprintTestTime } from './models/sprint'
-  import { CheckpointTypes } from './models/timekeeper'
+  import { CheckpointTypes, riderMinuteNumber } from './models/timekeeper'
   import { TimeKeeperEnduro as EnduroTK, SprintEnduro as EnduroSP } from './models/race'
   import { onMount } from 'svelte'
   import { loadDB, saveDB } from './db/database'
@@ -132,7 +132,7 @@
     const result = new EnduroTK(1)
     result.checkpoints.push({
       type: CheckpointTypes.Secret,
-      minute: result.riderMinute,
+      minute: riderMinuteNumber(result),
       seconds: 30,
       drop: false
     })

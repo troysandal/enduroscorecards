@@ -13,7 +13,7 @@ const ACCESSORY_ONLY = { width: 375, height: 623 } // hardware keyboard: just th
 
 const tk = seedRace('tk1', 'Keyboard TK', 'time_keeper', '2026-03-01T10:00:00Z')
 tk.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: [
     { type: 'start', minute: 1, seconds: 0, drop: false },
@@ -27,7 +27,7 @@ tk.timeCard = {
 
 const tk11 = seedRace('tk11', 'Keyboard TK 11', 'time_keeper', '2026-03-03T10:00:00Z')
 tk11.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: Array.from({ length: 11 }, (_, i) => ({
     type: i === 0 ? 'start' : i % 2 ? 'secret' : 'known',

@@ -154,6 +154,29 @@ describe('Time Keeper Enduro', () => {
     })
   })
 
+  describe('Rider minute with a row letter', () => {
+    beforeEach(() => {
+      newTimeKeeper()
+    })
+
+    it('is kept as "5B", and scores from the minute', () => {
+      cy.getBySel('rider-minute').clear().type('5b').blur()
+      cy.getBySel('rider-minute').should('have.value', '5B').and('have.attr', 'aria-invalid', 'false')
+      addCheck() // the new check starts at the rider minute
+      cy.get('tbody tr').eq(1).find('input').first().should('have.value', '5')
+      setSecret(7)
+      checkScore(2, 19, 0, false) // 4 early on the minute 1 check (17), then 2 late
+      saveAndExpectClean()
+      cy.reload()
+      cy.getBySel('rider-minute').should('have.value', '5B')
+    })
+
+    it('flags text that is not a minute and a letter', () => {
+      cy.getBySel('rider-minute').clear().type('B5').blur()
+      cy.getBySel('rider-minute').should('have.value', 'B5').and('have.attr', 'aria-invalid', 'true')
+    })
+  })
+
   describe('Delete button', () => {
     beforeEach(() => {
       newTimeKeeper()
@@ -164,17 +187,13 @@ describe('Time Keeper Enduro', () => {
       cy.getBySel('tkr').should('have.length', 1)
     })
 
-    it('is on with two or more rows and a row focused (that row is highlighted), off on Rider Minute', () => {
+    it('is on with two or more rows and a row focused (that row is highlighted)', () => {
       addCheck() // two rows now; the new one has focus
       cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
       cy.get('tbody tr').last().should('have.attr', 'data-selected')
       cy.get('tbody tr').first().find('input').first().focus()
       cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
       cy.get('tbody tr').first().should('have.attr', 'data-selected')
-      // Rider Minute is not a row: the keypad shows there, but there is no row to delete.
-      cy.getBySel('rider-minute').focus()
-      cy.getBySel('number-pad').should('be.visible')
-      cy.getBySel('delete-check').should('have.attr', 'aria-disabled', 'true')
     })
 
     it('deletes the focused row after confirming', () => {

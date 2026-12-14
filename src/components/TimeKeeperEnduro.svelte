@@ -21,8 +21,6 @@
       // The list the focus was in, if any: after a reset the keypad moves to the fresh row.
       const previous = document.activeElement as HTMLElement | null
       const body = previous?.closest('tbody') ?? null
-      // Rider Minute (outside the rows) survives a reset: keep typing there.
-      const field = previous?.matches('input[data-numpad]') ? previous : null
       if (await confirmDialog({
         title: 'Reset score card?',
         message: 'Are you sure you want to reset the score card?',
@@ -34,10 +32,8 @@
         if (body) {
           await tick()
           focusRowField(body, 0)
-        } else if (field?.isConnected) {
-          field.focus()
         }
-      } else if ((body || field) && previous?.isConnected) {
+      } else if (body && previous?.isConnected) {
         previous.focus()
       }
     }

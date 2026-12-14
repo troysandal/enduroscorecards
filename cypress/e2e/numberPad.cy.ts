@@ -9,7 +9,7 @@ const PHONE = { width: 375, height: 667 }
 
 const tk = seedRace('tk1', 'Keypad TK', 'time_keeper', '2026-03-01T10:00:00Z')
 tk.timeCard = {
-  riderMinute: 1,
+  riderMinute: '1',
   format: 'AMA',
   checkpoints: [
     { type: 'start', minute: 1, seconds: 0, drop: false },
@@ -119,15 +119,17 @@ describe('number keypad (time keeper)', () => {
     rowInput(1).should('have.focus')
   })
 
-  it('never leaves the rows for Rider Minute', () => {
+  it('never leaves the rows', () => {
     rowInput(0).focus()
     cy.getBySel('pad-prev').should('have.attr', 'aria-disabled', 'true')
     tap('prev')
     rowInput(0).should('have.focus')
+  })
+
+  it('leaves Rider Minute to the OS keyboard, for the row letter', () => {
+    cy.getBySel('rider-minute').should('not.have.attr', 'inputmode')
     cy.getBySel('rider-minute').focus()
-    cy.getBySel('pad-prev').should('have.attr', 'aria-disabled', 'true')
-    cy.getBySel('pad-next').should('have.attr', 'aria-disabled', 'true')
-    cy.getBySel('pad-minus').should('not.exist')
+    cy.getBySel('number-pad').should('not.exist')
   })
 
   it('Done closes the keypad and leaves the field', () => {
@@ -219,15 +221,6 @@ describe('number keypad: the race bar is its top row, and exists only with it (t
     cy.getBySel('view-photo').should('not.exist')
   })
 
-  it('Add from Rider Minute adds a row and moves the keypad to it', () => {
-    cy.getBySel('rider-minute').focus()
-    rememberPad()
-    cy.getBySel('add-check').click()
-    cy.get('tbody tr').should('have.length', 5)
-    expectSelected(rowInput(4))
-    expectSamePad()
-  })
-
   it('the photo viewer opened from the bar stays open, and the keypad comes back when it closes', () => {
     cy.visit('about:blank')
     cy.viewport(PHONE.width, PHONE.height)
@@ -307,21 +300,6 @@ describe('number keypad: the race bar is its top row, and exists only with it (t
     expectSamePad()
     rowInput(0).should('have.focus')
     cy.get('tbody tr').should('have.length', 1)
-    // Rider Minute has no row to delete, so Delete is greyed there too and must not close the keypad.
-    tap('done') // the details panel is hidden while a row has focus
-    cy.getBySel('rider-minute').focus()
-    cy.getBySel('delete-check').should('have.attr', 'aria-disabled', 'true')
-    cy.getBySel('delete-check').click()
-    cy.getBySel('rider-minute').should('have.focus')
-    cy.getBySel('number-pad').should('be.visible')
-  })
-
-  it('Delete is off while Rider Minute has focus, even with several rows', () => {
-    cy.getBySel('rider-minute').focus()
-    cy.getBySel('number-pad').should('be.visible')
-    cy.getBySel('delete-check').should('have.attr', 'aria-disabled', 'true')
-    rowInput(1).focus()
-    cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
   })
 
   it('Reset moves the keypad to the fresh row', () => {
@@ -330,19 +308,6 @@ describe('number keypad: the race bar is its top row, and exists only with it (t
     answerConfirm(true)
     cy.get('tbody tr').should('have.length', 1)
     expectSelected(rowInput(0))
-    cy.getBySel('number-pad').should('be.visible')
-  })
-
-  it('Reset from Rider Minute keeps the keypad there, cancelled or confirmed', () => {
-    cy.getBySel('rider-minute').focus()
-    cy.getBySel('race-bar').contains('button', 'Reset').click()
-    answerConfirm(false)
-    cy.getBySel('rider-minute').should('have.focus')
-    cy.getBySel('number-pad').should('be.visible')
-    cy.getBySel('race-bar').contains('button', 'Reset').click()
-    answerConfirm(true)
-    cy.get('tbody tr').should('have.length', 1)
-    cy.getBySel('rider-minute').should('have.focus')
     cy.getBySel('number-pad').should('be.visible')
   })
 
@@ -447,7 +412,7 @@ describe('number keypad: Next and Previous bring the row into view', () => {
   it('time keeper, 11 rows: every row on the way down and back up', () => {
     const long = seedRace('tk11', 'Keypad TK 11', 'time_keeper', '2026-03-03T10:00:00Z')
     long.timeCard = {
-      riderMinute: 1,
+      riderMinute: '1',
       format: 'AMA',
       checkpoints: Array.from({ length: 11 }, (_, i) => ({ type: i === 0 ? 'start' : 'known', minute: i + 1, seconds: 0, drop: false })),
     }
