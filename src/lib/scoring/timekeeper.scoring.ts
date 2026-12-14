@@ -1,12 +1,12 @@
 /**
  * Time Keeping Enduro Scoring
  * 
- * Score Keeping logice for both time keeping enduro types.  Scoring is kept
- * generic for each enduro, leaving format rules in different TS modules.
+ * Score Keeping logic for both time keeping enduro types.  Scoring is kept
+ * generic for each enduro, specific format rules are in separate TS modules.
  * 
  * Scoring Formats Supported
- * - [AMA National Format](https://ecea.org/documents/ecea-rulebook-current.pdf)
- * - [NETRA Brand X](https://www.netra.org/wp-content/uploads/2023/03/2023-NETRA-Enduro-Rules.pdf)
+ * - [AMA National Format](docs/rules/2026-ecea-rulebook.md)
+ * - [NETRA Brand X](docs/rules/2023-NETRA-Enduro-Rules.md)
  */
 
 import type { Checkpoint } from "../../models/timekeeper"
