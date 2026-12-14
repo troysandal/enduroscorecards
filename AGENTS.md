@@ -10,7 +10,7 @@ Enduro Score Cards: a Svelte 5 + TypeScript + Vite + Tailwind 4 app that scores 
 
 ```
 npm run dev              # vite dev server (https://localhost:5173 if cert.key/cert.crt exist, see `npm run cert`)
-npm run dev:cap          # vite dev server https://localhost:5174 for iOS and Android live HMR
+npm run dev:cap          # vite dev server http://localhost:5174 for iOS and Android live HMR
 npm test                 # vitest (watch mode); specs live in test/specs
 npx vitest run test/specs/test.db.ts   # single spec file
 npx vitest run -t "name"               # single test by name
