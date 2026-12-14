@@ -24,6 +24,10 @@ const config: CapacitorConfig = {
   appId: 'com.troysandal.enduroscorecards',
   appName: 'Enduro Score Cards',
   webDir: 'dist',
+  // The page never scrolls, only its lists do. With the main scroll view off, the Keyboard
+  // plugin also pins its offset to 0, so switching keyboards can't leave the page pushed
+  // down (issue #15). See DESIGN.md "Zoom, keyboard and full-screen height".
+  ios: { scrollEnabled: false },
   ...(isDev && {
     server: {
       url: `http://${getLocalIp()}:${CAP_DEV_PORT}`,

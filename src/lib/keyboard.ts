@@ -2,7 +2,8 @@
 //
 // With @capacitor/keyboard installed, iOS resizes the web view when the keyboard
 // appears (resize: 'native', the plugin default), so the page never becomes taller
-// than what is visible. The plugin also hides the keyboard's accessory bar by
+// than what is visible. The page itself can't scroll on iOS (ios.scrollEnabled: false
+// in capacitor.config.ts, issue #15). The plugin also hides the keyboard's accessory bar by
 // default; we turn it back on because the number pad has no Return key, and the
 // bar's Done button is how people dismiss it (and the Format picker wheel's Done lives
 // there too). Only while a number field using our own keypad (lib/numberPad.svelte.ts)
