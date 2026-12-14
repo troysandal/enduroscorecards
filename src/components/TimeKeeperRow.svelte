@@ -16,9 +16,11 @@
         selected?: boolean,
         /** This row is the first check that disqualifies the card. */
         dq?: boolean,
+        /** At or after the DQ row, so these points aren't in the totals. */
+        afterDQ?: boolean,
         onSelect?: (selected: boolean) => void
     }
-    let { check = $bindable(), index, score, onEnter = () => {}, autoFocus = false, selected = false, dq = false, onSelect = () => {} }: Props = $props();
+    let { check = $bindable(), index, score, onEnter = () => {}, autoFocus = false, selected = false, dq = false, afterDQ = false, onSelect = () => {} }: Props = $props();
 
     // A row is "selected" while focus is anywhere inside it; moving between its own inputs keeps it selected.
     function onFocusOut(e: FocusEvent) {
@@ -32,11 +34,14 @@
         }
     }
     
+    // A dropped check counts nothing, so it reads 0 even with no time entered.
     function computePoints(score: Score | undefined) {
+        if (check.drop) return 0
         return score && !score.invalid ? score.points : ''
     }
 
     function computeEmergencyPoints(score: Score | undefined) {
+        if (check.drop) return 0
         return score && !score.invalid ? score.emergencyPoints : ''
     }
 
@@ -138,7 +143,7 @@
     let points = $derived(computePoints(score));
     let emergencyPoints = $derived(computeEmergencyPoints(score))
     let flagSrc = $derived(flagSource(check))
-    let droppedRow = $derived(check.drop ? 'line-through' : '')
+    let struckScore = $derived(afterDQ && !check.drop ? 'line-through' : '')
     function strValue(x: number): string {
         return isNaN(x) ? '' : x.toString()
     }
@@ -147,7 +152,7 @@
 </script>
 
 <tr
-    class="{droppedRow} {dq ? (selected ? 'bg-destructive/25' : 'bg-destructive/15') : (selected ? 'bg-muted' : '')}"
+    class="{dq ? (selected ? 'bg-destructive/25' : 'bg-destructive/15') : (selected ? 'bg-muted' : '')}"
     data-cy="tkr"
     data-selected={selected ? '' : undefined}
     data-dq={dq ? '' : undefined}
@@ -169,15 +174,15 @@
     </td>
     <td class="p-1 text-center">{index + 1}</td>
     <td class="p-1">
-        <NumberInput bind:ref={minuteRef} bind:strValue={strMinute} bind:value={check.minute} pattern="-?[0-9]*" allowMinus inputmode={minuteInputMode} validator={validMinute} initRow={initRow} onEnter={onEnterMinOrSec} class="{droppedRow} field-compact w-full min-w-0" size="3" />
+        <NumberInput bind:ref={minuteRef} bind:strValue={strMinute} bind:value={check.minute} pattern="-?[0-9]*" allowMinus inputmode={minuteInputMode} validator={validMinute} initRow={initRow} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="3" />
     </td>
     <td class="p-1">
         {#if check.type === CheckpointTypes.Emergency}
-            <NumberInput bind:ref={secondsRef} bind:strValue={strSeconds} bind:value={check.seconds} validator={validSeconds} onEnter={onEnterMinOrSec} class="{droppedRow} field-compact w-full min-w-0" size="2" />
+            <NumberInput bind:ref={secondsRef} bind:strValue={strSeconds} bind:value={check.seconds} validator={validSeconds} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="2" />
         {/if}
     </td>
-    <td class="p-1 text-center"><span data-cy="row-points" class="{droppedRow} mono font-bold text-field">{points}</span></td>
-    <td class="p-1 text-center"><span data-cy="row-epoints" class="{droppedRow} mono font-bold text-field text-emergency">{emergencyPoints}</span></td>
+    <td class="p-1 text-center"><span data-cy="row-points" class="{struckScore} mono font-bold text-field">{points}</span></td>
+    <td class="p-1 text-center"><span data-cy="row-epoints" class="{struckScore} mono font-bold text-field text-emergency">{emergencyPoints}</span></td>
     <td class="p-0">
         <!-- The label is the 44pt tap target; the checkbox itself stays small. -->
         <!-- Pressing Drop never takes focus from the field being typed in (same handlers as the flag). -->

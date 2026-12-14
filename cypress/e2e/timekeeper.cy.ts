@@ -14,6 +14,29 @@ import {
   newTimeKeeper
 } from './timekeeper_util';
 
+/** Row `row` (0-based) shows these scores, both struck through or both not. */
+function expectRowScore(row: number, points: string, epoints: string, struck: boolean) {
+  const line = struck ? 'line-through' : 'none'
+  cy.getBySel('tkr').eq(row).find('[data-cy=row-points]')
+    .should('have.text', points)
+    .and('have.css', 'text-decoration-line', line)
+  cy.getBySel('tkr').eq(row).find('[data-cy=row-epoints]')
+    .should('have.text', epoints)
+    .and('have.css', 'text-decoration-line', line)
+}
+
+/** The rows that aren't struck through add up to the totals. */
+function expectRowsAddUp() {
+  cy.document().should((doc) => {
+    for (const name of ['points', 'epoints']) {
+      const counted = [...doc.querySelectorAll(`[data-cy=row-${name}]`)]
+        .filter((cell) => doc.defaultView!.getComputedStyle(cell).textDecorationLine === 'none')
+      const total = doc.querySelector(`[data-cy=score-${name}]`)!.textContent
+      expect(Cypress._.sumBy(counted, (cell) => Number(cell.textContent)), name).to.eq(Number(total))
+    }
+  })
+}
+
 
 describe('Time Keeper Enduro', () => {
   describe('AMA Format', () => {
@@ -47,13 +70,11 @@ describe('Time Keeper Enduro', () => {
       setDropped(12, true)
       checkScore(13, 12, 566, false)
 
-      // Dropped rows are struck through, in the inputs and the scores
-      cy.getBySel('tkr').eq(11).find('input').first()
-        .should('have.css', 'text-decoration-line', 'line-through')
-      cy.getBySel('tkr').eq(11).find('[data-cy=row-points]')
-        .should('have.css', 'text-decoration-line', 'line-through')
-      cy.getBySel('tkr').eq(9).find('input').first()
+      // Dropped rows show 0 and nothing is struck through
+      expectRowScore(11, '0', '0', false)
+      cy.getBySel('tkr').eq(11).find('input[data-numpad]')
         .should('have.css', 'text-decoration-line', 'none')
+      expectRowsAddUp()
 
       // Check that < 15s early to known DQs
       addKnown(1)            // #14
@@ -63,10 +84,23 @@ describe('Time Keeper Enduro', () => {
       cy.getBySel('tkr').filter('[data-dq]').should('have.length', 1)
       cy.getBySel('tkr').eq(13).should('have.attr', 'data-dq')
 
+      // From the DQ row on, only the points are struck through
+      addSecret(20)          // #15
+      checkScore(13, 12, 566, true)
+      expectRowScore(12, '0', '0', false)
+      expectRowScore(13, '0', '0', true)
+      expectRowScore(14, '3', '0', true)
+      cy.getBySel('tkr').eq(13).find('input[data-numpad]')
+        .should('have.css', 'text-decoration-line', 'none')
+      expectRowsAddUp()
+
       // Check that dropped DQ checks don't DQ you
       setDropped(14, true)
-      checkScore(14, 12, 566, false)
+      checkScore(15, 15, 566, false)
       cy.getBySel('tkr').filter('[data-dq]').should('have.length', 0)
+      expectRowScore(13, '0', '0', false)
+      expectRowScore(14, '3', '0', false)
+      expectRowsAddUp()
       saveAndExpectClean()
     })
 
@@ -78,6 +112,19 @@ describe('Time Keeper Enduro', () => {
 
       setSecret(NaN)
       checkScore(1, 1, 0, true)
+      saveAndExpectClean()
+    })
+
+    it('shows 0 for a dropped row with no time', () => {
+      setSecret(18);
+      addSecret(18);
+      setSecret(NaN)
+      checkScore(1, 1, 0, true)
+
+      setDropped(2, true)
+      checkScore(1, 1, 0, false)
+      expectRowScore(1, '0', '0', false)
+      expectRowsAddUp()
       saveAndExpectClean()
     })
   })

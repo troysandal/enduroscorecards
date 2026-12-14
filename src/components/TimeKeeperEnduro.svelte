@@ -129,7 +129,7 @@
         </thead>
         <tbody>
             {#each checkpoints as check, index (check)}
-                <TimeKeeperRow bind:check={checkpoints[index]!} score={scoreCard.checkScores[index]} {index} autoFocus={check === addedCheck} onEnter={onRowEnter} selected={index === selectedIndex} dq={index === scoreCard.dqIndex} onSelect={(s) => onSelect(index, s)} />
+                <TimeKeeperRow bind:check={checkpoints[index]!} score={scoreCard.checkScores[index]} {index} autoFocus={check === addedCheck} onEnter={onRowEnter} selected={index === selectedIndex} dq={index === scoreCard.dqIndex} afterDQ={scoreCard.dqIndex !== -1 && index >= scoreCard.dqIndex} onSelect={(s) => onSelect(index, s)} />
             {/each}
         </tbody>
     </table>  
