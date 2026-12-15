@@ -6,7 +6,6 @@
   import SprintEnduro from "../components/SprintEnduro.svelte"
   import ScoreCardPhoto from "../components/ScoreCardPhoto.svelte"
   import { getKeyboardContext, type PhotoActions } from "../lib/keyboardCoordinator.svelte"
-  import { confirmDialog } from "../lib/dialogs.svelte"
   import TimeKeeperFooter from "../components/TimeKeeperFooter.svelte"
   import SprintFooter from "../components/SprintFooter.svelte"
   import ScanProgressSheet from "../components/ScanProgressSheet.svelte"
@@ -21,8 +20,8 @@
     race: Race;
     onSave: (race: Race) => void;
     onBack: () => void;
-    /** Delete this card (already confirmed) and leave the page. */
-    onDelete: (id: string) => void;
+    /** Delete this card: confirms, then leaves the page. */
+    onDelete: (id: string, name: string) => void;
     isDirty?: boolean;
   }
 
@@ -42,23 +41,6 @@
 
   // The header menu's actions. Reset is the open editor's, the same one the keypad's bar calls.
   const coordinator = getKeyboardContext()
-
-  // confirmDialog queues, so a second tap while one is pending would stack another confirm.
-  let deleting = false
-  async function handleDelete() {
-    if (deleting) return
-    deleting = true
-    try {
-      if (await confirmDialog({
-        title: 'Delete score card?',
-        message: `Are you sure you want to delete "${viewModel.race.name || 'Untitled'}"? This can't be undone.`,
-        confirmLabel: 'Delete',
-        destructive: true,
-      })) onDelete(viewModel.race.id)
-    } finally {
-      deleting = false
-    }
-  }
 
   // Keyboard up (time keeper and sprint): the score footer gives up its space, and so does
   // the details panel, but only while the focus is in the list. Name, Rider Minute and
@@ -101,7 +83,7 @@
     canScan={!!photo?.canScan()}
     onPhoto={() => photo?.showOrTake()}
     onReset={() => coordinator.activeEditor?.resetCard()}
-    onDelete={handleDelete}
+    onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
   <div class="shrink-0" class:hidden={hideDetails} data-cy="race-details-wrap">
     <RaceDetails bind:race={viewModel.race} />

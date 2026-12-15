@@ -82,18 +82,26 @@ describe('Edit menu', () => {
       cy.getBySel('confirm-sheet').should('be.visible')
       cy.go('back')
       cy.location('hash').should('eq', '#/')
-      if (dirty) {
-        // Back had asked about the edits too, and that dialog was waiting its turn. The card is gone by then.
-        cy.getBySel('confirm-ok').click()
-        expectConfirm(UNSAVED_MSG)
-        answerConfirm(false)
-      } else {
-        answerConfirm(true)
-      }
+      answerConfirm(true)
+      // Back is handled after the answer, and by then there is nothing to discard.
+      expectNoConfirm()
       cy.getBySel('add-enduro').should('be.visible')
       rowNames().should('not.exist')
       cy.window().its('localStorage').invoke('getItem', 'enduro_time_card').should('not.contain', 'Cowbell')
     })
+  })
+
+  it('still asks about unsaved edits when the delete is cancelled after browser Back', () => {
+    cy.getBySel('race-name-input').type(' 2')
+    openMenu()
+    cy.getBySel('menu-delete').click()
+    cy.getBySel('confirm-sheet').should('be.visible')
+    cy.go('back')
+    cy.getBySel('confirm-cancel').click()
+    expectConfirm(UNSAVED_MSG)
+    answerConfirm(false)
+    cy.location('hash').should('eq', '#/edit/tk')
+    cy.getBySel('race-name-input').should('have.value', 'Cowbell 2')
   })
 
   it('links Feedback to a mail holding the card as it is on screen', () => {

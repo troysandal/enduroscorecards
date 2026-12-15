@@ -57,7 +57,7 @@
 
   // Native menu text sizes: 17pt on iOS, 16sp on Android.
   const textSize = iconPlatform() === 'ios' ? 'text-[1.0625rem] leading-6' : 'text-base'
-  const item = `flex w-full min-h-touch items-center gap-3 px-4 text-left font-medium active:bg-accent ${textSize}`
+  const item = `flex w-full min-h-touch items-center gap-3 px-4 text-left font-medium ${textSize}`
 </script>
 
 <svelte:window onkeydown={onKeydown} />
@@ -67,7 +67,7 @@
 {/snippet}
 
 {#snippet disabledItem(dataCy: string, icon: string, label: string)}
-  <button type="button" role="menuitem" data-cy={dataCy} aria-disabled="true" class="{item} text-muted-foreground opacity-50">
+  <button type="button" role="menuitem" data-cy={dataCy} aria-disabled="true" class="{item} text-muted-foreground opacity-50 active:scale-100 active:opacity-50">
     {@html icon}
     {label}
   </button>
@@ -96,7 +96,7 @@
       class="absolute right-0 top-full z-50 mt-2 w-56 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-border bg-card py-1 text-foreground shadow-lg"
     >
       {#if race.imagePath || canScan}
-        <button type="button" role="menuitem" data-cy="menu-photo" class={item} onclick={() => choose(onPhoto)}>
+        <button type="button" role="menuitem" data-cy="menu-photo" class="{item} active:bg-secondary" onclick={() => choose(onPhoto)}>
           {@html race.imagePath ? icons.photo : icons.camera}
           Photo
         </button>
@@ -104,17 +104,17 @@
       {@render disabledItem('menu-share', icons.share, 'Share')}
       {@render disabledItem('menu-preview', previewSvg, 'Preview')}
       {@render separator()}
-      <button type="button" role="menuitem" data-cy="menu-reset" class={item} onclick={() => choose(onReset)}>
+      <button type="button" role="menuitem" data-cy="menu-reset" class="{item} active:bg-secondary" onclick={() => choose(onReset)}>
         {@html resetSvg}
         Reset Card
       </button>
-      <button type="button" role="menuitem" data-cy="menu-delete" class="{item} text-destructive" onclick={() => choose(onDelete)}>
+      <button type="button" role="menuitem" data-cy="menu-delete" class="{item} text-destructive active:bg-secondary" onclick={() => choose(onDelete)}>
         {@html icons.trash}
         Delete Card
       </button>
       {@render separator()}
       <!-- Close after the tap: a link removed from the page during its own click doesn't open. -->
-      <a role="menuitem" data-cy="menu-feedback" class={item} {href} onclick={() => setTimeout(() => { open = false })}>
+      <a role="menuitem" data-cy="menu-feedback" class="{item} active:bg-secondary" {href} onclick={() => setTimeout(() => { open = false })}>
         {@html feedbackSvg}
         Feedback
       </a>

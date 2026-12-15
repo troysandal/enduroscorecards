@@ -213,14 +213,33 @@
     await deleteRaceImages(id)
   }
 
-  // Delete from the Edit page: leave through history like Back does, then remove the card.
-  const handleDeleteOpen = async (id: string) => {
+  // Delete from the Edit page: confirm, leave through history like Back does, then remove the card.
+  // The confirm waits its turn in the popstate queue, so a browser Back while it is up is handled
+  // after the answer: once the card is gone there is nothing left to ask "Discard changes?" about.
+  let deleteAsked = false // a second tap would queue a second confirm
+  const handleDeleteOpen = (id: string, name: string) => {
+    if (deleteAsked) return
+    deleteAsked = true
+    popQueue = popQueue
+      .then(() => confirmAndDelete(id, name))
+      .catch((error) => console.error(error))
+      .finally(() => { deleteAsked = false })
+  }
+
+  const confirmAndDelete = async (id: string, name: string) => {
+    const confirmed = await confirmDialog({
+      title: 'Delete score card?',
+      message: `Are you sure you want to delete "${name || 'Untitled'}"? This can't be undone.`,
+      confirmLabel: 'Delete',
+      destructive: true,
+    })
+    if (!confirmed) return
     if (history.state?.id === id) {
       deletingOpenId = id
       history.back()
     } else {
       // Browser Back left Edit while the confirm was up: there is no entry to go back from.
-      showHome()
+      await transitionPage('pop', showHome)
       await handleDelete(id)
     }
   }
