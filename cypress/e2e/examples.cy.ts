@@ -8,6 +8,7 @@ describe('Example races', () => {
         win.localStorage.clear()
       },
     })
+    cy.getBySel('welcome-continue').click()
     const expectExamples = () => {
       rows().should('have.length', 3)
       for (const name of ['Example Sprint', 'Example AMA', 'Example BrandX']) {

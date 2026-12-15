@@ -186,6 +186,8 @@
     <td class="p-0">
         <!-- The label is the 44pt tap target; the checkbox itself stays small. -->
         <!-- Pressing Drop never takes focus from the field being typed in (same handlers as the flag). -->
+        <!-- The handlers only guard focus; the checkbox inside is still the control. -->
+        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <label
             class="flex items-center justify-center size-touch mx-auto cursor-pointer"
             onpointerdown={rememberFocus}

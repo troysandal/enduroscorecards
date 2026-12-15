@@ -58,6 +58,13 @@ describe('touch targets', () => {
     cy.document().then((doc) => expectTargets(doc))
   })
 
+  it('welcome sheet', () => {
+    cy.visit('about:blank')
+    cy.visit('/#', { onBeforeLoad: (win) => win.localStorage.clear() })
+    cy.getBySel('welcome').should('be.visible')
+    cy.document().then((doc) => expectTargets(doc))
+  })
+
   it('race picker', () => {
     visitHome([tk])
     cy.getBySel('add-enduro').click()

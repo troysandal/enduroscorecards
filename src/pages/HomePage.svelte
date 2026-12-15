@@ -80,7 +80,7 @@
               <span
                 data-cy="race-score"
                 aria-hidden="true"
-                class="mono shrink-0 text-right text-[1.75rem] leading-none @max-[20rem]:hidden {score.empty
+                class="mono shrink-0 text-right text-[1.75rem] leading-none @max-xs:hidden {score.empty
                   ? 'text-muted-foreground'
                   : score.disqualified
                     ? 'text-destructive'

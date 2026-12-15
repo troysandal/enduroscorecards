@@ -17,8 +17,9 @@
     /** id of the visible heading (or text) that names the dialog. Preferred over `title`. */
     labelledBy?: string
     onClose: () => void
-    /** 'full' for content that wants the screen, such as the photo viewer. */
-    size?: 'auto' | 'full'
+    /** 'full' for content that wants the screen, such as the photo viewer. 'tall' fills a phone
+     *  the same way but is an ordinary content-sized dialog from md up. */
+    size?: 'auto' | 'tall' | 'full'
     tone?: 'light' | 'dark'
     dataCy?: string
     children: Snippet
@@ -106,12 +107,13 @@
     aria-label={labelledBy ? undefined : title}
     tabindex="-1"
     class="sheet-panel relative flex w-full max-w-lg flex-col overscroll-contain outline-none shadow-xl
-           pb-[var(--safe-bottom)] md:pb-0
-           rounded-t-xl md:w-[28rem] md:max-w-[90%] md:rounded-xl
-           {size === 'full' ? 'h-[92%] md:h-[85%] md:w-[48rem] md:max-w-[95%]' : 'max-h-[90%]'}
+           pb-(--safe-bottom) md:pb-0
+           rounded-t-xl md:w-md md:max-w-[90%] md:rounded-xl
+           {size === 'full' ? 'h-[92%] md:h-[85%] md:w-3xl md:max-w-[95%]'
+             : size === 'tall' ? 'h-[92%] md:h-auto md:max-h-[90%]' : 'max-h-[90%]'}
            {tone === 'dark' ? 'bg-black text-white' : 'bg-card text-card-foreground'}"
   >
-    {#if size === 'auto' && tone === 'light'}
+    {#if size !== 'full' && tone === 'light'}
       <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border md:hidden" aria-hidden="true"></div>
     {/if}
     {@render children()}
