@@ -1,4 +1,4 @@
-import type { SprintEnduroData, TimeKeeperEnduro } from '../models/race';
+import type { Race, SprintEnduroData, TimeKeeperEnduro } from '../models/race';
 import { CheckpointTypes } from '../models/timekeeper';
 import { store } from './store';
 import { attachExamplePhotos, exampleRaces } from './examples';
@@ -116,6 +116,11 @@ function wrapDB(db: Object) {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     data: db
   }
+}
+
+/** `races` as the text the database file would hold, so it can be pasted back in through `unwrapDB`. */
+export function serializeForExport(races: Race[]): string {
+  return JSON.stringify(wrapDB({races}));
 }
 
 export async function loadDB(): Promise<Object> {

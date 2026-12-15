@@ -5,7 +5,8 @@
   import TimeKeeperEnduro from "../components/TimeKeeperEnduro.svelte"
   import SprintEnduro from "../components/SprintEnduro.svelte"
   import ScoreCardPhoto from "../components/ScoreCardPhoto.svelte"
-  import type { PhotoActions } from "../lib/keyboardCoordinator.svelte"
+  import { getKeyboardContext, type PhotoActions } from "../lib/keyboardCoordinator.svelte"
+  import { confirmDialog } from "../lib/dialogs.svelte"
   import TimeKeeperFooter from "../components/TimeKeeperFooter.svelte"
   import SprintFooter from "../components/SprintFooter.svelte"
   import ScanProgressSheet from "../components/ScanProgressSheet.svelte"
@@ -20,10 +21,12 @@
     race: Race;
     onSave: (race: Race) => void;
     onBack: () => void;
+    /** Delete this card (already confirmed) and leave the page. */
+    onDelete: (id: string) => void;
     isDirty?: boolean;
   }
 
-  let { race: initialRace, onSave, onBack, isDirty = $bindable(false) }: Props = $props();
+  let { race: initialRace, onSave, onBack, onDelete, isDirty = $bindable(false) }: Props = $props();
   let viewModel = $derived(createViewModel(initialRace));
   // The photo viewer and scan flow live here, not in the keypad's bar: opening the viewer closes the
   // keypad, and the viewer must outlive it. The editors forward the bar's Photo button to it.
@@ -35,6 +38,26 @@
 
   function handleSave() {
     viewModel.save(onSave)
+  }
+
+  // The header menu's actions. Reset is the open editor's, the same one the keypad's bar calls.
+  const coordinator = getKeyboardContext()
+
+  // confirmDialog queues, so a second tap while one is pending would stack another confirm.
+  let deleting = false
+  async function handleDelete() {
+    if (deleting) return
+    deleting = true
+    try {
+      if (await confirmDialog({
+        title: 'Delete score card?',
+        message: `Are you sure you want to delete "${viewModel.race.name || 'Untitled'}"? This can't be undone.`,
+        confirmLabel: 'Delete',
+        destructive: true,
+      })) onDelete(viewModel.race.id)
+    } finally {
+      deleting = false
+    }
   }
 
   // Keyboard up (time keeper and sprint): the score footer gives up its space, and so does
@@ -71,7 +94,15 @@
 
 <div class="h-app flex flex-col bg-background max-w-2xl w-full mx-auto overflow-hidden short:overflow-y-auto safe-x">
   <SafeAreaTop color="var(--header)" />
-  <EditHeader {viewModel} {onBack} onSave={handleSave} />
+  <EditHeader
+    {viewModel}
+    {onBack}
+    onSave={handleSave}
+    canScan={!!photo?.canScan()}
+    onPhoto={() => photo?.showOrTake()}
+    onReset={() => coordinator.activeEditor?.resetCard()}
+    onDelete={handleDelete}
+  />
   <div class="shrink-0" class:hidden={hideDetails} data-cy="race-details-wrap">
     <RaceDetails bind:race={viewModel.race} />
   </div>

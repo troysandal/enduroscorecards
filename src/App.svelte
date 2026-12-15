@@ -35,11 +35,15 @@
 
   const editHash = (id: string) => `#/edit/${id}`
 
+  // The open card, once its delete is confirmed: it is removed after the page has gone Home.
+  let deletingOpenId: string | null = null
+
   // Only called from popstate, i.e. when leaving the Edit page via history.
   // editDirty can be stale after EditPage unmounts, so check page too.
   const confirmLeave = async () =>
     page === 'home' ||
     !editDirty ||
+    deletingOpenId !== null ||
     (await confirmDialog({
       title: 'Discard changes?',
       message: 'You have unsaved changes. Are you sure you want to discard them?',
@@ -85,8 +89,13 @@
       if (await confirmLeave()) {
         const leavingId = editingId
         await transitionPage('pop', showHome)
-        // Photos taken during a discarded edit were never saved; keep only the one the saved race points at.
-        if (leavingId) await pruneRaceImages(leavingId, items.find((i) => i.id === leavingId)?.imagePath)
+        if (leavingId && leavingId === deletingOpenId) {
+          deletingOpenId = null
+          await handleDelete(leavingId)
+        } else if (leavingId) {
+          // Photos taken during a discarded edit were never saved; keep only the one the saved race points at.
+          await pruneRaceImages(leavingId, items.find((i) => i.id === leavingId)?.imagePath)
+        }
       } else if (editingId) {
         // popstate can't be cancelled, so put the Edit entry back
         pushEdit(editingId)
@@ -204,6 +213,18 @@
     await deleteRaceImages(id)
   }
 
+  // Delete from the Edit page: leave through history like Back does, then remove the card.
+  const handleDeleteOpen = async (id: string) => {
+    if (history.state?.id === id) {
+      deletingOpenId = id
+      history.back()
+    } else {
+      // Browser Back left Edit while the confirm was up: there is no entry to go back from.
+      showHome()
+      await handleDelete(id)
+    }
+  }
+
   const handleSave = async (updated: Race) => {
     items = items.map((item) => (item.id === updated.id ? updated : item))
     await save()
@@ -229,7 +250,7 @@
       onDelete={handleDelete}
     />
   {:else if (page === "sprint" || page === "timekeeper") && editingItem?.raceType }
-      <EditPage race={editingItem} onSave={handleSave} onBack={handleBack} bind:isDirty={editDirty} />
+      <EditPage race={editingItem} onSave={handleSave} onBack={handleBack} onDelete={handleDeleteOpen} bind:isDirty={editDirty} />
   {/if}
 
   {#if showTypePicker}

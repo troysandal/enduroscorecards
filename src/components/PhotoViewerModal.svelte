@@ -3,7 +3,7 @@
   import { imageUrl } from '../lib/photos'
   import { pinchZoom } from '../lib/pinchZoom'
   import Sheet from './Sheet.svelte'
-  import trashSvg from '../assets/trash.svg?raw'
+  import { icons } from '../lib/platformIcons'
 
   interface Props {
     imagePath: string;
@@ -61,7 +61,7 @@
       aria-label="Delete photo"
       class="btn-trash flex-1 border-white/40"
     >
-      {@html trashSvg}
+      {@html icons.trash}
     </button>
   </div>
 </Sheet>

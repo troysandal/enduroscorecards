@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { unwrapDB } from '../../src/db/database'
+import { serializeForExport, unwrapDB } from '../../src/db/database'
+import type { Race } from '../../src/models/race'
 
 describe('Database', () => {
   it('throws error for missing schemaVersion', () => {
@@ -67,6 +68,18 @@ describe('Database', () => {
       expect(test.exit.minute).to.be.NaN;
       expect(unwrappedDb.data.races[1].timeCard.riderMinute).to.equal('');
     })
+  })
+
+  it('exports a race as the database stores it, and loads it back', () => {
+    const race: Race = {
+      id: 'a', name: 'Cowbell', raceType: 'time_keeper',
+      createdAt: new Date('2026-11-06T17:12:57.128Z'), raceDate: '2026-11-06',
+      timeCard: { riderMinute: '1B', format: 'AMA', checkpoints: [{ type: 'secret', minute: NaN, seconds: NaN, drop: false }] } as any
+    }
+    const loaded = unwrapDB(JSON.parse(serializeForExport([race]))) as any
+    expect(loaded.data.races).toEqual([race])
+    expect(loaded.data.races[0].createdAt).to.be.an.instanceOf(Date)
+    expect(loaded.data.races[0].timeCard.checkpoints[0].minute).to.be.NaN
   })
 
   describe('migrates old schema to new schema', () => {
