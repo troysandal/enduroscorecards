@@ -97,6 +97,7 @@ export class SprintTest {
 }
 
 export class SprintEnduro {
+    riderMinute: string = ''
     tests: SprintTest[] = []
 
     /**

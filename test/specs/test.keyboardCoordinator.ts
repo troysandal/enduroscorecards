@@ -56,13 +56,13 @@ describe('rowCount and the one-row rule', () => {
     const vm = createViewModel({
       ...base,
       raceType: 'sprint',
-      timeCard: { tests: [{ enter: { hour: 9, minute: 0, second: 0 }, exit: { hour: 9, minute: 5, second: 0 } }] },
+      timeCard: { riderMinute: '', tests: [{ enter: { hour: 9, minute: 0, second: 0 }, exit: { hour: 9, minute: 5, second: 0 } }] },
     } as unknown as Race)
     expect(vm.rowCount).toBe(1)
   })
 
   it('opens a saved sprint with no tests with one blank test, and not dirty', () => {
-    const vm = createViewModel({ ...base, raceType: 'sprint', timeCard: { tests: [] } } as unknown as Race)
+    const vm = createViewModel({ ...base, raceType: 'sprint', timeCard: { riderMinute: '', tests: [] } } as unknown as Race)
     expect(vm.rowCount).toBe(1)
     expect(vm.isDirty).toBe(false)
   })

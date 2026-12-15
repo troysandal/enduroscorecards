@@ -23,11 +23,18 @@
     }
   }
 
+  // Sprints may leave it blank: it is display only.
+  const minuteInvalid = $derived(
+    race.raceType === "sprint" && race.timeCard.riderMinute.trim() === ""
+      ? false
+      : !isValidRiderMinute(race.timeCard.riderMinute)
+  )
+
   // Tidy "12 b" to "12B" once typing is done; invalid text stays as typed.
   function tidyRiderMinute() {
-    if (race.raceType !== "time_keeper") return
     const text = race.timeCard.riderMinute
-    if (isValidRiderMinute(text)) race.timeCard.riderMinute = normalizeRiderMinute(text)
+    if (text.trim() === "") race.timeCard.riderMinute = ""
+    else if (isValidRiderMinute(text)) race.timeCard.riderMinute = normalizeRiderMinute(text)
   }
 </script>
 
@@ -64,7 +71,6 @@
           </label>
         </div>
       </div>
-      {#if race.raceType === "time_keeper"}
       <div class="flex items-start gap-4">
         <div class="w-24">
           <label class="text-xs text-muted-foreground uppercase tracking-wider block mb-1">
@@ -72,7 +78,7 @@
             <input
               data-cy="rider-minute"
               class="mono field block h-10 w-full border border-border bg-background text-foreground text-sm normal-case tracking-normal px-3 py-2 focus:outline-none focus:ring-1 focus:ring-ring transition-shadow aria-invalid:bg-destructive/50"
-              aria-invalid={!isValidRiderMinute(race.timeCard.riderMinute)}
+              aria-invalid={minuteInvalid}
               maxlength="5"
               autocapitalize="characters"
               autocomplete="off"
@@ -83,6 +89,7 @@
             />
           </label>
         </div>
+        {#if race.raceType === "time_keeper"}
         <div class="flex-1">
           <label class="text-xs text-muted-foreground uppercase tracking-wider block mb-1">
             Format
@@ -93,7 +100,7 @@
             </select>
           </label>
         </div>
+        {/if}
       </div>
-      {/if}
     </div>
   </section>

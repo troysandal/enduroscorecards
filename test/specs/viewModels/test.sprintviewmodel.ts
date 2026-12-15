@@ -27,6 +27,7 @@ describe("SprintViewModel", () => {
 
   function makeOneTestViewModel() {
     return new SprintViewModel(makeSprintRace({
+      riderMinute: '',
       tests: [{
         enter: { hour: 1, minute: 0, second: 0 },
         exit: { hour: 1, minute: 1, second: 0 }
@@ -36,12 +37,13 @@ describe("SprintViewModel", () => {
 
   describe("scoring", () => {
     it('sums an empty sprint', () => {
-      const viewModel = new SprintViewModel(makeSprintRace({tests: []}))
+      const viewModel = new SprintViewModel(makeSprintRace({riderMinute: '', tests: []}))
       expect((viewModel.score as SprintScore).score).toEqual({ hour: NaN, minute: NaN, second: NaN })
     })
     
     it("returns NaN for Nan test field", () => {
       const sprintData: SprintEnduroData = {
+        riderMinute: '',
         tests: [
           {
             enter: { hour: NaN, minute: 0, second: 0 },
@@ -55,6 +57,7 @@ describe("SprintViewModel", () => {
 
     it("sums up multiple tests", () => {
       const sprintData: SprintEnduroData = {
+        riderMinute: '',
         tests: [
           {
             enter: { hour: 0, minute: 0, second: 0 },
@@ -79,14 +82,14 @@ describe("SprintViewModel", () => {
   })
 
   it('adds tests', () => {
-    const viewModel = new SprintViewModel(makeSprintRace({tests: []}))
+    const viewModel = new SprintViewModel(makeSprintRace({riderMinute: '', tests: []}))
     viewModel.addTestData()
     expect(viewModel.race.timeCard.tests.length).toBe(1)
     expect((viewModel.score as SprintScore).score).toEqual({ hour: NaN, minute: NaN, second: NaN })
   })
 
   it('resets tests', () => {
-    const viewModel = new SprintViewModel(makeSprintRace({tests: []}))
+    const viewModel = new SprintViewModel(makeSprintRace({riderMinute: '', tests: []}))
     viewModel.addTestData()
     viewModel.race.timeCard.tests[0]! = {
       enter: { hour: 0, minute: 0, second: 0 },
@@ -102,6 +105,7 @@ describe("SprintViewModel", () => {
   describe('delete', () => {
     function makeThreeTestViewModel() {
       return new SprintViewModel(makeSprintRace({
+        riderMinute: '',
         tests: [1, 2, 3].map((hour) => ({
           enter: { hour, minute: 0, second: 0 },
           exit: { hour, minute: 1, second: 0 }
@@ -110,7 +114,7 @@ describe("SprintViewModel", () => {
     }
 
     it('not dirty after add then delete', () => {
-      const viewModel = new SprintViewModel(makeSprintRace({tests: []}))
+      const viewModel = new SprintViewModel(makeSprintRace({riderMinute: '', tests: []}))
       expect(viewModel.isDirty).toBe(false)
       viewModel.addTestData()
       expect(viewModel.race.timeCard.tests.length).toBe(1)
@@ -149,7 +153,7 @@ describe("SprintViewModel", () => {
 
   describe('isDirty', () => {
     it('returns true when tests have been added', () => {
-      const viewModel = new SprintViewModel(makeSprintRace({tests: []}))
+      const viewModel = new SprintViewModel(makeSprintRace({riderMinute: '', tests: []}))
       expect(viewModel.isDirty).toBe(false)
       viewModel.addTestData()
       expect(viewModel.isDirty).toBe(true)
@@ -161,6 +165,14 @@ describe("SprintViewModel", () => {
       viewModel.race.timeCard.tests[0]!.exit.minute = 2
       expect(viewModel.isDirty).toBe(true)
       viewModel.race.timeCard.tests[0]!.exit.minute = 1
+      expect(viewModel.isDirty).toBe(false)
+    })
+
+    it('is true after a riderMinute change and false again once reverted', () => {
+      const viewModel = makeOneTestViewModel()
+      viewModel.race.timeCard.riderMinute = '32C'
+      expect(viewModel.isDirty).toBe(true)
+      viewModel.race.timeCard.riderMinute = ''
       expect(viewModel.isDirty).toBe(false)
     })
 
@@ -179,7 +191,7 @@ describe("SprintViewModel", () => {
     })
 
     it('treats NaN fields as equal to NaN fields', () => {
-      const viewModel = new SprintViewModel(makeSprintRace({tests: []}))
+      const viewModel = new SprintViewModel(makeSprintRace({riderMinute: '', tests: []}))
       viewModel.resetCard()
       viewModel.save(() => {})
       expect(viewModel.isDirty).toBe(false)
@@ -236,7 +248,7 @@ describe("SprintViewModel", () => {
 
 describe("SprintViewModel photo & scan", () => {
   const newVm = () => new SprintViewModel({
-    id: "t", name: "n", createdAt: new Date(), raceDate: null, raceType: "sprint", timeCard: { tests: [] }
+    id: "t", name: "n", createdAt: new Date(), raceDate: null, raceType: "sprint", timeCard: { riderMinute: "", tests: [] }
   })
   const scanMock = vi.mocked(scanCard)
   const okRows = (rows: { c1: string; c2: string; c3: string }[]) =>

@@ -16,7 +16,7 @@ function tk(checkpoints: Checkpoint[]): Race {
 }
 
 function sprint(tests: SprintTestData[]): Race {
-  return { ...base, raceType: 'sprint', timeCard: { tests } }
+  return { ...base, raceType: 'sprint', timeCard: { riderMinute: '', tests } }
 }
 
 function sprintTest(enter: [number, number, number], exit: [number, number, number]): SprintTestData {

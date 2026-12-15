@@ -3,7 +3,7 @@ import { compareRaces, todayRaceDate } from '../../src/lib/raceDate'
 import type { Race } from '../../src/models/race'
 
 const race = (raceDate: string | null, createdAt: string): Race =>
-  ({ id: createdAt, name: 'r', raceType: 'sprint', createdAt: new Date(createdAt), raceDate, timeCard: { tests: [] } })
+  ({ id: createdAt, name: 'r', raceType: 'sprint', createdAt: new Date(createdAt), raceDate, timeCard: { riderMinute: '', tests: [] } })
 
 describe('Race date helpers', () => {
   describe('todayRaceDate', () => {

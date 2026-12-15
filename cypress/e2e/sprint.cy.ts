@@ -97,6 +97,33 @@ describe('Sprint Enduro', () => {
     })
   })
   
+  describe('Rider minute', () => {
+    beforeEach(() => {
+      visitHome()
+      addRace('sprint')
+    })
+
+    it('starts blank without an error, and is kept as "32C"', () => {
+      cy.getBySel('rider-minute').should('have.value', '').and('have.attr', 'aria-invalid', 'false')
+      cy.getBySel('rider-minute').type('32c').blur()
+      cy.getBySel('rider-minute').should('have.value', '32C').and('have.attr', 'aria-invalid', 'false')
+      saveAndExpectClean()
+      cy.reload()
+      cy.getBySel('rider-minute').should('have.value', '32C')
+    })
+
+    it('treats spaces alone as blank', () => {
+      cy.getBySel('rider-minute').type('   ').blur()
+      cy.getBySel('rider-minute').should('have.value', '').and('have.attr', 'aria-invalid', 'false')
+      expectClean()
+    })
+
+    it('flags text that is not a minute and a letter', () => {
+      cy.getBySel('rider-minute').type('B5').blur()
+      cy.getBySel('rider-minute').should('have.value', 'B5').and('have.attr', 'aria-invalid', 'true')
+    })
+  })
+
   describe('Delete button', () => {
     beforeEach(() => {
       visitHome()

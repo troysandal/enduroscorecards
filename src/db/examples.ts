@@ -35,7 +35,7 @@ const SPRINT_TESTS: [CardTime, CardTime][] = [
 const time = ([hour, minute, second]: CardTime) => ({ hour, minute, second });
 
 function sprintCardData(): SprintEnduroData {
-  return { tests: SPRINT_TESTS.map(([enter, exit]) => ({ enter: time(enter), exit: time(exit) })) };
+  return { riderMinute: '32C', tests: SPRINT_TESTS.map(([enter, exit]) => ({ enter: time(enter), exit: time(exit) })) };
 }
 
 function timeKeeperCard(riderMinute: string, format: ScoreFormat, checkpoints: Checkpoint[]): TimeKeeperEnduro {

@@ -17,12 +17,14 @@ export type SprintTestData = {
   exit: SprintTestTimeData;
 };
 export type SprintEnduroData = {
+  riderMinute: string;
   tests: SprintTestData[];
 };
 
 
 export function toSprint(data: SprintEnduroData): SprintEnduro {
   const enduro = new SprintEnduro();
+  enduro.riderMinute = data.riderMinute;
   const nanTest = new SprintTest(
       new SprintTestTime(NaN, NaN, NaN),
       new SprintTestTime(NaN, NaN, NaN)
@@ -34,6 +36,9 @@ export function toSprint(data: SprintEnduroData): SprintEnduro {
 }
 
 export function sprintsAreEqual(a: SprintEnduroData, b: SprintEnduroData): boolean {
+  if (a.riderMinute !== b.riderMinute) {
+    return false;
+  }
   if (a.tests.length !== b.tests.length) {
     return false;
   }
