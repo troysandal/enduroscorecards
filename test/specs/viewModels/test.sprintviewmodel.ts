@@ -262,11 +262,11 @@ describe("SprintViewModel photo & scan", () => {
     expect(vm.isDirty).toBe(true)
   })
 
-  it('resetCard clears the photo', () => {
+  it('resetCard keeps the photo', () => {
     const vm = newVm()
     vm.race.imagePath = "t/scans/a.jpg"
     vm.resetCard()
-    expect(vm.race.imagePath).toBeUndefined()
+    expect(vm.race.imagePath).toBe("t/scans/a.jpg")
   })
 
   it('rowEntered adds a test only on the last row', () => {

@@ -8,7 +8,7 @@
     //   − [ 0 ] ✓        [  0  ] ✓     (field without minus)
     //
     // The race screen's button bar (Add, Delete, Reset, Photo) is this keypad's top row and exists only
-    // while the keypad does. The open editor registers what the buttons do with the KeyboardCoordinator
+    // while the keypad does. Its Delete, Photo and Scan icons follow the OS (lib/platformIcons.ts). The open editor registers what the buttons do with the KeyboardCoordinator
     // App puts in context (lib/keyboardCoordinator.svelte.ts); the bar reads the rest from its view model.
     //
     // Sizes are px on purpose, not rem: like the iOS and Android keyboards, the keypad does not grow
@@ -18,9 +18,7 @@
     import { setCustomKeyboardHeight } from '../lib/keyboardState.svelte'
     import { getKeyboardContext } from '../lib/keyboardCoordinator.svelte'
     import plusSvg from '../assets/plus.svg?raw'
-    import trashSvg from '../assets/trash.svg?raw'
-    import cameraSvg from '../assets/camera.svg?raw'
-    import photoSvg from '../assets/photo.svg?raw'
+    import { icons } from '../lib/platformIcons'
     import upSvg from '../assets/keypad-up.svg?raw'
     import downSvg from '../assets/keypad-down.svg?raw'
     import deleteSvg from '../assets/keypad-delete.svg?raw'
@@ -126,7 +124,7 @@
                     onpointerdown={keepFocus}
                     onmousedown={keepFocus}
                     onclick={() => { if (canDelete) editor.deleteRow() }}>
-                    {@html trashSvg}
+                    {@html icons.trash}
                 </button>
                 <button
                     type="button"
@@ -146,7 +144,7 @@
                         onpointerdown={keepFocus}
                         onmousedown={keepFocus}
                         onclick={() => editor.photo?.showOrTake()}>
-                        {@html photoSvg}
+                        {@html icons.photo}
                     </button>
                 {:else if canScan}
                     <button
@@ -157,7 +155,7 @@
                         onpointerdown={keepFocus}
                         onmousedown={keepFocus}
                         onclick={() => editor.photo?.showOrTake()}>
-                        {@html cameraSvg}
+                        {@html icons.camera}
                     </button>
                 {/if}
             </div>

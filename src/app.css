@@ -235,7 +235,7 @@ html {
     }
   }
 }
-/* Outlined destructive icon button (trash.svg): Sprint's Delete test, the photo viewer's Delete.
+/* Outlined destructive icon button (icons.trash): Sprint's Delete test, the photo viewer's Delete.
    Layered, so utilities on the element (disabled:, border-white/40, ...) still win. */
 @layer components {
   .btn-trash {
