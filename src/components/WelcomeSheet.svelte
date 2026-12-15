@@ -9,7 +9,7 @@
 
   const features = [
     { icon: icons.verify, title: 'Easily Verify your Races', text: 'Check your scores with the Club before leaving the race.' },
-    { icon: icons.camera, title: 'Keep a Photo of your Score Cards', text: 'Just in case it gets lost in your gear bag, boots, truck…' },
+    { icon: icons.camera, title: 'Keep a Photo of your Score Cards', text: 'Just in case they get lost in your gear bag, boots, truck…' },
     { icon: icons.share, title: 'Share with Friends', text: 'Show off your awesome scores with friends!' },
   ]
 </script>
