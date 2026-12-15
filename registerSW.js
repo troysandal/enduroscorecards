@@ -1,1 +1,1 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/timecard/sw.js', { scope: '/timecard/' })})}
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/enduroscorecards/sw.js', { scope: '/enduroscorecards/' })})}
