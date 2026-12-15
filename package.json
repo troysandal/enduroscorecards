@@ -59,6 +59,9 @@
     "timecard-scanner": "github:troysandal/timecard-scanner#v0.7.0"
   },
   "allowScripts": {
-    "github:troysandal/timecard-scanner#f48cd21249d417b8a7c8c3101c65c8148b9a4aac": true
+    "github:troysandal/timecard-scanner#f48cd21249d417b8a7c8c3101c65c8148b9a4aac": true,
+    "cypress@16.4.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
   }
 }
