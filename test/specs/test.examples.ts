@@ -39,17 +39,28 @@ describe('Example races', () => {
       vi.resetAllMocks()
     })
 
-    const load = async () => (await loadDB() as { races: Race[] }).races
+    const load = async () => (await loadDB()).db.races as Race[]
 
     it('seeds and saves the examples on first launch', async () => {
       vi.mocked(store.load).mockResolvedValue(null)
       vi.mocked(store.exists).mockResolvedValue(false)
 
-      const races = await load()
+      const { db, firstLaunch } = await loadDB()
+      const races = db.races as Race[]
 
+      expect(firstLaunch).toBe(true)
       expect(races).toHaveLength(3)
       expect(races[0]!.createdAt).toBeInstanceOf(Date)
       expect(store.save).toHaveBeenCalledOnce()
+    })
+
+    it('reports a first launch only when there is no saved database', async () => {
+      vi.mocked(store.load).mockResolvedValue({ schemaVersion: 4, data: { races: [] } })
+      expect((await loadDB()).firstLaunch).toBe(false)
+
+      vi.mocked(store.load).mockResolvedValue(null)
+      vi.mocked(store.exists).mockResolvedValue(true)
+      expect((await loadDB()).firstLaunch).toBe(false)
     })
 
     it('does not seed when the user has no races left', async () => {

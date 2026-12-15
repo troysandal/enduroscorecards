@@ -13,6 +13,7 @@
   import { transitionPage } from './lib/pageTransition'
   import ConfirmHost from './components/ConfirmHost.svelte'
   import NumberPad from './components/NumberPad.svelte'
+  import WelcomeSheet from './components/WelcomeSheet.svelte'
   import { KeyboardCoordinator, setKeyboardContext } from './lib/keyboardCoordinator.svelte'
   import { confirmDialog } from './lib/dialogs.svelte'
   import { pruneRaceImages, deleteRaceImages } from './lib/photos'
@@ -29,6 +30,7 @@
   let editingId = $state<string | null>(null)
   let page = $state<Page>("home")
   let showTypePicker = $state(false)
+  let showWelcome = $state(false)
   let editingItem = $derived(items.find((i) => i.id === editingId))
   let isLoading = $state(true);
   let editDirty = $state(false)
@@ -115,14 +117,14 @@
 
     ;(async () => {
       if (config.enableScanner) await TimeCardScanner.isAvailable()
-      const db = await loadDB()
-      if (db) {
-        items = (db as any).races as Race[];
-      }
+      const { db, firstLaunch } = await loadDB()
+      items = db.races
       const hashId = location.hash.match(/^#\/edit\/(.+)$/)?.[1]
       history.replaceState({ page: 'home' }, '', '#/')
       if (hashId && showEdit(hashId)) {
         pushEdit(hashId)
+      } else {
+        showWelcome = firstLaunch
       }
       isLoading = false;
     })()
@@ -274,6 +276,10 @@
 
   {#if showTypePicker}
     <RacePickerModal onSelect={handleSelectType} onClose={() => { showTypePicker = false }} />
+  {/if}
+
+  {#if showWelcome}
+    <WelcomeSheet onClose={() => { showWelcome = false }} />
   {/if}
 {:else}
   <p>Loading database...</p>

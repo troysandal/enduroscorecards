@@ -123,17 +123,26 @@ export function serializeForExport(races: Race[]): string {
   return JSON.stringify(wrapDB({races}));
 }
 
-export async function loadDB(): Promise<Object> {
-  const db = await store.load();
-  if (!db) {
-    // An unreadable database is not a first launch: don't write over it
-    return await store.exists() ? {races: []} : seedDB()
+export interface LoadedDB {
+  db: { races: Race[] };
+  /** True when nothing had been saved yet, so the example races were just added. */
+  firstLaunch: boolean;
+}
+
+export async function loadDB(): Promise<LoadedDB> {
+  const saved = await store.load();
+  if (saved) {
+    return { db: (unwrapDB(saved) as any).data ?? { races: [] }, firstLaunch: false };
   }
-  return (unwrapDB(db) as any).data;
+  // An unreadable database is not a first launch: don't write over it
+  if (await store.exists()) {
+    return { db: { races: [] }, firstLaunch: false };
+  }
+  return { db: await seedDB(), firstLaunch: true };
 }
 
 /** First launch: saves the example races and returns them as a later load would. */
-async function seedDB(): Promise<Object> {
+async function seedDB(): Promise<LoadedDB['db']> {
   const races = exampleRaces();
   await attachExamplePhotos(races);
   try {

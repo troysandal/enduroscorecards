@@ -49,6 +49,23 @@ const enabled = Boolean(Cypress.expose('SCREENSHOTS'))
           cy.screenshot(`home-empty-${vp.name}-${scheme}`, { capture: 'viewport' })
         })
 
+        it('welcome', () => {
+          cy.visit('about:blank')
+          cy.visit('/#', { onBeforeLoad: (win) => win.localStorage.clear() })
+          cy.getBySel('welcome').should('be.visible')
+          cy.screenshot(`welcome-${vp.name}-${scheme}`, { capture: 'viewport' })
+        })
+
+        it('welcome at max text scale', () => {
+          cy.visit('about:blank')
+          cy.visit('/#', { onBeforeLoad: (win) => win.localStorage.clear() })
+          cy.getBySel('welcome').should('be.visible')
+          cy.document().then((doc) => {
+            doc.documentElement.style.fontSize = `${16 * MAX_TEXT_SCALE}px`
+          })
+          cy.screenshot(`welcome-maxtext-${vp.name}-${scheme}`, { capture: 'viewport' })
+        })
+
         it('home (with races)', () => {
           visitHome(races)
           cy.getBySel('race-list').should('be.visible')
