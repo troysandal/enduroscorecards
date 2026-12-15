@@ -1,0 +1,33 @@
+// What the Open Source Credits sheet lists. The license texts are bundled, so it works offline.
+import svelteLicense from '../assets/licenses/svelte.txt?raw'
+import tailwindLicense from '../assets/licenses/tailwindcss.txt?raw'
+import capacitorLicense from '../assets/licenses/capacitor.txt?raw'
+import datePickerLicense from '../assets/licenses/capgo-date-picker.txt?raw'
+import interLicense from '../assets/fonts/LICENSE-inter.txt?raw'
+import jetbrainsLicense from '../assets/fonts/LICENSE-jetbrains-mono.txt?raw'
+
+export interface Credit {
+  name: string
+  license: string
+  url: string
+  text: string
+}
+
+export const credits: Credit[] = [
+  { name: 'Svelte', license: 'MIT', url: 'https://svelte.dev', text: svelteLicense },
+  { name: 'Tailwind CSS', license: 'MIT', url: 'https://tailwindcss.com', text: tailwindLicense },
+  { name: 'Capacitor', license: 'MIT', url: 'https://capacitorjs.com', text: capacitorLicense },
+  {
+    name: 'Capgo Date Picker',
+    license: 'MPL-2.0',
+    url: 'https://github.com/Cap-go/capacitor-date-picker',
+    text: datePickerLicense,
+  },
+  { name: 'Inter', license: 'SIL OFL 1.1', url: 'https://rsms.me/inter/', text: interLicense },
+  {
+    name: 'JetBrains Mono',
+    license: 'SIL OFL 1.1',
+    url: 'https://www.jetbrains.com/lp/mono/',
+    text: jetbrainsLicense,
+  },
+]

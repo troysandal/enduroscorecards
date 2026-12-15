@@ -1,4 +1,6 @@
 <script lang="ts">
+  import AboutSheet from "../components/AboutSheet.svelte";
+  import HomeMenu from "../components/HomeMenu.svelte";
   import RaceActionsSheet from "../components/RaceActionsSheet.svelte";
   import SafeAreaTop from "../components/SafeAreaTop.svelte";
   import TypeBadge from "../components/TypeBadge.svelte";
@@ -18,15 +20,28 @@
   let sortedItems = $derived(items.toSorted(compareRaces));
   let scores = $derived(new Map(items.map((race) => [race.id, scoreSummary(race)])));
   let menuFor: Race | null = $state(null);
+  let showAbout = $state(false);
 </script>
 
 <div class="h-app flex flex-col bg-background max-w-2xl w-full mx-auto overflow-hidden safe-x">
   <SafeAreaTop color="var(--header)" />
 
   <header class="shrink-0 border-b border-border bg-header px-4 pt-3 pb-5">
-    <h2 class="font-display text-2xl tracking-tight text-foreground text-center">
-      Enduro Score Cards
-    </h2>
+    <!-- The icon is centered on the title's row; the title keeps clear of it on both sides. -->
+    <div class="relative flex min-h-touch items-center justify-center">
+      <!-- The container lives here, not on the header: containment would trap the menu's z-index and its fixed backdrop. -->
+      <div class="@container min-w-0 flex-1">
+      <h2 class="px-12 font-display text-2xl tracking-tight text-foreground text-center">
+        <!-- Narrower than the full title needs (large text on a small phone), "Score Cards" alone fits on one line.
+             rem, so the cutoff follows the text size. -->
+        <span class="@max-[18rem]:hidden">Enduro</span>{" "}Score Cards
+      </h2>
+      </div>
+      <!-- Centered with flex, not a transform: a transform would become the containing block of the menu's fixed backdrop. -->
+      <div class="absolute inset-y-0 right-0 flex items-center">
+        <HomeMenu onAbout={() => (showAbout = true)} />
+      </div>
+    </div>
   </header>
 
   <main class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
@@ -139,4 +154,8 @@
       if (target) onDelete(target.id);
     }}
   />
+{/if}
+
+{#if showAbout}
+  <AboutSheet onClose={() => (showAbout = false)} />
 {/if}
