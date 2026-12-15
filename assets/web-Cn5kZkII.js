@@ -1,2 +1,0 @@
-import{i as e}from"./index-if6OdbzV.js";var t=class extends e{async alert(e){window.alert(e.message)}async prompt(e){let t=window.prompt(e.message,e.inputText||``);return{value:t===null?``:t,cancelled:t===null}}async confirm(e){return{value:window.confirm(e.message)}}};export{t as DialogWeb};
-//# sourceMappingURL=web-Cn5kZkII.js.map
