@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "author": "Troy Sandal",
   "license": "MIT License",
-  "repository": "github:troysandal/timecard",
-  "homepage": "https://github.com/troysandal/timecard#readme",
+  "repository": "github:troysandal/enduroscorecards",
+  "homepage": "https://github.com/troysandal/enduroscorecards#readme",
   "type": "module",
   "engines": {
     "node": ">=26"
@@ -14,7 +14,7 @@
     "dev": "vite --host",
     "dev:cap": "vite --host --mode capacitor --port 5174 --strictPort",
     "compile": "tsc -b",
-    "build": "vite build --base=/timecard/",
+    "build": "vite build --base=/enduroscorecards/",
     "build:cap": "vite build --mode capacitor && npx cap sync",
     "build:cap:dev": "vite build --mode capacitor && CAP_DEV=true npx cap sync",
     "build:preview": "vite build",
