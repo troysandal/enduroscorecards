@@ -126,4 +126,15 @@ describe('Edit menu: photo', () => {
     cy.getBySel('photo-viewer').should('exist')
     cy.getBySel('edit-menu').should('not.exist')
   })
+
+  it('keeps the photo when the card is reset', () => {
+    openRace([{ ...TK, imagePath: 'x/scoreCard-1.jpeg' }])
+    openMenu()
+    cy.getBySel('menu-reset').click()
+    answerConfirm(true)
+    cy.get('tbody tr').should('have.length', 1)
+    openMenu()
+    cy.getBySel('menu-photo').click()
+    cy.getBySel('photo-viewer').should('exist')
+  })
 })

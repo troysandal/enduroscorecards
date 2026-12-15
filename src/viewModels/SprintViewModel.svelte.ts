@@ -60,7 +60,6 @@ export class SprintViewModel extends RaceViewModelBase<SprintRace> implements Ra
 
   resetCard() {
     this.race.timeCard.tests = this.initialTests()
-    this.clearPhoto()
   }
 
   protected applyScanRows(rows: ScanRow[]): boolean {

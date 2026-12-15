@@ -67,7 +67,6 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
 
   resetCard() {
     this.race.timeCard.checkpoints = this.initialChecks(1)
-    this.clearPhoto()
   }
 
   protected applyScanRows(rows: ScanRow[]): boolean {
