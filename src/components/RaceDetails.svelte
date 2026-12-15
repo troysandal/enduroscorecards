@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Race } from "../models/race";
-    import { isValidRiderMinute, normalizeRiderMinute, ScoreFormat } from "../models/timekeeper";
+    import { isValidRiderMinute, normalizeRiderMinute } from "../models/timekeeper";
+    import { formatOptions } from "../lib/scoreCardText";
     import { pickRaceDate } from "../lib/raceDate";
 
   interface Props {
@@ -8,11 +9,6 @@
   }
 
   let { race = $bindable() }: Props = $props();
-
-  const formatOptions: { label: string; value: ScoreFormat }[] = [
-    { label: 'AMA National', value: ScoreFormat.AMA_National },
-    { label: 'Brand X', value: ScoreFormat.NETRA_BrandX }
-  ]
 
   // Dismissing the picker resolves to null: keep the current date.
   let picking = false
@@ -72,7 +68,7 @@
       <div class="flex items-start gap-4">
         <div class="w-24">
           <label class="text-xs text-muted-foreground uppercase tracking-wider block mb-1">
-            Rider Minute
+            Minute
             <input
               data-cy="rider-minute"
               class="mono field block h-10 w-full border border-border bg-background text-foreground text-sm normal-case tracking-normal px-3 py-2 focus:outline-none focus:ring-1 focus:ring-ring transition-shadow aria-invalid:bg-destructive/50"

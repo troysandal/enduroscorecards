@@ -8,11 +8,13 @@
     viewModel: AnyRaceViewModel;
     canScan: boolean;
     onPhoto: () => void;
+    onShare: () => void;
+    onPreview: () => void;
     onReset: () => void;
     onDelete: () => void;
   }
 
-  let { onSave, onBack, viewModel, canScan, onPhoto, onReset, onDelete }: Props = $props();
+  let { onSave, onBack, viewModel, canScan, onPhoto, onShare, onPreview, onReset, onDelete }: Props = $props();
 
   function computeDirtyClass(isDirty: boolean) {
     if (isDirty) {
@@ -54,6 +56,6 @@
         Save
     {/if}
     </button>
-    <EditMenu race={viewModel.race} {canScan} {onPhoto} {onReset} {onDelete} />
+    <EditMenu race={viewModel.race} {canScan} {onPhoto} {onShare} {onPreview} {onReset} {onDelete} />
   </div>
 </header>

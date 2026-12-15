@@ -38,18 +38,18 @@ function sprintCardData(): SprintEnduroData {
   return { tests: SPRINT_TESTS.map(([enter, exit]) => ({ enter: time(enter), exit: time(exit) })) };
 }
 
-function timeKeeperCard(riderMinute: number, format: ScoreFormat, checkpoints: Checkpoint[]): TimeKeeperEnduro {
+function timeKeeperCard(riderMinute: string, format: ScoreFormat, checkpoints: Checkpoint[]): TimeKeeperEnduro {
   const enduro = new TimeKeeperEnduro(riderMinute, format);
   enduro.checkpoints = checkpoints;
   return enduro;
 }
 
-const amaCardData = () => timeKeeperCard(13, ScoreFormat.AMA_National, [
+const amaCardData = () => timeKeeperCard("13C", ScoreFormat.AMA_National, [
   new Start(13), new Secret(14), new Emergency(16, 23), new Secret(12), new Secret(14),
   new Secret(18), new Emergency(21, 41), new Secret(17), new Known(29),
 ]);
 
-const brandXCardData = () => timeKeeperCard(3, ScoreFormat.NETRA_BrandX, [
+const brandXCardData = () => timeKeeperCard("3A", ScoreFormat.NETRA_BrandX, [
   new Known(3), new Emergency(10, 19), new Secret(10), new Secret(18), new Secret(18),
   new Secret(22), new Secret(24), new Known(4), new Secret(10), new Secret(12),
   new Known(6), new Emergency(10, 41), new Known(11), new Secret(19),

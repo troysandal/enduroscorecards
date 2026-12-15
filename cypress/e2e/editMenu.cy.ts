@@ -23,13 +23,11 @@ const openMenu = () => {
 describe('Edit menu', () => {
   beforeEach(() => openRace([TK]))
 
-  it('lists its items in order, with Share and Preview disabled', () => {
+  it('lists its items in order', () => {
     openMenu()
     cy.get('[data-cy=edit-menu] > *')
       .then(($els) => [...$els].map((el) => (el.getAttribute('role') === 'separator' ? '---' : el.textContent!.trim())))
       .should('deep.equal', ['Share', 'Preview', '---', 'Reset Card', 'Delete Card', '---', 'Feedback'])
-    cy.getBySel('menu-share').should('have.attr', 'aria-disabled', 'true')
-    cy.getBySel('menu-preview').should('have.attr', 'aria-disabled', 'true')
     cy.focused().should('not.exist')
   })
 

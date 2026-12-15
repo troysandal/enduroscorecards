@@ -81,6 +81,14 @@ describe('touch targets', () => {
     cy.document().then((doc) => expectTargets(doc))
   })
 
+  it('score card preview', () => {
+    visitHome([tk], '#/edit/tk1')
+    cy.getBySel('edit-menu-button').click()
+    cy.getBySel('menu-preview').click()
+    cy.getBySel('preview-share').should('be.visible')
+    cy.document().then((doc) => expectTargets(doc, (el) => (el.closest('[data-cy="share-preview"]') ? null : 'skip')))
+  })
+
   it('number keypad', () => {
     visitHome([tk], '#/edit/tk1')
     cy.get('table').should('be.visible')

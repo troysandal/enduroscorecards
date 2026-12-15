@@ -9,11 +9,16 @@
   import TimeKeeperFooter from "../components/TimeKeeperFooter.svelte"
   import SprintFooter from "../components/SprintFooter.svelte"
   import ScanProgressSheet from "../components/ScanProgressSheet.svelte"
+  import ShareCardPreview from "../components/ShareCardPreview.svelte"
+  import { renderScoreCard } from "../lib/share/scoreCardImage"
+  import { scoreCardFileName } from "../lib/share/scoreCardFileName"
+  import { shareImage } from "../lib/share/shareImage"
+  import { alertDialog } from "../lib/dialogs.svelte"
   import { type Race } from "../models/race"
   import { createViewModel } from "../viewModels/viewModels.svelte"
   import { keyboardState } from "../lib/keyboardState.svelte"
   import { keepFocusedVisible } from "../lib/keepFocusedVisible"
-  import { tick } from "svelte"
+  import { onDestroy, tick } from "svelte"
   import { config } from "../lib/env"
 
   interface Props {
@@ -37,6 +42,48 @@
 
   function handleSave() {
     viewModel.save(onSave)
+  }
+
+  // Share and Preview draw the card as it is on screen. One at a time: a second tap while the image
+  // is being made or the share sheet is up does nothing.
+  type CardImage = { image: Blob; fileName: string; title: string }
+  let preview: CardImage | undefined = $state()
+  let busy = false
+  // Drawing takes a moment: if the page was left meanwhile, don't open anything over the next one.
+  let left = false
+  onDestroy(() => { left = true })
+
+  async function withCardImage(use: (card: CardImage) => unknown) {
+    if (busy) return
+    busy = true
+    try {
+      const race = viewModel.race
+      const fileName = scoreCardFileName(race)
+      const title = race.name.trim() || "Score card"
+      let image: Blob
+      try {
+        image = await renderScoreCard(race)
+      } catch (error) {
+        console.warn("Could not draw the score card", error)
+        if (!left) await alertDialog({ title: "Share failed", message: "The score card image could not be made." })
+        return
+      }
+      if (!left) await use({ image, fileName, title })
+    } finally {
+      busy = false
+    }
+  }
+
+  const share = ({ image, fileName, title }: CardImage) => shareImage(image, fileName, title)
+
+  async function sharePreview() {
+    if (busy || !preview) return
+    busy = true
+    try {
+      await share(preview)
+    } finally {
+      busy = false
+    }
   }
 
   // The header menu's actions. Reset is the open editor's, the same one the keypad's bar calls.
@@ -82,6 +129,8 @@
     onSave={handleSave}
     canScan={!!photo?.canScan()}
     onPhoto={() => photo?.showOrTake()}
+    onShare={() => withCardImage(share)}
+    onPreview={() => withCardImage((card) => { preview = card })}
     onReset={() => coordinator.activeEditor?.resetCard()}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
@@ -115,6 +164,10 @@
 </div>
 
 <ScoreCardPhoto bind:this={photo} {viewModel} />
+
+{#if preview}
+  <ShareCardPreview image={preview.image} onShare={sharePreview} onClose={() => { preview = undefined }} />
+{/if}
 
 {#if config.enableScanner && viewModel.scanning}
   <ScanProgressSheet onCancel={() => viewModel.cancelScan()} />

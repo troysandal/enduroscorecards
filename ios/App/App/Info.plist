@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Attach a photo of your score card using your Camera.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your score card image to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Attach a photo of your score card from your Photos library.</string>
 	<key>UIApplicationSceneManifest</key>

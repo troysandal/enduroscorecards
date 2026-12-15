@@ -6,6 +6,7 @@
     import secret from '/src/assets/secret.png'
     import emergency from '/src/assets/emergency.png'
     import type { Score } from '../lib/scoring/timekeeper.scoring';
+    import { checkEmergencyText, checkPointsText, isStruck } from '../lib/scoreCardText';
 
     interface Props {
         check: Checkpoint,
@@ -34,17 +35,6 @@
         }
     }
     
-    // A dropped check counts nothing, so it reads 0 even with no time entered.
-    function computePoints(score: Score | undefined) {
-        if (check.drop) return 0
-        return score && !score.invalid ? score.points : ''
-    }
-
-    function computeEmergencyPoints(score: Score | undefined) {
-        if (check.drop) return 0
-        return score && !score.invalid ? score.emergencyPoints : ''
-    }
-
     function flagSource(checkDatum: Checkpoint) {
         const FLAGS: Record<CheckpointTypes, string> = {
             [CheckpointTypes.Start]: start,
@@ -140,10 +130,10 @@
          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
     const minuteInputMode = isIOSWebKit ? 'url' : undefined;
 
-    let points = $derived(computePoints(score));
-    let emergencyPoints = $derived(computeEmergencyPoints(score))
+    let points = $derived(checkPointsText(check, score));
+    let emergencyPoints = $derived(checkEmergencyText(check, score))
     let flagSrc = $derived(flagSource(check))
-    let struckScore = $derived(afterDQ && !check.drop ? 'line-through' : '')
+    let struckScore = $derived(isStruck(afterDQ, check.drop) ? 'line-through' : '')
     function strValue(x: number): string {
         return isNaN(x) ? '' : x.toString()
     }
