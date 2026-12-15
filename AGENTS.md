@@ -15,7 +15,7 @@ npm test                 # vitest (watch mode); specs live in test/specs
 npx vitest run test/specs/test.db.ts   # single spec file
 npx vitest run -t "name"               # single test by name
 npm run test:coverage
-npm run build            # GitHub Pages build (--base=/timecard/)
+npm run build            # GitHub Pages build (--base=/enduroscorecards/)
 npm run build:cap        # Capacitor build + `cap sync`
 npm run build:cap:dev    # Capacitor build + `cap sync` + HMR (see npm run dev:cap)
 npm run test:e2e         # e2e (cypress/e2e); needs the dev server already running
@@ -48,7 +48,7 @@ Read `DESIGN.md` before changing styles or components: it holds the mobile UI ru
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`troysandal/timecard`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues (`troysandal/enduroscorecards`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

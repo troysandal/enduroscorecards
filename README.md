@@ -1,5 +1,5 @@
 # Enduro Score Cards
-An app to compute your Enduro scores.  Supports Time Keeping (AMA National & NEI Brand X) and Sprint Enduros.  Type in your times then quickly verify times posted by the club to make sure no errors were made. Web app is live on [Github Pages](https://troysandal.github.io/timecard/).  This is a PWA so you can install it onto your iOS or Android device from the browser. 
+An app to compute your Enduro scores.  Supports Time Keeping (AMA National & NEI Brand X) and Sprint Enduros.  Type in your times then quickly verify times posted by the club to make sure no errors were made. Web app is live on [Github Pages](https://troysandal.github.io/enduroscorecards/).  This is a PWA so you can install it onto your iOS or Android device from the browser. 
 
 ## Roadmap
 - [X] Support [NETRA Brand X](https://www.netra.org/wp-content/uploads/2023/03/2023-NETRA-Enduro-Rules.pdf) scoring format
