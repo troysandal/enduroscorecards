@@ -182,7 +182,7 @@ describe('Database', () => {
         }
       }
       const db = unwrapDB(oldDb) as any
-      expect(db.schemaVersion).toBe(5)
+      expect(db.schemaVersion).toBe(6)
       expect(db.data.races.map((r: any) => r.raceDate)).toEqual([null, null])
     })
 
@@ -207,6 +207,21 @@ describe('Database', () => {
         data: { races: [{ raceType: 'time_keeper', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { riderMinute: '1B', checkpoints: [] } }] }
       }) as any
       expect(db.data.races[0].timeCard.riderMinute).toBe('1B')
+    })
+
+    it('v5 -> v6 gives sprints a blank rider minute', () => {
+      const sprint = { raceType: 'sprint', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { tests: [] } }
+      const db = unwrapDB({ schemaVersion: 5, data: { races: [sprint, sprint] } }) as any
+      expect(db.schemaVersion).toBe(6)
+      expect(db.data.races.map((r: any) => r.timeCard.riderMinute)).toEqual(['', ''])
+    })
+
+    it('v6 keeps a sprint rider minute', () => {
+      const db = unwrapDB({
+        schemaVersion: 6,
+        data: { races: [{ raceType: 'sprint', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { riderMinute: '32C', tests: [] } }] }
+      }) as any
+      expect(db.data.races[0].timeCard.riderMinute).toBe('32C')
     })
   })
 })

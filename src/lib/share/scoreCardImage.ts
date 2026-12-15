@@ -137,9 +137,9 @@ function titleBand(ctx: Ctx, race: Race): Block {
   const name = wrap(ctx, race.name.trim() || 'Untitled race', WIDTH - PAD * 2 - badgeWidth - 12, 2)
 
   const chips: string[] = []
+  const minute = race.timeCard.riderMinute.trim()
+  if (minute) chips.push(`Rider ${isValidRiderMinute(minute) ? normalizeRiderMinute(minute) : minute}`)
   if (race.raceType === 'time_keeper') {
-    const minute = race.timeCard.riderMinute.trim()
-    if (minute) chips.push(`Rider ${isValidRiderMinute(minute) ? normalizeRiderMinute(minute) : minute}`)
     chips.push(formatLabel(race.timeCard.format))
   }
 

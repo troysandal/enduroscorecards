@@ -4,6 +4,7 @@ import { store } from './store';
 import { attachExamplePhotos, exampleRaces } from './examples';
 
 function reviveSprintEnduroData(sprint: SprintEnduroData) {
+  sprint.riderMinute ??= ''; // also covers hand-edited or imported files, like the time keeper revive
   sprint.tests.forEach((test) => {
     if (test.enter.hour === null) test.enter.hour = NaN;
     if (test.enter.minute === null) test.enter.minute = NaN;
@@ -22,7 +23,7 @@ function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
   });
 }
 
-const CURRENT_SCHEMA_VERSION = 5;
+const CURRENT_SCHEMA_VERSION = 6;
 type Migration = (data: any) => Object;
 
 const migrations: Record<number, Migration> = {
@@ -74,6 +75,19 @@ const migrations: Record<number, Migration> = {
         if (race.raceType === 'time_keeper' && race.timeCard) {
           const minute = race.timeCard.riderMinute;
           race.timeCard.riderMinute = Number.isFinite(minute) ? String(minute) : '';
+        }
+      });
+    }
+    return db;
+  },
+  // Migrate v5 -> v6
+  5: (db: any) => {
+    // Sprints gained a riderMinute, like time keepers
+    const races = db.data?.races;
+    if (Array.isArray(races)) {
+      races.forEach((race: any) => {
+        if (race.raceType === 'sprint' && race.timeCard) {
+          race.timeCard.riderMinute = '';
         }
       });
     }
