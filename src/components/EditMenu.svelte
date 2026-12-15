@@ -16,11 +16,13 @@
     /** This device can scan a card. */
     canScan: boolean
     onPhoto: () => void
+    onShare: () => void
+    onPreview: () => void
     onReset: () => void
     onDelete: () => void
   }
 
-  let { race, canScan, onPhoto, onReset, onDelete }: Props = $props()
+  let { race, canScan, onPhoto, onShare, onPreview, onReset, onDelete }: Props = $props()
 
   let open = $state(false)
   let sheetId = 0
@@ -66,13 +68,6 @@
   <div role="separator" class="my-1 border-t border-border"></div>
 {/snippet}
 
-{#snippet disabledItem(dataCy: string, icon: string, label: string)}
-  <button type="button" role="menuitem" data-cy={dataCy} aria-disabled="true" class="{item} text-muted-foreground opacity-50 active:scale-100 active:opacity-50">
-    {@html icon}
-    {label}
-  </button>
-{/snippet}
-
 <div class="relative shrink-0">
   <button
     type="button"
@@ -101,8 +96,14 @@
           Photo
         </button>
       {/if}
-      {@render disabledItem('menu-share', icons.share, 'Share')}
-      {@render disabledItem('menu-preview', previewSvg, 'Preview')}
+      <button type="button" role="menuitem" data-cy="menu-share" class="{item} active:bg-secondary" onclick={() => choose(onShare)}>
+        {@html icons.share}
+        Share
+      </button>
+      <button type="button" role="menuitem" data-cy="menu-preview" class="{item} active:bg-secondary" onclick={() => choose(onPreview)}>
+        {@html previewSvg}
+        Preview
+      </button>
       {@render separator()}
       <button type="button" role="menuitem" data-cy="menu-reset" class="{item} active:bg-secondary" onclick={() => choose(onReset)}>
         {@html resetSvg}
