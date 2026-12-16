@@ -1,2 +1,0 @@
-import{i as e}from"./index-CQi8CDzI.js";var t=class extends e{async isAvailable(){return{captureAvailable:!1,photoAvailable:!1,available:!1}}async cropCard(e){throw this.unavailable(`Card cropping is only available in the iOS and Android apps.`)}async captureCard(e){throw this.unavailable(`Card scanning is only available in the iOS and Android apps.`)}async scanImage(e){throw this.unavailable(`Card scanning is only available in the iOS and Android apps.`)}};export{t as TimeCardScannerUnsupported};
-//# sourceMappingURL=web-Bxxq1eZO.js.map
