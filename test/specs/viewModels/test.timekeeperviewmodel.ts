@@ -314,6 +314,14 @@ describe("TimeKeeperViewModel photo & scan", () => {
     expect(vm.isDirty).toBe(true)
   })
 
+  it('scan forwards the photo source to scanCard', async () => {
+    const vm = newVm()
+    scanMock.mockResolvedValue({ status: 'photo', imagePath: 't/scans/b.jpg' })
+    expect(await vm.scan('library')).toBe('applied')
+    expect(scanMock).toHaveBeenCalledWith('t', 'library')
+    expect(vm.race.imagePath).toBe('t/scans/b.jpg')
+  })
+
   it('resetCard keeps the photo', () => {
     const vm = newVm()
     vm.race.imagePath = "t/scans/a.jpg"

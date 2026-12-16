@@ -8,6 +8,7 @@ vi.mock('@capacitor/camera', async (orig) => ({
     checkPermissions: vi.fn(),
     requestPermissions: vi.fn(),
     takePhoto: vi.fn(),
+    chooseFromGallery: vi.fn(),
   },
 }))
 vi.mock('@capacitor/filesystem', async (orig) => ({
@@ -86,5 +87,49 @@ describe('scanCard (photo only, scanner disabled)', () => {
   it('tolerates a folder that already exists', async () => {
     fs.mkdir.mockRejectedValue(new Error('Directory already exists'))
     expect((await scanCard('r1')).status).toBe('photo')
+  })
+
+  describe('from the photo library', () => {
+    beforeEach(() => {
+      camera.chooseFromGallery.mockResolvedValue({
+        results: [{ uri: 'file:///tmp/pick.png', metadata: { format: 'png' } }],
+      } as any)
+    })
+
+    it('saves the picked photo under the race folder', async () => {
+      const outcome = await scanCard('r1', 'library')
+      expect(outcome.status).toBe('photo')
+      const path = (outcome as { imagePath: string }).imagePath
+      expect(path).toMatch(/^r1\/scans\/scoreCard-\d+\.png$/)
+      expect(fs.copy).toHaveBeenCalledWith(expect.objectContaining({ from: 'file:///tmp/pick.png', to: path }))
+      expect(camera.takePhoto).not.toHaveBeenCalled()
+    })
+
+    it('needs no camera permission', async () => {
+      camera.checkPermissions.mockResolvedValue({ camera: 'denied' } as any)
+      expect((await scanCard('r1', 'library')).status).toBe('photo')
+      expect(camera.checkPermissions).not.toHaveBeenCalled()
+    })
+
+    it('treats a dismissed picker as cancelled', async () => {
+      camera.chooseFromGallery.mockRejectedValue({ code: CameraErrorCode.ChooseMediaCancelled })
+      expect((await scanCard('r1', 'library')).status).toBe('cancelled')
+      expect(fs.copy).not.toHaveBeenCalled()
+    })
+
+    it('treats an empty selection as cancelled', async () => {
+      camera.chooseFromGallery.mockResolvedValue({ results: [] } as any)
+      expect((await scanCard('r1', 'library')).status).toBe('cancelled')
+    })
+
+    it('reports a pick without a uri as an error', async () => {
+      camera.chooseFromGallery.mockResolvedValue({ results: [{}] } as any)
+      expect((await scanCard('r1', 'library')).status).toBe('error')
+    })
+
+    it('reports picker failures as errors, not cancels', async () => {
+      camera.chooseFromGallery.mockRejectedValue({ code: CameraErrorCode.ChooseMediaFailed, message: 'boom' })
+      expect(await scanCard('r1', 'library')).toEqual({ status: 'error', message: 'boom' })
+    })
   })
 })

@@ -90,7 +90,7 @@ describe('Home menu', () => {
     openMenu()
     cy.getBySel('menu-about').click()
     cy.getBySel('home-menu').should('not.exist')
-    cy.getBySel('about').should('be.visible').and('contain.text', 'wanted to give back to the community')
+    cy.getBySel('about').should('be.visible').and('contain.text', 'Why I love racing Enduros')
     cy.getBySel('about-contact').should('contain.text', 'Send me Feedback')
     cy.getBySel('about-website').should('contain.text', 'Learn More')
     cy.getBySel('about-github').should('contain.text', 'Yes, it’s Open Source')
@@ -103,7 +103,7 @@ describe('Home menu', () => {
         expect(body).to.contain('Platform:')
         expect(body).to.not.contain('schemaVersion')
       })
-    cy.getBySel('about-website').should('have.attr', 'href', 'https://planettroy.com/enduroscorecards.html')
+    cy.getBySel('about-website').should('have.attr', 'href', 'https://planettroy.com')
     cy.getBySel('about-github').should('have.attr', 'href', 'https://github.com/troysandal/enduroscorecards')
 
     cy.getBySel('about-credits').click()
