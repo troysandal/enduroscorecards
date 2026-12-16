@@ -3,6 +3,7 @@ import svelteLicense from '../assets/licenses/svelte.txt?raw'
 import tailwindLicense from '../assets/licenses/tailwindcss.txt?raw'
 import capacitorLicense from '../assets/licenses/capacitor.txt?raw'
 import datePickerLicense from '../assets/licenses/capgo-date-picker.txt?raw'
+import apacheLicense from '../assets/licenses/apache-2.0.txt?raw'
 import interLicense from '../assets/fonts/LICENSE-inter.txt?raw'
 import jetbrainsLicense from '../assets/fonts/LICENSE-jetbrains-mono.txt?raw'
 
@@ -10,7 +11,8 @@ export interface Credit {
   name: string
   license: string
   url: string
-  text: string
+  /** The license text. Omitted when the terms are not a text to reproduce (ML Kit's are Google's terms of service). */
+  text?: string
 }
 
 export const credits: Credit[] = [
@@ -22,6 +24,17 @@ export const credits: Credit[] = [
     license: 'MPL-2.0',
     url: 'https://github.com/Cap-go/capacitor-date-picker',
     text: datePickerLicense,
+  },
+  {
+    name: 'AndroidX (Android)',
+    license: 'Apache 2.0',
+    url: 'https://developer.android.com/jetpack/androidx',
+    text: apacheLicense,
+  },
+  {
+    name: 'Google ML Kit (Android)',
+    license: 'ML Kit Terms of Service',
+    url: 'https://developers.google.com/ml-kit/terms',
   },
   { name: 'Inter', license: 'SIL OFL 1.1', url: 'https://rsms.me/inter/', text: interLicense },
   {

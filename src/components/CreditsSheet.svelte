@@ -19,10 +19,12 @@
             <a href={credit.url} target="_blank" rel="noopener" class="text-base font-bold text-primary">{credit.name}</a>
             <span class="shrink-0 text-sm text-muted-foreground">{credit.license}</span>
           </div>
-          <details class="mt-1">
-            <summary class="min-h-touch content-center text-sm text-muted-foreground">License</summary>
-            <pre class="mono max-h-64 overflow-auto whitespace-pre-wrap pb-2 text-xs text-muted-foreground">{credit.text}</pre>
-          </details>
+          {#if credit.text}
+            <details class="mt-1">
+              <summary class="min-h-touch content-center text-sm text-muted-foreground">License</summary>
+              <pre class="mono max-h-64 overflow-auto whitespace-pre-wrap pb-2 text-xs text-muted-foreground">{credit.text}</pre>
+            </details>
+          {/if}
         </li>
       {/each}
     </ul>
