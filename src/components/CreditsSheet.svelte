@@ -11,7 +11,7 @@
     <h2 id="credits-title" class="text-center font-display text-2xl font-extrabold tracking-tight text-foreground">
       Open Source Credits
     </h2>
-    <p class="mt-3 text-center text-base text-muted-foreground">Enduro Score Cards is built on this free software.</p>
+    <p class="mt-3 text-center text-base text-muted-foreground">We stand upon the shoulders of these Giants</p>
     <ul class="mt-6 flex flex-col divide-y divide-border">
       {#each credits as credit (credit.name)}
         <li data-cy="credit" class="py-3">

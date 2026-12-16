@@ -49,12 +49,12 @@
         <li class="flex gap-4" data-cy="about-story">{@render row(heartSvg, 'Why I built it', STORY)}</li>
         <li>
           <a class="flex min-h-touch gap-4" data-cy="about-contact" href={contactHref(info)}>
-            {@render row(feedbackSvg, 'Bugs / Feedback', 'Send me feedback.', true)}
+            {@render row(feedbackSvg, 'Bugs / Feedback', 'Send me Feedback', true)}
           </a>
         </li>
         <li>
           <a class="flex min-h-touch gap-4" data-cy="about-website" href={WEBSITE} target="_blank" rel="noopener">
-            {@render row(globeSvg, 'Website', 'Learn more', true)}
+            {@render row(globeSvg, 'Website', 'Learn More', true)}
           </a>
         </li>
         <li>
