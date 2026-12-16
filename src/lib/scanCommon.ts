@@ -2,13 +2,14 @@ import type { RaceViewModelBase } from '../viewModels/RaceViewModelBase.svelte';
 import type { Race } from '../models/race';
 import { alertDialog, confirmDialog } from './dialogs.svelte'
 import { config } from "./env"
+import type { PhotoSource } from './scanCard'
 
-export async function onScanViewModel(viewModel: RaceViewModelBase<Race>) : Promise<boolean> {
+export async function onScanViewModel(viewModel: RaceViewModelBase<Race>, source?: PhotoSource) : Promise<boolean> {
   if (viewModel.scanning) return false // one scan at a time
   if (config.enableScanner) {
     return scan(viewModel)
   } else {
-    return photo(viewModel)
+    return photo(viewModel, source)
   }
 }
 
@@ -33,8 +34,8 @@ async function scan(viewModel: RaceViewModelBase<Race>) : Promise<boolean> {
   return false
 }
 
-async function photo(viewModel: RaceViewModelBase<Race>): Promise<boolean> {
-  const result = await viewModel.scan()
+async function photo(viewModel: RaceViewModelBase<Race>, source?: PhotoSource): Promise<boolean> {
+  const result = await viewModel.scan(source)
   switch (result) {
     case 'applied':
       return true

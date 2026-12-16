@@ -4,7 +4,7 @@ import type { RaceViewModelBase } from '../viewModels/RaceViewModelBase.svelte'
 
 /** The score card photo, as the editors and the keypad's bar see it (components/ScoreCardPhoto.svelte). */
 export interface PhotoActions {
-  /** Open the viewer when the card has a photo, otherwise start a scan. */
+  /** Open the viewer when the card has a photo, otherwise let the user pick a source (camera or library) or start a scan. */
   showOrTake(): void
   /** This device can scan a card. */
   canScan(): boolean

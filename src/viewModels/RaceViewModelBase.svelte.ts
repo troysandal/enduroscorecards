@@ -1,5 +1,5 @@
 import type { Race } from '../models/race';
-import { scanCard, type ScanRow } from '../lib/scanCard';
+import { scanCard, type PhotoSource, type ScanRow } from '../lib/scanCard';
 import { deleteImage } from '../lib/photos';
 import type { ScanApplyResult } from './ViewModelTypes';
 
@@ -22,13 +22,13 @@ export abstract class RaceViewModelBase<TRace extends Race> {
   /** Rows on the score card: checkpoints or sprint tests. */
   abstract get rowCount(): number;
 
-  async scan(): Promise<ScanApplyResult> {
+  async scan(source?: PhotoSource): Promise<ScanApplyResult> {
     if (this.currentRun) return 'busy';
     const run = { cancelled: false };
     this.currentRun = run;
     this.scanning = true;
     try {
-      return await this.runScan(run);
+      return await this.runScan(run, source);
     } finally {
       // A cancelled run has already cleared these, and a newer scan may own them by now.
       if (this.currentRun === run) {
@@ -50,8 +50,8 @@ export abstract class RaceViewModelBase<TRace extends Race> {
     this.scanning = false;
   }
 
-  private async runScan(run: { cancelled: boolean }): Promise<ScanApplyResult> {
-    const outcome = await scanCard(this.race.id);
+  private async runScan(run: { cancelled: boolean }, source?: PhotoSource): Promise<ScanApplyResult> {
+    const outcome = await scanCard(this.race.id, source);
     if (run.cancelled) {
       // The result is discarded; the photo the plugin saved for it must not be left behind.
       if (outcome.status === 'ok' || outcome.status === 'photo' || outcome.status === 'no-table') {

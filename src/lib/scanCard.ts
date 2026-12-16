@@ -3,12 +3,15 @@ import { TimeCardScanner, type ScanResult } from 'timecard-scanner';
 import { CheckpointTypes, type Checkpoint } from "../models/timekeeper"
 import type { SprintTestData, SprintTestTimeData } from "../models/race"
 import { PHOTO_DIRECTORY, scanFolder, toImagePath } from "./photos"
-import { Camera, CameraErrorCode } from '@capacitor/camera'
+import { Camera, CameraErrorCode, MediaTypeSelection } from '@capacitor/camera'
 import { Filesystem } from '@capacitor/filesystem';
 import { config } from "./env"
 import { Capacitor } from '@capacitor/core';
 
 /******************** Photo Capture (No OCR) *********************/
+
+/** Where a score card photo comes from: a new camera shot or an existing picture in the photo library. */
+export type PhotoSource = 'camera' | 'library'
 
 async function ensurePermissions() {
   let cam = await Camera.checkPermissions()
@@ -23,6 +26,7 @@ async function ensurePermissions() {
 function isCameraCancel(e: any): boolean {
   return e?.code === CameraErrorCode.TakePhotoCancelled ||
     e?.code === CameraErrorCode.EditPhotoCancelled ||
+    e?.code === CameraErrorCode.ChooseMediaCancelled ||
     /cancel/i.test(e?.message ?? '') // older iOS rejects with only "User cancelled photos app"
 }
 
@@ -39,40 +43,64 @@ async function ensureFolder(path: string) {
   }
 }
 
-/**
- * Takes a photo with only @capacitor/camera and saves it under `folder` in PHOTO_DIRECTORY. A placeholder for
- * TimeCardScanner.captureCard (no OCR) until we figure out if and how we can get table scanning working.
- *
- * Throws `{ code: 'UNAVAILABLE' }` when the camera can't be used (access denied or no camera) and
- * `{ code: 'CANCELLED' }` when the user backs out of the camera. Any other camera or storage failure propagates as
- * an ordinary error.
- *
- * @param folder Sub folder of PHOTO_DIRECTORY where the photo goes.
- * @returns The saved photo's path, relative to PHOTO_DIRECTORY.
- */
-async function takeAndSavePhoto(folder: string): Promise<string> {
+/** Shoots a photo with the camera. Throws `UNAVAILABLE` / `CANCELLED` like `takeAndSavePhoto`. */
+async function captureFromCamera(): Promise<{ uri?: string; format?: string }> {
   try {
     await ensurePermissions()
   } catch {
     throw { code: 'UNAVAILABLE' };
   }
-
-  let photo
   try {
-    photo = await Camera.takePhoto({
+    const photo = await Camera.takePhoto({
       quality: 90,
       editable: 'in-app',
       correctOrientation: true,
       includeMetadata: true,
     })
+    return { uri: photo.uri, format: photo.metadata?.format }
   } catch (e) {
     if (isCameraCancel(e)) throw { code: 'CANCELLED' }
     if (isCameraUnavailable(e)) throw { code: 'UNAVAILABLE' }
     throw e
   }
-  if (!photo.uri) throw new Error('Camera returned no photo')
+}
 
-  const imagePath = `${folder}/scoreCard-${Date.now()}.${photo.metadata?.format ?? "jpeg"}`;
+/** Picks one photo from the library. The system picker needs no permission. Throws `CANCELLED` when none is chosen. */
+async function captureFromLibrary(): Promise<{ uri?: string; format?: string }> {
+  try {
+    const { results } = await Camera.chooseFromGallery({
+      mediaType: MediaTypeSelection.Photo,
+      allowMultipleSelection: false,
+      editable: 'in-app',
+      quality: 90,
+      includeMetadata: true,
+    })
+    const picked = results?.[0]
+    if (!picked) throw { code: 'CANCELLED' }
+    return { uri: picked.uri, format: picked.metadata?.format }
+  } catch (e) {
+    if (isCameraCancel(e)) throw { code: 'CANCELLED' }
+    throw e
+  }
+}
+
+/**
+ * Gets a photo from the camera or the library using only @capacitor/camera and saves it under `folder` in
+ * PHOTO_DIRECTORY. A placeholder for TimeCardScanner.captureCard (no OCR) until we figure out if and how we can
+ * get table scanning working.
+ *
+ * Throws `{ code: 'UNAVAILABLE' }` when the camera can't be used (access denied or no camera) and
+ * `{ code: 'CANCELLED' }` when the user backs out. Any other camera or storage failure propagates as an ordinary
+ * error.
+ *
+ * @param folder Sub folder of PHOTO_DIRECTORY where the photo goes.
+ * @returns The saved photo's path, relative to PHOTO_DIRECTORY.
+ */
+async function takeAndSavePhoto(folder: string, source: PhotoSource): Promise<string> {
+  const photo = source === 'library' ? await captureFromLibrary() : await captureFromCamera()
+  if (!photo.uri) throw new Error(source === 'library' ? 'Library returned no photo' : 'Camera returned no photo')
+
+  const imagePath = `${folder}/scoreCard-${Date.now()}.${photo.format ?? "jpeg"}`;
   await ensureFolder(folder)
   await Filesystem.copy({ from: photo.uri, to: imagePath, toDirectory: PHOTO_DIRECTORY })
   return imagePath
@@ -97,10 +125,11 @@ export async function canScan(): Promise<boolean> {
   }
 }
 
-export async function scanCard(id:string): Promise<ScanOutcome> {
+/** @param source Photo-only mode (scanner disabled) only; the OCR scanner always uses its own camera. */
+export async function scanCard(id:string, source: PhotoSource = 'camera'): Promise<ScanOutcome> {
   try {
     if (!config.enableScanner) {
-      return { status: 'photo', imagePath: await takeAndSavePhoto(scanFolder(id)) };
+      return { status: 'photo', imagePath: await takeAndSavePhoto(scanFolder(id), source) };
     }
     const result = await TimeCardScanner.captureCard({ directory: PHOTO_DIRECTORY, folder: scanFolder(id) });
     return { status: 'ok', result, imagePath: toImagePath(id, result.image.path) };
