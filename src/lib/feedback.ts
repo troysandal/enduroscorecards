@@ -31,9 +31,14 @@ export async function getFeedbackInfo(): Promise<FeedbackInfo> {
   }
 }
 
-/** A mailto: link. The card goes in as the database stores it, so `unwrapDB` can load it. */
-export function feedbackHref(info: FeedbackInfo, race: Race): string {
-  const body = [
+const SUBJECT = 'Enduro Score Cards feedback'
+
+function mailto(body: string): string {
+  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(body)}`
+}
+
+function diagnosticsLines(info: FeedbackInfo): string[] {
+  return [
     '',
     '',
     '',
@@ -42,9 +47,15 @@ export function feedbackHref(info: FeedbackInfo, race: Race): string {
     `Platform: ${info.platform}`,
     ...(info.appVersion ? [`App version: ${info.appVersion}`] : []),
     `User agent: ${info.userAgent}`,
-    '',
-    serializeForExport([race]),
-  ].join('\r\n')
-  const subject = 'Enduro Score Cards feedback'
-  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  ]
+}
+
+/** A mailto: link. The card goes in as the database stores it, so `unwrapDB` can load it. */
+export function feedbackHref(info: FeedbackInfo, race: Race): string {
+  return mailto([...diagnosticsLines(info), '', serializeForExport([race])].join('\r\n'))
+}
+
+/** Feedback from Home and About: diagnostics, but no card. */
+export function contactHref(info: FeedbackInfo): string {
+  return mailto(diagnosticsLines(info).join('\r\n'))
 }
