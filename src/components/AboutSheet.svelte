@@ -13,12 +13,12 @@
 
   let { onClose }: { onClose: () => void } = $props()
 
-  const WEBSITE = 'https://planettroy.com/enduroscorecards.html'
+  const WEBSITE = 'https://planettroy.com'
   const GITHUB = 'https://github.com/troysandal/enduroscorecards'
   const STORY =
-    'I built this app because I love racing Enduros and wanted to give back to the community. ' +
-    'And because at least once a year my score got entered wrong and I wanted to double check it at the race. ' +
-    'That’s it, hope you enjoy it.'
+    'I love racing Enduros but not doing a bunch of Math after 5 hours on the bike just ' +
+    'to verify my score was entered right. So I made this for both myself and the ' +
+    'racing community. Hope you enjoy it!';
 
   let info = $state(baseFeedbackInfo())
   onMount(async () => { info = await getFeedbackInfo() })
