@@ -111,7 +111,7 @@ describe('Home menu', () => {
     cy.getBySel('about-credits').click()
     cy.getBySel('credits').should('be.visible')
     cy.getBySel('credit').should('have.length.at.least', 4)
-    cy.getBySel('credits').should('contain.text', 'Google ML Kit').and('contain.text', 'AndroidX')
+    cy.getBySel('credits').should('contain.text', 'Google ML Kit').and('contain.text', 'AndroidX').and('contain.text', 'Ionic iOS')
     cy.getBySel('credit').first().find('summary').click()
     cy.getBySel('credit').first().find('pre').should('be.visible').and('contain.text', 'MIT')
 

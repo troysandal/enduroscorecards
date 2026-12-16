@@ -3,6 +3,7 @@ import svelteLicense from '../assets/licenses/svelte.txt?raw'
 import tailwindLicense from '../assets/licenses/tailwindcss.txt?raw'
 import capacitorLicense from '../assets/licenses/capacitor.txt?raw'
 import datePickerLicense from '../assets/licenses/capgo-date-picker.txt?raw'
+import ionicIosLicense from '../assets/licenses/ionic-ios.txt?raw'
 import apacheLicense from '../assets/licenses/apache-2.0.txt?raw'
 import interLicense from '../assets/fonts/LICENSE-inter.txt?raw'
 import jetbrainsLicense from '../assets/fonts/LICENSE-jetbrains-mono.txt?raw'
@@ -19,6 +20,12 @@ export const credits: Credit[] = [
   { name: 'Svelte', license: 'MIT', url: 'https://svelte.dev', text: svelteLicense },
   { name: 'Tailwind CSS', license: 'MIT', url: 'https://tailwindcss.com', text: tailwindLicense },
   { name: 'Capacitor', license: 'MIT', url: 'https://capacitorjs.com', text: capacitorLicense },
+  {
+    name: 'Ionic iOS Camera and Filesystem (iOS)',
+    license: 'MIT',
+    url: 'https://github.com/ionic-team/ion-ios-camera',
+    text: ionicIosLicense,
+  },
   {
     name: 'Capgo Date Picker',
     license: 'MPL-2.0',
