@@ -93,8 +93,8 @@ describe('Home menu', () => {
     cy.getBySel('menu-about').click()
     cy.getBySel('home-menu').should('not.exist')
     cy.getBySel('about').should('be.visible').and('contain.text', 'wanted to give back to the community')
-    cy.getBySel('about-contact').should('contain.text', 'Send me feedback.')
-    cy.getBySel('about-website').should('contain.text', 'Learn more')
+    cy.getBySel('about-contact').should('contain.text', 'Send me Feedback')
+    cy.getBySel('about-website').should('contain.text', 'Learn More')
     cy.getBySel('about-github').should('contain.text', 'Yes, it’s Open Source')
 
     cy.getBySel('about-contact')
