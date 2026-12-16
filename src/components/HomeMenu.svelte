@@ -1,14 +1,12 @@
 <script lang="ts">
   // The Home header's menu: the app icon is the button, and it holds app-level actions.
-  // Share and Settings are placeholders until they have somewhere to go.
+  // Share (an App Store link) and Settings are planned but not built; add them here when they are.
   import { onMount } from 'svelte'
   import { baseFeedbackInfo, contactHref, getFeedbackInfo } from '../lib/feedback'
-  import { icons } from '../lib/platformIcons'
   import HeaderMenu from './HeaderMenu.svelte'
   import appIcon from '../assets/app-icon.svg?raw'
   import aboutSvg from '../assets/about.svg?raw'
   import feedbackSvg from '../assets/feedback.svg?raw'
-  import settingsSvg from '../assets/settings.svg?raw'
 
   let { onAbout }: { onAbout: () => void } = $props()
 
@@ -23,18 +21,10 @@
       {@html aboutSvg}
       About
     </button>
-    <button type="button" role="menuitem" data-cy="menu-app-share" class={item} disabled>
-      {@html icons.share}
-      Share
-    </button>
     <!-- Close after the tap: a link removed from the page during its own click doesn't open. -->
     <a role="menuitem" data-cy="menu-feedback" class={item} href={contactHref(info)} onclick={() => setTimeout(close)}>
       {@html feedbackSvg}
       Feedback
     </a>
-    <button type="button" role="menuitem" data-cy="menu-settings" class={item} disabled>
-      {@html settingsSvg}
-      Settings
-    </button>
   {/snippet}
 </HeaderMenu>

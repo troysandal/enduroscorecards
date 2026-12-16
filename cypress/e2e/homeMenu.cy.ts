@@ -43,13 +43,11 @@ describe('Home title', () => {
 describe('Home menu', () => {
   beforeEach(() => visitHome([]))
 
-  it('lists its items in order, Share and Settings disabled', () => {
+  it('lists its items in order', () => {
     openMenu()
     cy.get('[data-cy=home-menu] > *')
       .then(($els) => [...$els].map((el) => el.textContent!.trim()))
-      .should('deep.equal', ['About', 'Share', 'Feedback', 'Settings'])
-    cy.getBySel('menu-app-share').should('be.disabled')
-    cy.getBySel('menu-settings').should('be.disabled')
+      .should('deep.equal', ['About', 'Feedback'])
     cy.focused().should('not.exist')
   })
 

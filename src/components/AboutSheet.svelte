@@ -46,7 +46,7 @@
         <p data-cy="about-version" class="mt-1 text-center text-sm text-muted-foreground">Version {info.appVersion}</p>
       {/if}
       <ul class="mt-6 flex flex-col gap-4">
-        <li class="flex gap-4" data-cy="about-story">{@render row(heartSvg, 'Why I built it', STORY)}</li>
+        <li class="flex gap-4" data-cy="about-story">{@render row(heartSvg, 'Why', STORY)}</li>
         <li>
           <a class="flex min-h-touch gap-4" data-cy="about-contact" href={contactHref(info)}>
             {@render row(feedbackSvg, 'Bugs / Feedback', 'Send me Feedback', true)}
