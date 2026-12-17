@@ -39,7 +39,7 @@ Rules for the mobile UI. Values (colors, sizes, radii) live in `src/app.css` and
 - Every page shell applies all four edges: `SafeAreaTop` at the top, `.safe-x` on the root, and a bottom inset on whatever sits at the bottom edge. New screens and full-screen overlays must do the same.
 - Page heights use `dvh` (`h-dvh`, `min-h-dvh`), not `vh`, so the bottom doesn't hide behind a browser toolbar.
 - The web view draws edge to edge under the status bar and home indicator, so a theme token is what shows there: `SafeAreaTop` uses the `header` token on Home and Edit so the band blends into the title bar below it, and the page `background` token elsewhere. Never hard-code a color for the safe-area band.
-- No `@capacitor/status-bar` plugin. Capacitor 8's built-in `SystemBars` plugin handles Android insets and sets the status and gesture bar icon colors from the system theme (default config). iOS follows the system appearance on its own.
+- No `@capacitor/status-bar` plugin. Capacitor 9's built-in `SystemBars` plugin handles Android insets and sets the status and gesture bar icon colors from the system theme (default config). iOS follows the system appearance on its own.
 - Android shows the theme's `windowBackground` behind the system bars, so `res/values/colors.xml` and `res/values-night/colors.xml` define `appBackground`, and the theme uses it. Keep it equal to the `background` token for each scheme (XML comments can't contain two hyphens in a row).
 - Android WebView 140 and newer goes edge to edge and reports real `env()` insets. Older WebViews are padded natively and report 0, and the layout must work in both. The emulator in use has WebView 124, so only the padded mode is checked on it.
 

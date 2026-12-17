@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.6.0",
+    "@capacitor/cli": "^9.2.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tsconfig/svelte": "^5.0.8",
     "@types/node": "^26.6.6",
@@ -43,25 +43,25 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.0",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/camera": "^8.2.6",
-    "@capacitor/core": "^8.6.0",
-    "@capacitor/dialog": "^8.0.1",
-    "@capacitor/filesystem": "^8.1.5",
-    "@capacitor/haptics": "^8.0.2",
-    "@capacitor/ios": "^8.6.0",
-    "@capacitor/keyboard": "^8.0.6",
-    "@capacitor/share": "^8.0.3",
-    "@capgo/capacitor-date-picker": "^8.1.17",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/camera": "^9.0.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/dialog": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/share": "^9.0.0",
+    "@capgo/capacitor-date-picker": "^9.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
-    "timecard-scanner": "github:troysandal/timecard-scanner#v0.7.0"
+    "timecard-scanner": "github:troysandal/timecard-scanner#v9.0.1"
   },
   "allowScripts": {
-    "github:troysandal/timecard-scanner#f48cd21249d417b8a7c8c3101c65c8148b9a4aac": true,
     "cypress@16.4.0": true,
     "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "github:troysandal/timecard-scanner#af0da88b4588254e07d858685b1c5304b3ae6d3e": true
   }
 }

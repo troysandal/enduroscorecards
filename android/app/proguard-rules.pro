@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ML Kit (used by the timecard-scanner plugin) finds its components by reflection: it instantiates each
+# ComponentRegistrar listed in the manifest through its no-arg constructor. R8 would strip those.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
