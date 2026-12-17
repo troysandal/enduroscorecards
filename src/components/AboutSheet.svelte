@@ -13,7 +13,7 @@
 
   let { onClose }: { onClose: () => void } = $props()
 
-  const WEBSITE = 'https://planettroy.com'
+  const WEBSITE = 'https://planettroy.com/enduroscorecards/'
   const GITHUB = 'https://github.com/troysandal/enduroscorecards'
   const STORY =
     'I love racing Enduros but not doing a bunch of Math after 5 hours on the bike just ' +

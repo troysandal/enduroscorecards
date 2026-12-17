@@ -103,7 +103,7 @@ describe('Home menu', () => {
         expect(body).to.contain('Platform:')
         expect(body).to.not.contain('schemaVersion')
       })
-    cy.getBySel('about-website').should('have.attr', 'href', 'https://planettroy.com')
+    cy.getBySel('about-website').should('have.attr', 'href', 'https://planettroy.com/enduroscorecards/')
     cy.getBySel('about-github').should('have.attr', 'href', 'https://github.com/troysandal/enduroscorecards')
 
     cy.getBySel('about-credits').click()
