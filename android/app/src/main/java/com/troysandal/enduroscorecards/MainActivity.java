@@ -4,6 +4,8 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
 
+import androidx.activity.EdgeToEdge;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -29,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         // Set before super.onCreate so the app never starts in landscape and then turns.
         applyOrientationLock(getResources().getConfiguration());
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         // Respect the system font size, clamped so dense screens stay usable.
         // fontScale is not in the manifest's configChanges, so changing the
         // system setting recreates the activity and this runs again.

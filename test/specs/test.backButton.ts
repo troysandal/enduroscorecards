@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: vi.fn() } }))
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(), exitApp: vi.fn() } }))
 
-import { App as CapApp } from '@capacitor/app'
+import { App as CapApp, type BackButtonListener } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { handleBackButton, installAndroidBackButton } from '../../src/lib/backButton'
 import { hasOpenSheet, registerSheet } from '../../src/lib/sheets'
@@ -63,7 +63,9 @@ describe('Android Back button', () => {
   it('the installed listener applies the same rules', () => {
     vi.mocked(Capacitor.getPlatform).mockReturnValue('android')
     installAndroidBackButton()
-    const listener = vi.mocked(CapApp.addListener).mock.calls[0]![1] as (e: { canGoBack: boolean }) => void
+    // mock.calls is typed from addListener's last overload ('edgeGesture' in Capacitor 9),
+    // so go through unknown to the backButton listener the code under test registers.
+    const listener = vi.mocked(CapApp.addListener).mock.calls[0]![1] as unknown as BackButtonListener
     const close = vi.fn()
     const sheet = registerSheet(close)
     listener({ canGoBack: true })
