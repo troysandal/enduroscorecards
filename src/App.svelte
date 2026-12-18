@@ -10,6 +10,7 @@
   import { onMount } from 'svelte'
   import { loadDB, saveDB } from './db/database'
   import { installAndroidBackButton } from './lib/backButton'
+  import { initMail } from './lib/mail.svelte'
   import { transitionPage } from './lib/pageTransition'
   import ConfirmHost from './components/ConfirmHost.svelte'
   import NumberPad from './components/NumberPad.svelte'
@@ -114,6 +115,7 @@
     history.scrollRestoration = 'manual'
     window.addEventListener('popstate', handlePopState)
     installAndroidBackButton()
+    initMail()
 
     ;(async () => {
       if (config.enableScanner) await TimeCardScanner.isAvailable()

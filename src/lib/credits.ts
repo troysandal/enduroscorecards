@@ -3,6 +3,7 @@ import svelteLicense from '../assets/licenses/svelte.txt?raw'
 import tailwindLicense from '../assets/licenses/tailwindcss.txt?raw'
 import capacitorLicense from '../assets/licenses/capacitor.txt?raw'
 import datePickerLicense from '../assets/licenses/capgo-date-picker.txt?raw'
+import mailComposerLicense from '../assets/licenses/capawesome-mail-composer.txt?raw'
 import ionicIosLicense from '../assets/licenses/ionic-ios.txt?raw'
 import apacheLicense from '../assets/licenses/apache-2.0.txt?raw'
 import interLicense from '../assets/fonts/LICENSE-inter.txt?raw'
@@ -31,6 +32,12 @@ export const credits: Credit[] = [
     license: 'MPL-2.0',
     url: 'https://github.com/Cap-go/capacitor-date-picker',
     text: datePickerLicense,
+  },
+  {
+    name: 'Capawesome Mail Composer',
+    license: 'MIT',
+    url: 'https://github.com/capawesome-team/capacitor-plugins/tree/main/packages/mail-composer',
+    text: mailComposerLicense,
   },
   {
     name: 'AndroidX (Android)',
