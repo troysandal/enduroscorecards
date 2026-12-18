@@ -16,7 +16,7 @@ function visitFirstLaunch() {
 describe('welcome sheet', () => {
   it('explains the app on first launch, and only then', () => {
     visitFirstLaunch()
-    cy.getBySel('welcome').should('be.visible').and('contain.text', 'BROKEN ON PURPOSE')
+    cy.getBySel('welcome').should('be.visible').and('contain.text', 'Welcome to Enduro Score Cards')
     cy.getBySel('welcome-feature').should('have.length', 3)
 
     cy.getBySel('welcome-continue').click()
