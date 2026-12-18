@@ -1,5 +1,10 @@
 # Release Notes
 
+## 2026-12-17 · 4346a75
+
+What's New
+- Feedback emails now attach your Score Card, a picture of it, and device details, so problems are easier to track down
+
 ## 2026-12-16 · 618b522
 
 What's New
