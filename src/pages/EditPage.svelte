@@ -10,6 +10,11 @@
   import SprintFooter from "../components/SprintFooter.svelte"
   import ScanProgressSheet from "../components/ScanProgressSheet.svelte"
   import ShareCardPreview from "../components/ShareCardPreview.svelte"
+  import ProgressSheet from "../components/ProgressSheet.svelte"
+  import { composeFeedback, feedbackAttachments, feedbackHref, getFeedbackInfo } from "../lib/feedback"
+  import { resetCacheFolder, copyToCache, writeCacheFile } from "../lib/share/cacheFile"
+  import { PHOTO_DIRECTORY } from "../lib/photos"
+  import type { MailAttachment } from "@capawesome/capacitor-mail-composer"
   import { renderScoreCard } from "../lib/share/scoreCardImage"
   import { scoreCardFileName } from "../lib/share/scoreCardFileName"
   import { shareImage } from "../lib/share/shareImage"
@@ -76,6 +81,68 @@
 
   const share = ({ image, fileName, title }: CardImage) => shareImage(image, fileName, title)
 
+  // Feedback through the native composer: the card as JSON, the card as an image and its photo go in as
+  // attachments. Making them takes a moment, so a progress sheet shows if it takes longer than SPINNER_DELAY
+  // (a quick phone never flashes it). Cancelling it, or leaving the page, drops the mail.
+  const SPINNER_DELAY = 300
+  let mailProgress = $state(false)
+  let mailRun: { cancelled: boolean } | undefined
+
+  function cancelFeedback() {
+    if (mailRun) mailRun.cancelled = true
+    mailProgress = false
+  }
+
+  /** An attachment that couldn't be made is left out, not a reason to lose the feedback. */
+  async function optional(what: string, make: () => Promise<MailAttachment>): Promise<MailAttachment[]> {
+    try {
+      return [await make()]
+    } catch (error) {
+      console.warn(`could not attach ${what}`, error)
+      return []
+    }
+  }
+
+  async function sendFeedback() {
+    if (busy) return
+    busy = true
+    const run = { cancelled: false }
+    mailRun = run
+    const timer = setTimeout(() => { if (!run.cancelled && !left) mailProgress = true }, SPINNER_DELAY)
+    const race = viewModel.race
+    const info = await getFeedbackInfo()
+    try {
+      await resetCacheFolder("mail")
+      const attachments = [
+        ...feedbackAttachments(info, race),
+        ...(await Promise.all([
+          optional("the card image", async () => {
+            const path = await writeCacheFile(await renderScoreCard(race), `mail/${scoreCardFileName(race)}`)
+            return { path }
+          }),
+          race.imagePath
+            ? optional("the photo", async () => {
+                const name = race.imagePath!.split("/").pop()!
+                return { path: await copyToCache(race.imagePath!, PHOTO_DIRECTORY, `mail/photo-${name}`) }
+              })
+            : Promise.resolve([]),
+        ])).flat(),
+      ]
+      if (run.cancelled || left) return
+      mailProgress = false
+      await composeFeedback(attachments, feedbackHref(info, race))
+    } catch (error) {
+      // Whatever went wrong, the feedback still goes out, as the plain mailto: link.
+      console.warn("could not prepare the feedback mail", error)
+      if (!run.cancelled && !left) window.location.href = feedbackHref(info, race)
+    } finally {
+      clearTimeout(timer)
+      mailProgress = false
+      mailRun = undefined
+      busy = false
+    }
+  }
+
   async function sharePreview() {
     if (busy || !preview) return
     busy = true
@@ -131,6 +198,7 @@
     onPhoto={() => photo?.showOrTake()}
     onShare={() => withCardImage(share)}
     onPreview={() => withCardImage((card) => { preview = card })}
+    onFeedback={sendFeedback}
     onReset={() => coordinator.activeEditor?.resetCard()}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
@@ -167,6 +235,16 @@
 
 {#if preview}
   <ShareCardPreview image={preview.image} onShare={sharePreview} onClose={() => { preview = undefined }} />
+{/if}
+
+{#if mailProgress}
+  <ProgressSheet
+    title="Preparing email"
+    message="Attaching your score card…"
+    dataCy="mail-progress"
+    cancelCy="mail-cancel"
+    onCancel={cancelFeedback}
+  />
 {/if}
 
 {#if config.enableScanner && viewModel.scanning}

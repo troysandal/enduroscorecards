@@ -2,7 +2,8 @@
   // The Home header's menu: the app icon is the button, and it holds app-level actions.
   // Share (an App Store link) and Settings are planned but not built; add them here when they are.
   import { onMount } from 'svelte'
-  import { baseFeedbackInfo, contactHref, getFeedbackInfo } from '../lib/feedback'
+  import { baseFeedbackInfo, composeContact, contactHref, getFeedbackInfo } from '../lib/feedback'
+  import { mail } from '../lib/mail.svelte'
   import HeaderMenu from './HeaderMenu.svelte'
   import appIcon from '../assets/app-icon.svg?raw'
   import aboutSvg from '../assets/about.svg?raw'
@@ -21,10 +22,17 @@
       {@html aboutSvg}
       About
     </button>
-    <!-- Close after the tap: a link removed from the page during its own click doesn't open. -->
-    <a role="menuitem" data-cy="menu-feedback" class={item} href={contactHref(info)} onclick={() => setTimeout(close)}>
-      {@html feedbackSvg}
-      Feedback
-    </a>
+    {#if mail.canCompose}
+      <button type="button" role="menuitem" data-cy="menu-feedback" class={item} onclick={() => { close(); void composeContact(info) }}>
+        {@html feedbackSvg}
+        Feedback
+      </button>
+    {:else}
+      <!-- Close after the tap: a link removed from the page during its own click doesn't open. -->
+      <a role="menuitem" data-cy="menu-feedback" class={item} href={contactHref(info)} onclick={() => setTimeout(close)}>
+        {@html feedbackSvg}
+        Feedback
+      </a>
+    {/if}
   {/snippet}
 </HeaderMenu>

@@ -1,27 +1,12 @@
 // Sharing an image. Native: the system share sheet through @capacitor/share. Web and PWA: the
 // browser's share sheet where it takes files, a download otherwise. See DESIGN.md "Sharing".
-import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { alertDialog } from '../dialogs.svelte'
 import { getRunMode } from '../../platform'
-
-function toBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result).split(',')[1]!)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(blob)
-  })
-}
+import { writeCacheFile } from './cacheFile'
 
 async function shareNative(blob: Blob, fileName: string, title: string): Promise<void> {
-  // The cache directory is in Android's FileProvider paths, and the OS reclaims it.
-  const { uri } = await Filesystem.writeFile({
-    path: `share/${fileName}`,
-    directory: Directory.Cache,
-    data: await toBase64(blob),
-    recursive: true,
-  })
+  const uri = await writeCacheFile(blob, `share/${fileName}`)
   try {
     await Share.share({ title, files: [uri] })
   } catch (error) {

@@ -3,6 +3,7 @@
   import { onMount } from 'svelte'
   import type { Race } from '../models/race'
   import { baseFeedbackInfo, feedbackHref, getFeedbackInfo } from '../lib/feedback'
+  import { mail } from '../lib/mail.svelte'
   import { icons } from '../lib/platformIcons'
   import HeaderMenu from './HeaderMenu.svelte'
   import menuSvg from '../assets/menu.svg?raw'
@@ -17,11 +18,13 @@
     onPhoto: () => void
     onShare: () => void
     onPreview: () => void
+    /** Feedback through the native composer, with attachments (used when `mail.canCompose`). */
+    onFeedback: () => void
     onReset: () => void
     onDelete: () => void
   }
 
-  let { race, canScan, onPhoto, onShare, onPreview, onReset, onDelete }: Props = $props()
+  let { race, canScan, onPhoto, onShare, onPreview, onFeedback, onReset, onDelete }: Props = $props()
 
   let open = $state(false)
   let info = $state(baseFeedbackInfo())
@@ -58,10 +61,17 @@
       Delete Card
     </button>
     {@render separator()}
-    <!-- Close after the tap: a link removed from the page during its own click doesn't open. -->
-    <a role="menuitem" data-cy="menu-feedback" class={item} {href} onclick={() => setTimeout(close)}>
-      {@html feedbackSvg}
-      Feedback
-    </a>
+    {#if mail.canCompose}
+      <button type="button" role="menuitem" data-cy="menu-feedback" class={item} onclick={() => { close(); onFeedback() }}>
+        {@html feedbackSvg}
+        Feedback
+      </button>
+    {:else}
+      <!-- Close after the tap: a link removed from the page during its own click doesn't open. -->
+      <a role="menuitem" data-cy="menu-feedback" class={item} {href} onclick={() => setTimeout(close)}>
+        {@html feedbackSvg}
+        Feedback
+      </a>
+    {/if}
   {/snippet}
 </HeaderMenu>

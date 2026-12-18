@@ -3,7 +3,8 @@
   import { onMount } from 'svelte'
   import Sheet from './Sheet.svelte'
   import CreditsSheet from './CreditsSheet.svelte'
-  import { baseFeedbackInfo, contactHref, getFeedbackInfo } from '../lib/feedback'
+  import { baseFeedbackInfo, composeContact, contactHref, getFeedbackInfo } from '../lib/feedback'
+  import { mail } from '../lib/mail.svelte'
   import appIcon from '../assets/app-icon.svg?raw'
   import heartSvg from '../assets/heart.svg?raw'
   import feedbackSvg from '../assets/feedback.svg?raw'
@@ -48,9 +49,15 @@
       <ul class="mt-6 flex flex-col gap-4">
         <li class="flex gap-4" data-cy="about-story">{@render row(heartSvg, 'Why', STORY)}</li>
         <li>
-          <a class="flex min-h-touch gap-4" data-cy="about-contact" href={contactHref(info)}>
-            {@render row(feedbackSvg, 'Bugs / Feedback', 'Send me Feedback', true)}
-          </a>
+          {#if mail.canCompose}
+            <button type="button" class="flex min-h-touch w-full gap-4 text-left" data-cy="about-contact" onclick={() => void composeContact(info)}>
+              {@render row(feedbackSvg, 'Bugs / Feedback', 'Send me Feedback', true)}
+            </button>
+          {:else}
+            <a class="flex min-h-touch gap-4" data-cy="about-contact" href={contactHref(info)}>
+              {@render row(feedbackSvg, 'Bugs / Feedback', 'Send me Feedback', true)}
+            </a>
+          {/if}
         </li>
         <li>
           <a class="flex min-h-touch gap-4" data-cy="about-website" href={WEBSITE} target="_blank" rel="noopener">
