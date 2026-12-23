@@ -1,2 +1,5 @@
 /build/*
 !/build/.npmkeep
+
+# Signed bundle output from Android Studio (app-release.aab, R8 mapping.txt)
+/release/
