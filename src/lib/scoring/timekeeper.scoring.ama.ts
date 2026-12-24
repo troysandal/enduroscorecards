@@ -4,6 +4,7 @@
  * Contains the scoring rules for AMA Time Keeping Enduros. Does not mix in other
  * format scoring to avoid cross contamination.
  * 
+ * Rules excerpt: docs/rules/ama-2027-timekeeper.md (§2.5 A-E)
  * [AMA National Format](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf)
  * [ECEA Rules](https://ecea.org/ecea/enduro-time-keeping/)
  */

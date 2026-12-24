@@ -4,6 +4,7 @@
  * Contains the scoring rules for NETRA Brand X Time Keeping Enduros. Does not
  * mix in other format scoring to avoid cross contamination.
  * 
+ * Rules excerpt: docs/rules/netra-2023-timekeeper.md (Articles VI and VII)
  * [NETRA Brand X](https://www.netra.org/wp-content/uploads/2023/03/2023-NETRA-Enduro-Rules.pdf)
  */
 
