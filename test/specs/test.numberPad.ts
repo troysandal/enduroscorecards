@@ -268,11 +268,17 @@ describe('numberPad', () => {
 
     it('focusRowAfter: a row field has focus, so focus lands on the row act returns, selected, once drawn', async () => {
       f.m0.focus()
-      f.m1.value = '14'
-      await focusRowAfter(() => 1)
-      expect(document.activeElement).toBe(f.m1)
-      expect(selection(f.m1)).toEqual([0, 2])
-      expect(numberPad.target).toBe(f.m1)
+      const added = document.createElement('tr')
+      added.innerHTML = '<td><input data-numpad value="14"></td>'
+      // Drawn a microtask later, as Svelte draws a new row after the state changes.
+      await focusRowAfter(() => {
+        queueMicrotask(() => rows().append(added))
+        return 2
+      })
+      const input = added.querySelector('input')!
+      expect(document.activeElement).toBe(input)
+      expect(selection(input)).toEqual([0, 2])
+      expect(numberPad.target).toBe(input)
     })
 
     it('focusRowAfter: acts but moves no focus when focus is not in the rows (a menu action)', async () => {
@@ -284,10 +290,13 @@ describe('numberPad', () => {
     })
 
     it('confirmThenFocusRow: confirmed, it lands on the row act returns (the one that took a deleted row\'s place)', async () => {
-      f.m1.value = '14'
+      f.m0.value = '14'
       f.m1.focus()
       const ok = await confirmThenFocusRow(
-        async () => true,
+        async () => {
+          f.m1.blur() // the dialog takes focus before it is answered
+          return true
+        },
         () => {
           rows().querySelectorAll('tr')[1]!.remove() // the focused row is deleted; no blur is sent
           return 0
@@ -295,6 +304,7 @@ describe('numberPad', () => {
       )
       expect(ok).toBe(true)
       expect(document.activeElement).toBe(f.m0)
+      expect(selection(f.m0)).toEqual([0, 2])
       expect(numberPad.target).toBe(f.m0)
     })
 
