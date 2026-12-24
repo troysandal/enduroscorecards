@@ -1,6 +1,5 @@
 <script lang="ts">
-    import { tick } from 'svelte'
-    import { focusRowField, numberPadShowing, selectOnNextAttach } from '../lib/numberPad.svelte'
+    import { confirmThenFocusRow, focusRowAfter } from '../lib/numberPad.svelte'
     import TimeKeeperRow from "../components/TimeKeeperRow.svelte";
     import { TimeKeeperViewModel } from "../viewModels/viewModels.svelte"
     import type { Checkpoint } from '../models/timekeeper'
@@ -14,25 +13,21 @@
 
     const checkpoints = $derived(viewModel.race.timeCard.checkpoints)
 
+    // After a reset the keypad moves to the fresh row.
     async function onReset() {
-      // The list the focus was in, if any: after a reset the keypad moves to the fresh row.
-      const previous = document.activeElement as HTMLElement | null
-      const body = previous?.closest('tbody') ?? null
-      if (await confirmDialog({
-        title: 'Reset score card?',
-        message: 'Are you sure you want to reset the score card?',
-        confirmLabel: 'Reset',
-        destructive: true,
-      })) {
-        rawSelected = undefined
-        viewModel.resetCard()
-        if (body) {
-          await tick()
-          focusRowField(body, 0)
-        }
-      } else if (body && previous?.isConnected) {
-        previous.focus()
-      }
+      await confirmThenFocusRow(
+        () => confirmDialog({
+          title: 'Reset score card?',
+          message: 'Are you sure you want to reset the score card?',
+          confirmLabel: 'Reset',
+          destructive: true,
+        }),
+        () => {
+          rawSelected = undefined
+          viewModel.resetCard()
+          return 0
+        },
+      )
     }
 
     // The row that has focus; Delete in the keypad's bar acts on it.
@@ -47,35 +42,24 @@
       const index = selectedIndex
       if (index === undefined) return
       const check = checkpoints[index]!
-      const previous = document.activeElement as HTMLElement | null
-      const body = previous?.closest('tbody') ?? null
-      if (await confirmDialog({
-        title: 'Delete check?',
-        message: `You sure you want to delete check ${index + 1}?`,
-        confirmLabel: 'Delete',
-        destructive: true,
-      })) {
-        rawSelected = undefined
-        viewModel.deleteCheck(check)
-        // Keep typing: move to the row that took its place, or the new last row.
-        if (body && checkpoints.length > 0) {
-          await tick()
-          focusRowField(body, Math.min(index, checkpoints.length - 1))
-        }
-      } else {
-        // A native dialog takes focus away; put it back where it was (the focused input, or the first input of the row).
-        if (previous?.closest('tbody')) previous.focus()
-        else document.querySelectorAll<HTMLInputElement>('tbody tr')[index]?.querySelector('input')?.focus()
-      }
+      await confirmThenFocusRow(
+        () => confirmDialog({
+          title: 'Delete check?',
+          message: `You sure you want to delete check ${index + 1}?`,
+          confirmLabel: 'Delete',
+          destructive: true,
+        }),
+        () => {
+          rawSelected = undefined
+          viewModel.deleteCheck(check)
+          // Keep typing: the row that took its place, or the new last row.
+          return Math.min(index, checkpoints.length - 1)
+        },
+      )
     }
 
     // The checkpoint just added by the user; only its row grabs focus on mount.
     let addedCheck: Checkpoint | undefined = $state()
-    function addCheck() {
-      // From the keypad: the new row takes focus with its value (the rider minute) selected.
-      if (numberPadShowing()) selectOnNextAttach()
-      addedCheck = viewModel.addCheck()
-    }
     function onRowEnter(i: number) { addedCheck = viewModel.rowEntered(i) ?? addedCheck }
 
     let scoreCard = $derived(viewModel.score.scoreCard)
@@ -84,7 +68,13 @@
     // EditPage's bind:this.
     /** A row has focus and the card has more than one: Delete can act. */
     export function canDelete(): boolean { return selectedIndex !== undefined && viewModel.rowCount > 1 }
-    export function addRow(): void { addCheck() }
+    /** From the keypad: the new row takes focus with its value (the rider minute) selected. */
+    export function addRow(): Promise<void> {
+      return focusRowAfter(() => {
+        addedCheck = viewModel.addCheck()
+        return checkpoints.length - 1
+      })
+    }
     /** Delete the row that has focus (after confirming). */
     export function deleteRow(): Promise<void> { return onDeleteCheck() }
     export function resetCard(): Promise<void> { return onReset() }

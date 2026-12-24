@@ -90,18 +90,6 @@ function stopWaiting(): void {
 }
 
 /**
- * The field a row being added is about to focus gets its whole value selected, as Next does. The new
- * row mounts and focuses during Svelte's next flush; if no row comes, the request lapses then, so a
- * field tapped later still gets a plain caret.
- */
-export function selectOnNextAttach(): void {
-  selectOnAttach = true
-  tick().then(() => {
-    selectOnAttach = false
-  })
-}
-
-/**
  * Move to a field: focus it, select all of it, and bring its whole row into view (both lines of a
  * sprint test, below the sticky header). The browser's own scroll on focus is unreliable here (iOS
  * skips it with inputmode="none", and it ignores the row and the header), so it is turned off.
@@ -129,8 +117,45 @@ export function focusRowField(body: Element | null, index: number): void {
   if (input) focusField(input)
 }
 
-// The bar's + adds a row, whose field takes focus once it mounts: select it then too.
-let selectOnAttach = false
+/** The <tbody> of the score card rows that has focus, or null when focus is elsewhere (a menu action, say). */
+function focusedRows(): Element | null {
+  const el = document.activeElement
+  return el instanceof HTMLElement ? el.closest('tbody') : null
+}
+
+/** Run `act`, which changes the rows and returns the index of the row to land on; then, if `body` is the list that had focus, keep typing there. */
+async function actThenFocusRow(body: Element | null, act: () => number): Promise<void> {
+  const index = act()
+  if (body) {
+    await tick() // the rows have been drawn
+    focusRowField(body, index)
+  }
+}
+
+/**
+ * The bar's Add: `act` adds a row and returns its index. With a row field focused, the new row takes
+ * focus with its first value selected, as Next would leave it.
+ */
+export function focusRowAfter(act: () => number): Promise<void> {
+  return actThenFocusRow(focusedRows(), act)
+}
+
+/**
+ * The bar's Delete and Reset: ask first, then `act` changes the rows and returns the index of the row
+ * to land on (the one that took a deleted row's place; the fresh row after a reset). With a row field
+ * focused, focus follows, so the keypad stays up. On Cancel focus goes back to the field it was in: a
+ * native dialog takes it away. Resolves to whether it was confirmed.
+ */
+export async function confirmThenFocusRow(ask: () => Promise<boolean>, act: () => number): Promise<boolean> {
+  const previous = document.activeElement
+  const body = focusedRows()
+  if (!(await ask())) {
+    if (body && previous instanceof HTMLElement && previous.isConnected) previous.focus()
+    return false
+  }
+  await actThenFocusRow(body, act)
+  return true
+}
 
 /**
  * Turn the keypad on or off (screen rotated or resized, or the test hook). A number field that has
@@ -194,12 +219,6 @@ function attach(input: HTMLInputElement): void {
   numberPad.allowMinus = input.hasAttribute('data-allow-minus')
   updateNeighbours(input)
   if (numberPad.enabled && osKeyboardUp) waitForOsKeyboard()
-  if (selectOnAttach) {
-    // A row just added by the bar's +: select it and bring it into view, as Next does.
-    selectOnAttach = false
-    input.select()
-    keepVisible(input.closest('tr') ?? input, 8, input)
-  }
 }
 
 /**

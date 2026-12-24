@@ -4,7 +4,7 @@ vi.mock('../../src/lib/haptics', () => ({ keyTap: vi.fn() }))
 
 import { keyTap } from '../../src/lib/haptics'
 import { getCustomKeyboardHeight, setCustomKeyboardHeight } from '../../src/lib/keyboardState.svelte'
-import { focusRowField, installNumberPad, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, releaseOnDestroy, reportKeypadHeight, selectOnNextAttach, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
+import { confirmThenFocusRow, focusRowAfter, focusRowField, installNumberPad, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, releaseOnDestroy, reportKeypadHeight, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
 
 // A race details field (Rider Minute) above a score card body of two rows: minute, minute + seconds.
 function build() {
@@ -249,17 +249,65 @@ describe('numberPad', () => {
     expect(document.activeElement).toBe(f.m1)
   })
 
-  it('selectOnNextAttach selects the next field to take focus (a row just added), once', () => {
-    f.m1.value = '14'
-    f.s1.value = '30'
-    selectOnNextAttach()
-    f.m1.focus()
-    expect([f.m1.selectionStart, f.m1.selectionEnd]).toEqual([0, 2])
-    f.s1.focus()
-    f.s1.setSelectionRange(2, 2)
-    f.m1.focus()
-    f.s1.focus()
-    expect(f.s1.selectionStart).toBe(f.s1.selectionEnd)
+  describe('keeping the keypad on a row after the bar changes the rows', () => {
+    const rows = () => document.querySelector('tbody')!
+    const selection = (el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]
+
+    it('focusRowAfter: a row field has focus, so focus lands on the row act returns, selected, once drawn', async () => {
+      f.m0.focus()
+      f.m1.value = '14'
+      await focusRowAfter(() => 1)
+      expect(document.activeElement).toBe(f.m1)
+      expect(selection(f.m1)).toEqual([0, 2])
+      expect(numberPad.target).toBe(f.m1)
+    })
+
+    it('focusRowAfter: acts but moves no focus when focus is not in the rows (a menu action)', async () => {
+      const act = vi.fn(() => 1)
+      f.rider.focus() // outside the score card rows
+      await focusRowAfter(act)
+      expect(act).toHaveBeenCalledOnce()
+      expect(document.activeElement).toBe(f.rider)
+    })
+
+    it('confirmThenFocusRow: confirmed, it lands on the row act returns (the one that took a deleted row\'s place)', async () => {
+      f.m1.value = '14'
+      f.m1.focus()
+      const ok = await confirmThenFocusRow(
+        async () => true,
+        () => {
+          rows().querySelectorAll('tr')[1]!.remove() // the focused row is deleted; no blur is sent
+          return 0
+        },
+      )
+      expect(ok).toBe(true)
+      expect(document.activeElement).toBe(f.m0)
+      expect(numberPad.target).toBe(f.m0)
+    })
+
+    it('confirmThenFocusRow: the dialog takes focus away and the answer is Cancel, so focus goes back and act never runs', async () => {
+      const act = vi.fn(() => 0)
+      f.m1.focus()
+      const ok = await confirmThenFocusRow(async () => {
+        f.m1.blur() // a native dialog takes focus
+        return false
+      }, act)
+      expect(ok).toBe(false)
+      expect(act).not.toHaveBeenCalled()
+      expect(document.activeElement).toBe(f.m1)
+    })
+
+    it('confirmThenFocusRow: from a menu (no row field focused) it acts and leaves focus alone', async () => {
+      const act = vi.fn(() => 0)
+      const ok = await confirmThenFocusRow(async () => true, act)
+      expect(ok).toBe(true)
+      expect(act).toHaveBeenCalledOnce()
+      expect(document.activeElement).toBe(document.body)
+      const cancelled = await confirmThenFocusRow(async () => false, act)
+      expect(cancelled).toBe(false)
+      expect(act).toHaveBeenCalledOnce()
+      expect(document.activeElement).toBe(document.body)
+    })
   })
 
   it('is showing only while enabled with a field attached', () => {
