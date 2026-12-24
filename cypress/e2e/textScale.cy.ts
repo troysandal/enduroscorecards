@@ -122,6 +122,49 @@ describe('text scaling', () => {
   }
 })
 
+// Twelve checks, so the DQ row has a two-digit number: an early arrival at a known check DQs.
+const dqRace = seedRace('tk2', 'DQ Scale Sample', 'time_keeper', '2026-03-03T10:00:00Z')
+dqRace.timeCard = {
+  riderMinute: '20',
+  format: 'AMA',
+  checkpoints: [
+    ...Array.from({ length: 11 }, (_, i) => ({
+      type: 'secret', minute: 20 + i, seconds: 0, drop: false,
+    })),
+    { type: 'known', minute: 1, seconds: 0, drop: false },
+  ],
+}
+
+describe('text scaling (DQ row)', () => {
+  for (const scale of [MIN_SCALE, 1, MAX_SCALE]) {
+    it(`fits the DQ pill at 375pt wide at ${scale * 100}% text`, () => {
+      cy.viewport(375, 667)
+      visitHome([dqRace], '#/edit/tk2')
+      cy.document().then((doc) => {
+        doc.documentElement.style.fontSize = `${16 * scale}px`
+      })
+
+      cy.get('table')
+        .parent()
+        .should(($c) => {
+          expect($c[0]!.scrollWidth, 'table scrollWidth').to.be.at.most($c[0]!.clientWidth)
+        })
+      cy.getBySel('row-dq').should(($pill) => {
+        const pill = $pill[0]!.getBoundingClientRect()
+        const cell = $pill[0]!.closest('td')!.getBoundingClientRect()
+        expect(pill.left, 'pill left').to.be.at.least(cell.left)
+        expect(pill.right, 'pill right').to.be.at.most(cell.right)
+      })
+      // The pill doesn't make the row taller than the others.
+      cy.getBySel('tkr').eq(11).should('have.attr', 'data-dq')
+      cy.getBySel('tkr').should(($rows) => {
+        const height = (i: number) => $rows[i]!.getBoundingClientRect().height
+        expect(height(11), 'DQ row height').to.be.closeTo(height(10), 0.5)
+      })
+    })
+  }
+})
+
 describe('text scaling (home)', () => {
   // The score gives way to the race name once the card is too narrow for both.
   const cases = [
