@@ -83,6 +83,8 @@ describe('Time Keeper Enduro', () => {
       // The row that causes the DQ is the only one marked
       cy.getBySel('tkr').filter('[data-dq]').should('have.length', 1)
       cy.getBySel('tkr').eq(13).should('have.attr', 'data-dq')
+      cy.getBySel('row-dq').should('have.length', 1).and('contain.text', 'DQ')
+      cy.getBySel('tkr').eq(13).find('[data-cy=row-dq]').should('be.visible')
 
       // From the DQ row on, only the points are struck through
       addSecret(20)          // #15
@@ -98,6 +100,7 @@ describe('Time Keeper Enduro', () => {
       setDropped(14, true)
       checkScore(15, 15, 566, false)
       cy.getBySel('tkr').filter('[data-dq]').should('have.length', 0)
+      cy.getBySel('row-dq').should('not.exist')
       expectRowScore(13, '0', '0', false)
       expectRowScore(14, '3', '0', false)
       expectRowsAddUp()
