@@ -4,7 +4,7 @@ vi.mock('../../src/lib/haptics', () => ({ keyTap: vi.fn() }))
 
 import { keyTap } from '../../src/lib/haptics'
 import { getCustomKeyboardHeight, setCustomKeyboardHeight } from '../../src/lib/keyboardState.svelte'
-import { attach, detach, focusRowField, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, reportKeypadHeight, selectOnNextAttach, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
+import { focusRowField, installNumberPad, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, releaseOnDestroy, reportKeypadHeight, selectOnNextAttach, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
 
 // A race details field (Rider Minute) above a score card body of two rows: minute, minute + seconds.
 function build() {
@@ -12,21 +12,15 @@ function build() {
     <input data-numpad id="rider">
     <table><tbody>
       <tr>
-        <td><input data-numpad id="m0"></td>
+        <td><input data-numpad data-allow-minus id="m0"></td>
       </tr>
       <tr>
-        <td><input data-numpad id="m1"></td>
+        <td><input data-numpad data-allow-minus id="m1"></td>
         <td><input data-numpad id="s1" maxlength="2"></td>
       </tr>
     </tbody></table>`
   const get = (id: string) => document.getElementById(id) as HTMLInputElement
   return { rider: get('rider'), m0: get('m0'), m1: get('m1'), s1: get('s1') }
-}
-
-/** Focus like NumberInput does: attach on focus, detach on blur. */
-function wire(input: HTMLInputElement, allowMinus = false) {
-  input.addEventListener('focus', () => attach(input, { allowMinus }))
-  input.addEventListener('blur', () => detach(input))
 }
 
 function type(...keys: PadKey[]) {
@@ -38,19 +32,19 @@ describe('numberPad', () => {
   let inputs: string[]
 
   beforeEach(() => {
+    installNumberPad() // the document listeners that follow focus; a second call does nothing
     setNumberPadEnabled(true)
     vi.mocked(keyTap).mockClear()
     f = build()
     inputs = []
     for (const el of [f.rider, f.m0, f.m1, f.s1]) {
-      wire(el, el === f.m0 || el === f.m1)
       el.addEventListener('input', () => inputs.push(el.value))
     }
   })
 
   afterEach(() => {
-    // Clearing the DOM fires no blur, as when a row unmounts; NumberInput detaches on destroy.
-    if (numberPad.target) detach(numberPad.target)
+    // Blur first, so the pad lets go of its field. Clearing the DOM fires no blur, as when a row unmounts.
+    ;(document.activeElement as HTMLElement | null)?.blur()
     document.body.innerHTML = ''
     setNumberPadEnabled(false)
   })
@@ -97,6 +91,16 @@ describe('numberPad', () => {
       setOsKeyboardUp(false)
       f.m0.focus()
       expect(numberPadShowing()).toBe(true)
+    })
+
+    it('gives the height back if the field is destroyed during the wait (Back sends no blur)', () => {
+      f.m0.focus()
+      expect(getCustomKeyboardHeight()).toBe(300)
+      f.m0.remove()
+      releaseOnDestroy(f.m0).destroy()
+      expect(numberPad.waitingForOsKeyboard).toBe(false)
+      expect(numberPad.target).toBeNull()
+      expect(getCustomKeyboardHeight()).toBe(0)
     })
   })
 
@@ -264,6 +268,33 @@ describe('numberPad', () => {
     expect(numberPadShowing()).toBe(true)
     f.m0.blur()
     expect(numberPadShowing()).toBe(false)
+  })
+
+  it('releaseOnDestroy lets the keypad go for a field removed while focused (WebKit sends no blur)', () => {
+    f.m0.focus()
+    expect(numberPadShowing()).toBe(true)
+    f.m0.remove() // nothing is heard of it...
+    expect(numberPad.target).toBe(f.m0)
+    releaseOnDestroy(f.m0).destroy() // ...until NumberInput is destroyed
+    expect(numberPad.target).toBeNull()
+    expect(numberPadShowing()).toBe(false)
+  })
+
+  it('releaseOnDestroy leaves the keypad alone when another field has taken over', () => {
+    f.m0.focus()
+    f.m1.focus()
+    releaseOnDestroy(f.m0).destroy()
+    expect(numberPad.target).toBe(f.m1)
+    expect(numberPadShowing()).toBe(true)
+  })
+
+  it('follows only number fields: other inputs leave the keypad alone', () => {
+    const name = document.createElement('input')
+    document.body.append(name)
+    f.m0.focus()
+    name.focus()
+    expect(numberPad.target).toBeNull()
+    name.blur()
   })
 
   it('minus on a fully selected negative value replaces it with a new minus', () => {

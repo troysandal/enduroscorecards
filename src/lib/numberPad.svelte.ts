@@ -11,21 +11,21 @@
 // setRangeText and fire an `input` event, exactly what typing does, so components can't tell
 // the difference.
 //
+// The pad finds its field itself: one focusin and one focusout listener on the document
+// (installNumberPad) follow any <input data-numpad>, so a field needs no code of its own beyond that
+// attribute, plus data-allow-minus where a leading minus is allowed.
+//
 // On Android, coming from a text field, the OS keyboard is still sliding away when the number
 // field takes focus. The keypad waits until it has gone (setOsKeyboardUp), or both would be on
 // screen at once (issue #16).
 
 import { tick } from 'svelte'
+import { on } from 'svelte/events'
 import { keyTap } from './haptics'
 import { keepVisible } from './keepFocusedVisible'
 import { setCustomKeyboardHeight } from './keyboardState.svelte'
 
 export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'minus' | 'del' | 'prev' | 'next' | 'done'
-
-export interface PadField {
-  /** Show the minus key: only time keeper minutes can be negative. */
-  allowMinus: boolean
-}
 
 /**
  * Touch screen held upright, so a mouse or a phone held sideways (web and PWA only; native phones
@@ -42,6 +42,7 @@ export const numberPad = $state({
   enabled: false,
   /** The focused NumberInput, or null: the keypad shows while this is set. */
   target: null as HTMLInputElement | null,
+  /** Show the minus key: only time keeper minutes (data-allow-minus) can be negative. */
   allowMinus: false,
   canPrev: false,
   canNext: false,
@@ -143,7 +144,22 @@ export function setNumberPadEnabled(enabled: boolean): void {
   if (focused instanceof HTMLInputElement && focused.matches('[data-numpad]')) focused.blur()
 }
 
+let installed = false
+
 export function installNumberPad(): void {
+  if (installed) return
+  installed = true
+  // Svelte's `on`, not addEventListener: Chromium fires focusout while Svelte removes a focused row,
+  // inside its effect, where setting state is an error. `on` runs the handler outside that context,
+  // as it does for onblur.
+  on(document, 'focusin', (e) => {
+    const input = numberField(e.target)
+    if (input) attach(input)
+  })
+  on(document, 'focusout', (e) => {
+    const input = numberField(e.target)
+    if (input) detach(input)
+  })
   if (typeof window.matchMedia !== 'function') return
   const mq = window.matchMedia(NUMBER_PAD_QUERY)
   setNumberPadEnabled(mq.matches)
@@ -168,10 +184,14 @@ function updateNeighbours(input: HTMLInputElement): void {
   numberPad.canNext = i >= 0 && i < fields.length - 1
 }
 
-/** A NumberInput got focus. */
-export function attach(input: HTMLInputElement, opts: PadField): void {
+function numberField(el: EventTarget | null): HTMLInputElement | null {
+  return el instanceof HTMLInputElement && el.matches('[data-numpad]') ? el : null
+}
+
+/** A number field got focus. */
+function attach(input: HTMLInputElement): void {
   numberPad.target = input
-  numberPad.allowMinus = opts.allowMinus
+  numberPad.allowMinus = input.hasAttribute('data-allow-minus')
   updateNeighbours(input)
   if (numberPad.enabled && osKeyboardUp) waitForOsKeyboard()
   if (selectOnAttach) {
@@ -183,11 +203,10 @@ export function attach(input: HTMLInputElement, opts: PadField): void {
 }
 
 /**
- * A NumberInput lost focus, or was removed while focused (WebKit fires no blur then, so NumberInput
- * also calls this on destroy). Focus moving to another one attaches it in the same task, so the
- * keypad never flickers.
+ * A number field lost focus. Focus moving to another one attaches it in the same task, so the keypad
+ * never flickers.
  */
-export function detach(input: HTMLInputElement): void {
+function detach(input: HTMLInputElement): void {
   if (numberPad.target !== input) return
   numberPad.target = null
   if (numberPad.waitingForOsKeyboard) {
@@ -195,6 +214,15 @@ export function detach(input: HTMLInputElement): void {
     // The keypad never mounted, so nothing else gives the reserved height back.
     setCustomKeyboardHeight(0)
   }
+}
+
+/**
+ * Svelte action for a number field (NumberInput): let the keypad go when the field is destroyed. A
+ * field removed while it has focus (Back, Reset, a deleted row) sends WebKit no blur or focusout, so
+ * the document listeners would never hear of it.
+ */
+export function releaseOnDestroy(input: HTMLInputElement): { destroy(): void } {
+  return { destroy: () => detach(input) }
 }
 
 /** Replace start..end with text, as typing would. False when maxlength refuses it. */
