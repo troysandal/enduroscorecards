@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { saveAndExpectClean, rows, answerConfirm, bar, enablePad } from './app_util'
+import { saveAndExpectClean, rows, answerConfirm, bar, enablePad, expectRowHighlighted, expectRowNotHighlighted } from './app_util'
 
 import {
   addCheck,
@@ -190,10 +190,12 @@ describe('Time Keeper Enduro', () => {
     it('is on with two or more rows and a row focused (that row is highlighted)', () => {
       addCheck() // two rows now; the new one has focus
       cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
-      cy.get('tbody tr').last().should('have.attr', 'data-selected')
+      expectRowHighlighted(cy.get('tbody tr').last())
+      expectRowNotHighlighted(cy.get('tbody tr').first())
       cy.get('tbody tr').first().find('input').first().focus()
       cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
-      cy.get('tbody tr').first().should('have.attr', 'data-selected')
+      expectRowHighlighted(cy.get('tbody tr').first())
+      expectRowNotHighlighted(cy.get('tbody tr').last())
     })
 
     it('deletes the focused row after confirming', () => {

@@ -4,7 +4,7 @@ vi.mock('../../src/lib/haptics', () => ({ keyTap: vi.fn() }))
 
 import { keyTap } from '../../src/lib/haptics'
 import { getCustomKeyboardHeight, setCustomKeyboardHeight } from '../../src/lib/keyboardState.svelte'
-import { confirmThenFocusRow, focusRowAfter, focusRowField, installNumberPad, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, releaseOnDestroy, reportKeypadHeight, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
+import { confirmThenFocusRow, focusedRowIndex, focusRowAfter, focusRowField, installNumberPad, numberPad, numberPadShowing, press, OS_KEYBOARD_TIMEOUT, releaseOnDestroy, reportKeypadHeight, setNumberPadEnabled, setOsKeyboardUp, type PadKey } from '../../src/lib/numberPad.svelte'
 
 // A race details field (Rider Minute) above a score card body of two rows: minute, minute + seconds.
 function build() {
@@ -247,6 +247,19 @@ describe('numberPad', () => {
     expect([f.m1.selectionStart, f.m1.selectionEnd]).toEqual([0, 2])
     focusRowField(document.querySelector('tbody'), 9) // no such row: nothing happens
     expect(document.activeElement).toBe(f.m1)
+  })
+
+  it('focusedRowIndex is the row the keypad\'s field is in: what Delete acts on', () => {
+    expect(focusedRowIndex()).toBeUndefined() // no field
+    f.m0.focus()
+    expect(focusedRowIndex()).toBe(0)
+    f.s1.focus() // the second field of the second row
+    expect(focusedRowIndex()).toBe(1)
+    f.rider.focus() // a number field outside the rows
+    expect(focusedRowIndex()).toBeUndefined()
+    f.m1.focus()
+    f.m0.closest('tr')!.remove() // a row above is deleted: the index follows the DOM
+    expect(focusedRowIndex()).toBe(0)
   })
 
   describe('keeping the keypad on a row after the bar changes the rows', () => {

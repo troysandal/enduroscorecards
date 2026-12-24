@@ -110,6 +110,18 @@ export function advanceTo(input: HTMLInputElement | undefined): void {
   else input.focus()
 }
 
+/**
+ * The index of the score card row the keypad's field is in, or undefined (no field, or not in a row).
+ * This is what "the selected row" is: the bar's Delete acts on it, and the row is highlighted while
+ * focus is inside it (`focus-within`), so no component keeps a selection of its own.
+ */
+export function focusedRowIndex(): number | undefined {
+  const row = numberPad.target?.closest('tr')
+  const body = row?.closest('tbody')
+  // Counted the way focusRowField finds a row, so the index read here is the index it focuses.
+  return row && body ? Array.from(body.querySelectorAll('tr')).indexOf(row) : undefined
+}
+
 /** Focus and select the first number field of row `index` in a score card body. */
 export function focusRowField(body: Element | null, index: number): void {
   const row = body?.querySelectorAll('tr')[index]

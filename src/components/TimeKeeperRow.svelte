@@ -14,20 +14,12 @@
         score: Score | undefined,
         onEnter: (index: number) => void,
         autoFocus?: boolean,
-        selected?: boolean,
         /** This row is the first check that disqualifies the card. */
         dq?: boolean,
         /** At or after the DQ row, so these points aren't in the totals. */
         afterDQ?: boolean,
-        onSelect?: (selected: boolean) => void
     }
-    let { check = $bindable(), index, score, onEnter = () => {}, autoFocus = false, selected = false, dq = false, afterDQ = false, onSelect = () => {} }: Props = $props();
-
-    // A row is "selected" while focus is anywhere inside it; moving between its own inputs keeps it selected.
-    function onFocusOut(e: FocusEvent) {
-        const next = e.relatedTarget as HTMLElement | null
-        if (!(e.currentTarget as HTMLElement).contains(next)) onSelect(false)
-    }
+    let { check = $bindable(), index, score, onEnter = () => {}, autoFocus = false, dq = false, afterDQ = false }: Props = $props();
 
     function onEnterMinOrSec() {
         if (score && !score.invalid) {
@@ -141,13 +133,11 @@
     let strSeconds: string = $state(strValue(check.seconds));
 </script>
 
+<!-- The row with the focused field is the selected row: highlighted while focus is anywhere inside it. -->
 <tr
-    class="{dq ? (selected ? 'bg-destructive/25' : 'bg-destructive/15') : (selected ? 'bg-muted' : '')}"
+    class="{dq ? 'bg-destructive/15 focus-within:bg-destructive/25' : 'focus-within:bg-muted'}"
     data-cy="tkr"
-    data-selected={selected ? '' : undefined}
-    data-dq={dq ? '' : undefined}
-    onfocusin={() => onSelect(true)}
-    onfocusout={onFocusOut}>
+    data-dq={dq ? '' : undefined}>
     <td class="p-0 align-middle">
         <div class="size-touch md:size-12 flex items-center justify-center mx-auto">
             <button
