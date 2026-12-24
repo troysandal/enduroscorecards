@@ -21,17 +21,14 @@
 
     let { noun, canDelete, photoButton, onAdd, onDelete, onReset, onPhoto }: Props = $props()
 
-    // Delete is aria-disabled, never `disabled`: a disabled button gets no pointerdown, so keepFocus
-    // couldn't stop the browser moving focus off the field and tapping it would close the keypad.
+    // Buttons never take focus: NumberPad cancels pointerdown and mousedown for everything inside it.
+    // Delete is aria-disabled, never `disabled`: a disabled button gets no pointerdown or mousedown, so
+    // that guard would never see the tap, the browser would move focus off the field and the keypad
+    // would close.
     // It needs a row to act on and keeps the card at one row or more, so there is always a field to
     // bring the keypad back.
     const barButton = 'flex-1 min-h-touch px-4 rounded-md text-sm font-medium flex items-center justify-center active:scale-95 transition'
     const quietButton = `${barButton} border border-border bg-keypad-key text-muted-foreground hover:text-foreground`
-
-    // Keep focus (and the caret) in the field: a button must never take focus.
-    function keepFocus(e: Event) {
-        e.preventDefault()
-    }
 </script>
 
 <div data-cy="race-bar" class="flex gap-[6px]">
@@ -40,8 +37,6 @@
         data-cy="add-{noun}"
         aria-label="Add {noun}"
         class="{barButton} bg-primary text-primary-foreground hover:opacity-90"
-        onpointerdown={keepFocus}
-        onmousedown={keepFocus}
         onclick={onAdd}>
         {@html plusSvg}
     </button>
@@ -51,8 +46,6 @@
         aria-label="Delete {noun}"
         aria-disabled={canDelete ? undefined : 'true'}
         class="btn-trash text-sm font-medium bg-keypad-key rounded-md aria-disabled:text-muted-foreground aria-disabled:opacity-50 transition"
-        onpointerdown={keepFocus}
-        onmousedown={keepFocus}
         onclick={() => { if (canDelete) onDelete() }}>
         {@html icons.trash}
     </button>
@@ -60,8 +53,6 @@
         type="button"
         data-cy="reset-card"
         class={quietButton}
-        onpointerdown={keepFocus}
-        onmousedown={keepFocus}
         onclick={onReset}>
         Reset
     </button>
@@ -71,8 +62,6 @@
             data-cy="view-photo"
             aria-label="View photo"
             class={quietButton}
-            onpointerdown={keepFocus}
-            onmousedown={keepFocus}
             onclick={onPhoto}>
             {@html icons.photo}
         </button>
@@ -82,8 +71,6 @@
             data-cy="scan-button"
             aria-label="Scan"
             class={quietButton}
-            onpointerdown={keepFocus}
-            onmousedown={keepFocus}
             onclick={onPhoto}>
             {@html icons.camera}
         </button>

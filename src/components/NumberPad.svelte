@@ -8,7 +8,9 @@
     //   − [ 0 ] ✓        [  0  ] ✓     (field without minus)
     //
     // The race screen's button bar (components/KeypadBar.svelte) is this keypad's top row: EditPage
-    // passes it as `children`, so it exists only while the keypad does.
+    // passes it as `children`, so it exists only while the keypad does. Everything inside the keypad
+    // is cancelled on pointerdown and mousedown so it never takes focus: `children` must not hold a
+    // control that needs focus (a text field, a select).
     //
     // Sizes are px on purpose, not rem: like the iOS and Android keyboards, the keypad does not grow
     // or shrink with the OS text size (DESIGN.md "Text scaling" lists this exception). 52px keys
@@ -76,18 +78,23 @@
         return { destroy: () => { ro.disconnect(); setCustomKeyboardHeight(0) } }
     }
 
-    // Keep focus (and the caret) in the field: a key must never take focus.
+    // Keep focus (and the caret) in the field: nothing on the keypad, bar included, may take focus.
+    // Cancelling pointerdown and mousedown once here covers every key, bar button and gap, because
+    // both events bubble and the browser moves focus as their default action.
     function keepFocus(e: Event) {
         e.preventDefault()
     }
 </script>
 
 {#if numberPadShowing()}
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
         use:measure
         data-cy="number-pad"
         role="group"
         aria-label="Number keypad"
+        onpointerdown={keepFocus}
+        onmousedown={keepFocus}
         class="fixed inset-x-0 bottom-0 z-40 bg-keypad-tray safe-x pb-(--safe-bottom)">
         <div class="mx-auto flex max-w-[560px] flex-col gap-[6px] p-[6px]">
         {@render children?.()}
@@ -100,8 +107,6 @@
                     aria-disabled={k.disabled ? 'true' : undefined}
                     style="grid-area: {k.area}"
                     class="flex h-[52px] items-center justify-center rounded-[8px] shadow-[0_1px_0_rgba(0,0,0,0.3)] {kindClass[k.kind]} {ink(k)}"
-                    onpointerdown={keepFocus}
-                    onmousedown={keepFocus}
                     onclick={() => press(k.key)}>
                     {#if k.icon}
                         {@html k.icon}

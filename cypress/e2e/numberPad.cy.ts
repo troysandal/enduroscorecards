@@ -139,6 +139,16 @@ describe('number keypad (time keeper)', () => {
     rowInput(2, 1).should('have.value', '5').and('not.have.focus')
   })
 
+  it('a tap on the tray itself, between the keys and the bar, keeps the field focused and the keypad up', () => {
+    rowInput(1).focus()
+    rememberPad()
+    // The tray's own padding, outside every key and bar button.
+    cy.getBySel('number-pad').click('topLeft')
+    cy.getBySel('number-pad').click('bottomRight')
+    rowInput(1).should('have.focus')
+    expectSamePad()
+  })
+
   it('lays the page out above the keypad and keeps the field in view', () => {
     rowInput(3).focus()
     cy.getBySel('summary').should('not.be.visible')
