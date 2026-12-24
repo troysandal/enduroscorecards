@@ -5,7 +5,8 @@
   import TimeKeeperEnduro from "../components/TimeKeeperEnduro.svelte"
   import SprintEnduro from "../components/SprintEnduro.svelte"
   import ScoreCardPhoto from "../components/ScoreCardPhoto.svelte"
-  import { getKeyboardContext, type PhotoActions } from "../lib/keyboardCoordinator.svelte"
+  import NumberPad from "../components/NumberPad.svelte"
+  import KeypadBar from "../components/KeypadBar.svelte"
   import TimeKeeperFooter from "../components/TimeKeeperFooter.svelte"
   import SprintFooter from "../components/SprintFooter.svelte"
   import ScanProgressSheet from "../components/ScanProgressSheet.svelte"
@@ -38,8 +39,19 @@
   let { race: initialRace, onSave, onBack, onDelete, isDirty = $bindable(false) }: Props = $props();
   let viewModel = $derived(createViewModel(initialRace));
   // The photo viewer and scan flow live here, not in the keypad's bar: opening the viewer closes the
-  // keypad, and the viewer must outlive it. The editors forward the bar's Photo button to it.
-  let photo: PhotoActions | undefined = $state()
+  // keypad, and the viewer must outlive it. The bar's Photo button and the header menu call it.
+  let photo: ReturnType<typeof ScoreCardPhoto> | undefined = $state()
+
+  // The open editor (Time Keeper or Sprint): what the keypad's bar and the header menu act on.
+  interface Editor {
+    canDelete(): boolean
+    addRow(): void
+    deleteRow(): void
+    resetCard(): void
+  }
+  let editor: Editor | undefined = $state()
+  const noun = $derived(viewModel.kind === "sprint" ? "test" : "check")
+  const photoButton = $derived(viewModel.race.imagePath ? "view" : photo?.canScan() ? "scan" : null)
 
   $effect(() => {
     isDirty = viewModel.isDirty
@@ -153,9 +165,6 @@
     }
   }
 
-  // The header menu's actions. Reset is the open editor's, the same one the keypad's bar calls.
-  const coordinator = getKeyboardContext()
-
   // Keyboard up (time keeper and sprint): the score footer gives up its space, and so does
   // the details panel, but only while the focus is in the list. Name, Rider Minute and
   // Format live in that panel, so it must stay while one of them is focused.
@@ -199,7 +208,7 @@
     onShare={() => withCardImage(share)}
     onPreview={() => withCardImage((card) => { preview = card })}
     onFeedback={sendFeedback}
-    onReset={() => coordinator.activeEditor?.resetCard()}
+    onReset={() => editor?.resetCard()}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
   <div class="shrink-0" class:hidden={hideDetails} data-cy="race-details-wrap">
@@ -211,9 +220,9 @@
     class="flex-1 overflow-hidden border-b border-border bg-card short:flex-none short:h-96"
   >
     {#if viewModel.kind === "time_keeper"}
-      <TimeKeeperEnduro bind:viewModel={viewModel} {photo} />
+      <TimeKeeperEnduro bind:this={editor} bind:viewModel={viewModel} />
     {:else if viewModel.kind === "sprint"}
-      <SprintEnduro bind:viewModel={viewModel} {photo} />
+      <SprintEnduro bind:this={editor} bind:viewModel={viewModel} />
     {/if}
   </section>
 
@@ -232,6 +241,18 @@
 </div>
 
 <ScoreCardPhoto bind:this={photo} {viewModel} />
+
+<NumberPad>
+  <KeypadBar
+    {noun}
+    canDelete={!!editor?.canDelete()}
+    {photoButton}
+    onAdd={() => editor?.addRow()}
+    onDelete={() => editor?.deleteRow()}
+    onReset={() => editor?.resetCard()}
+    onPhoto={() => photo?.showOrTake()}
+  />
+</NumberPad>
 
 {#if preview}
   <ShareCardPreview image={preview.image} onShare={sharePreview} onClose={() => { preview = undefined }} />

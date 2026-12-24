@@ -1,7 +1,6 @@
 <script lang="ts">
     import { tick } from 'svelte'
     import { focusRowField, numberPadShowing, selectOnNextAttach } from '../lib/numberPad.svelte'
-    import { getKeyboardContext, type EditorActions, type PhotoActions } from '../lib/keyboardCoordinator.svelte'
     import TimeKeeperRow from "../components/TimeKeeperRow.svelte";
     import { TimeKeeperViewModel } from "../viewModels/viewModels.svelte"
     import type { Checkpoint } from '../models/timekeeper'
@@ -9,11 +8,9 @@
 
     interface Props { 
         viewModel: TimeKeeperViewModel; 
-        /** The score card photo, owned by EditPage; the keypad's Photo button reaches it through here. */
-        photo?: PhotoActions;
     }
 
-    let {viewModel = $bindable(), photo}: Props = $props()
+    let {viewModel = $bindable()}: Props = $props()
 
     const checkpoints = $derived(viewModel.race.timeCard.checkpoints)
 
@@ -83,20 +80,14 @@
 
     let scoreCard = $derived(viewModel.score.scoreCard)
 
-    // What the keypad's button bar (components/NumberPad.svelte) calls. App owns the coordinator.
-    const editor: EditorActions = {
-        get viewModel() { return viewModel },
-        get photo() { return photo },
-        get canDelete() { return selectedIndex !== undefined && viewModel.rowCount > 1 },
-        addRow: addCheck,
-        deleteRow: onDeleteCheck,
-        resetCard: onReset,
-    }
-    const coordinator = getKeyboardContext()
-    $effect(() => {
-        coordinator.register(editor)
-        return () => coordinator.unregister(editor)
-    })
+    // What the keypad's button bar (components/KeypadBar.svelte) and the header menu call, through
+    // EditPage's bind:this.
+    /** A row has focus and the card has more than one: Delete can act. */
+    export function canDelete(): boolean { return selectedIndex !== undefined && viewModel.rowCount > 1 }
+    export function addRow(): void { addCheck() }
+    /** Delete the row that has focus (after confirming). */
+    export function deleteRow(): Promise<void> { return onDeleteCheck() }
+    export function resetCard(): Promise<void> { return onReset() }
 </script>
 
 <div class="flex flex-col h-full">

@@ -13,17 +13,12 @@
   import { initMail } from './lib/mail.svelte'
   import { transitionPage } from './lib/pageTransition'
   import ConfirmHost from './components/ConfirmHost.svelte'
-  import NumberPad from './components/NumberPad.svelte'
   import WelcomeSheet from './components/WelcomeSheet.svelte'
-  import { KeyboardCoordinator, setKeyboardContext } from './lib/keyboardCoordinator.svelte'
   import { confirmDialog } from './lib/dialogs.svelte'
   import { pruneRaceImages, deleteRaceImages } from './lib/photos'
   import { TimeCardScanner } from 'timecard-scanner';
   import { config } from './lib/env'
   import { todayRaceDate } from './lib/raceDate'
-
-  // The open race editor and the number keypad's button bar meet here (they share App as an ancestor).
-  setKeyboardContext(new KeyboardCoordinator())
 
   type Page = "home" | "sprint" | "timekeeper"
 
@@ -289,7 +284,6 @@
 
 <!-- The web confirm/alert dialog (native builds show the system dialog instead). -->
 <ConfirmHost />
-<NumberPad />
 
 <style>
   :global(body) {

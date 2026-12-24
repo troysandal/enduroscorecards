@@ -7,18 +7,15 @@
     //   7 8 9 ⌫          7 8 9 ⌫
     //   − [ 0 ] ✓        [  0  ] ✓     (field without minus)
     //
-    // The race screen's button bar (Add, Delete, Reset, Photo) is this keypad's top row and exists only
-    // while the keypad does. Its Delete, Photo and Scan icons follow the OS (lib/platformIcons.ts). The open editor registers what the buttons do with the KeyboardCoordinator
-    // App puts in context (lib/keyboardCoordinator.svelte.ts); the bar reads the rest from its view model.
+    // The race screen's button bar (components/KeypadBar.svelte) is this keypad's top row: EditPage
+    // passes it as `children`, so it exists only while the keypad does.
     //
     // Sizes are px on purpose, not rem: like the iOS and Android keyboards, the keypad does not grow
     // or shrink with the OS text size (DESIGN.md "Text scaling" lists this exception). 52px keys
     // stay above the 44pt tap target at every text size.
+    import type { Snippet } from 'svelte'
     import { numberPad, numberPadShowing, press, reportKeypadHeight, type PadKey } from '../lib/numberPad.svelte'
     import { setCustomKeyboardHeight } from '../lib/keyboardState.svelte'
-    import { getKeyboardContext } from '../lib/keyboardCoordinator.svelte'
-    import plusSvg from '../assets/plus.svg?raw'
-    import { icons } from '../lib/platformIcons'
     import upSvg from '../assets/keypad-up.svg?raw'
     import downSvg from '../assets/keypad-down.svg?raw'
     import deleteSvg from '../assets/keypad-delete.svg?raw'
@@ -56,18 +53,8 @@
         { key: 'done', icon: doneSvg, aria: 'Done', area: '4 / 4', kind: 'done' },
     ])
 
-    // The button bar. Delete is aria-disabled, never `disabled`: a disabled button gets no pointerdown, so
-    // keepFocus couldn't stop the browser moving focus off the field and tapping it would close the keypad.
-    // Delete needs a row to act on (the editor's canDelete: a row has focus) and keeps the card at
-    // one row or more, so there is always a field to bring the keypad back.
-    const coordinator = getKeyboardContext()
-    const editor = $derived(coordinator.activeEditor)
-    const noun = $derived(editor?.viewModel.race.raceType === 'sprint' ? 'test' : 'check')
-    const canDelete = $derived(!!editor?.canDelete)
-    const hasPhoto = $derived(!!editor?.viewModel.race.imagePath)
-    const canScan = $derived(!hasPhoto && !!editor?.photo?.canScan())
-    const barButton = 'flex-1 min-h-touch px-4 rounded-md text-sm font-medium flex items-center justify-center active:scale-95 transition'
-    const quietButton = `${barButton} border border-border bg-keypad-key text-muted-foreground hover:text-foreground`
+    /** The race screen's button bar, shown above the keys. */
+    let { children }: { children?: Snippet } = $props()
 
     const kindClass = {
         digit: 'bg-keypad-key',
@@ -103,63 +90,7 @@
         aria-label="Number keypad"
         class="fixed inset-x-0 bottom-0 z-40 bg-keypad-tray safe-x pb-(--safe-bottom)">
         <div class="mx-auto flex max-w-[560px] flex-col gap-[6px] p-[6px]">
-        {#if editor}
-            <div data-cy="race-bar" class="flex gap-[6px]">
-                <button
-                    type="button"
-                    data-cy="add-{noun}"
-                    aria-label="Add {noun}"
-                    class="{barButton} bg-primary text-primary-foreground hover:opacity-90"
-                    onpointerdown={keepFocus}
-                    onmousedown={keepFocus}
-                    onclick={() => editor.addRow()}>
-                    {@html plusSvg}
-                </button>
-                <button
-                    type="button"
-                    data-cy="delete-{noun}"
-                    aria-label="Delete {noun}"
-                    aria-disabled={canDelete ? undefined : 'true'}
-                    class="btn-trash text-sm font-medium bg-keypad-key rounded-md aria-disabled:text-muted-foreground aria-disabled:opacity-50 transition"
-                    onpointerdown={keepFocus}
-                    onmousedown={keepFocus}
-                    onclick={() => { if (canDelete) editor.deleteRow() }}>
-                    {@html icons.trash}
-                </button>
-                <button
-                    type="button"
-                    data-cy="reset-card"
-                    class={quietButton}
-                    onpointerdown={keepFocus}
-                    onmousedown={keepFocus}
-                    onclick={() => editor.resetCard()}>
-                    Reset
-                </button>
-                {#if hasPhoto}
-                    <button
-                        type="button"
-                        data-cy="view-photo"
-                        aria-label="View photo"
-                        class={quietButton}
-                        onpointerdown={keepFocus}
-                        onmousedown={keepFocus}
-                        onclick={() => editor.photo?.showOrTake()}>
-                        {@html icons.photo}
-                    </button>
-                {:else if canScan}
-                    <button
-                        type="button"
-                        data-cy="scan-button"
-                        aria-label="Scan"
-                        class={quietButton}
-                        onpointerdown={keepFocus}
-                        onmousedown={keepFocus}
-                        onclick={() => editor.photo?.showOrTake()}>
-                        {@html icons.camera}
-                    </button>
-                {/if}
-            </div>
-        {/if}
+        {@render children?.()}
         <div class="grid grid-cols-4 gap-[6px]">
             {#each keys as k (k.key)}
                 <button
