@@ -6,7 +6,7 @@
  * 
  * Scoring Formats Supported
  * - [AMA National Format](docs/rules/ama-2027-timekeeper.md)
- * - [ECEA Rules](docs/rules/ece-2026-timekeeper.md)
+ * - [ECEA Rules](docs/rules/ecea-2026-timekeeper.md)
  * - [NETRA Brand X](docs/rules/netra-2023-timekeeper.md)
  */
 
