@@ -98,6 +98,9 @@ Rules for the mobile UI. Values (colors, sizes, radii) live in `src/app.css` and
 - A change to what a row or the totals show goes in `src/lib/scoreCardText.ts`, which the screen and the image share. A change in layout has to be made in both.
 - `src/lib/share/shareImage.ts` is the only caller of `@capacitor/share`. Native writes the PNG to the cache directory (`lib/share/cacheFile.ts`; the directory is in Android's FileProvider paths) and opens the share sheet. The web and PWA use `navigator.share` where it takes files, and download the file otherwise.
 
+## Disqualification
+- The first check that disqualifies a time keeper card has a red row tint and a solid red "DQ" pill with a white border under its check number. The border keeps the pill readable on the tint. Never mark it with color alone. The share image draws the same.
+
 ## Feedback
 - Feedback (Edit menu, Home menu, About) is never greyed out. `lib/mail.svelte.ts` holds `mail.canCompose`: on native it is `MailComposer.canComposeMail()` from `@capawesome/capacitor-mail-composer`, asked at launch and again on every resume (iOS says true only with a Mail account, and the user may have just added one). Everywhere else (the web and PWA, or a phone that can't compose) Feedback is a `mailto:` link (`feedbackHref` with the card, `contactHref` without), whose body holds the diagnostics and, from Edit, the card as the database stores it.
 - With `canCompose`, Feedback is a button that opens the native composer with an empty body and attachments, so nothing is pasted into the mail: `diagnostics.txt` (run mode, platform, app version, user agent); from Edit also `<card>.json` (the card as the database stores it, unsaved edits included, so `unwrapDB` loads it), `<card>.png` (the Share image) and the card's scan photo. Home and About attach only `diagnostics.txt`. If the composer fails, the matching `mailto:` link opens instead (`composeFeedback`).

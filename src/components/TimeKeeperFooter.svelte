@@ -21,7 +21,7 @@
   <div class="w-px h-10 bg-border"></div>
   <div class="text-right">
     <p data-cy="score-checks" class="mono text-3xl font-500 text-foreground">{totals.checks}</p>
-    <p class="text-xs text-muted-foreground uppercase tracking-wider mb-0.5"># Checks</p>
+    <p class="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Checks</p>
   </div>
   <div class="w-px h-10 bg-border"></div>
   <div class="text-right">

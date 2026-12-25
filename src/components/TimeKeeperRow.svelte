@@ -153,7 +153,15 @@
             </button>
         </div>
     </td>
-    <td class="p-1 text-center">{index + 1}</td>
+    <td class="{dq ? 'px-0 py-0.5 leading-tight' : 'p-1'} text-center">
+        {index + 1}
+        {#if dq}
+            <!-- The white border sets the pill off the row's red tint. -->
+            <span data-cy="row-dq" class="mx-auto block w-fit whitespace-nowrap rounded-full border-[1.5px] border-destructive-foreground bg-destructive px-0.5 py-px mono text-xs leading-none font-bold text-destructive-foreground">
+                <span aria-hidden="true">DQ</span><span class="sr-only">Disqualified</span>
+            </span>
+        {/if}
+    </td>
     <td class="p-1">
         <NumberInput bind:ref={minuteRef} bind:strValue={strMinute} bind:value={check.minute} pattern="-?[0-9]*" allowMinus inputmode={minuteInputMode} validator={validMinute} initRow={initRow} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="3" />
     </td>

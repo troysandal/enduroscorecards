@@ -210,6 +210,17 @@ function checkbox(ctx: Ctx, cx: number, cy: number, checked: boolean) {
   ctx.stroke()
 }
 
+/** The "DQ" label under the disqualifying check's number. The white border sets it off the tint. */
+function dqPill(ctx: Ctx, cx: number, cy: number) {
+  roundRect(ctx, cx - 12, cy - 8.5, 24, 17, 8.5)
+  ctx.fillStyle = LIGHT.destructive
+  ctx.fill()
+  ctx.strokeStyle = LIGHT.card
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  text(ctx, 'DQ', cx, cy + 0.5, mono(700, 12), LIGHT.card)
+}
+
 /** Points, struck through from the DQ row on. */
 function pointsCell(ctx: Ctx, value: number | '', x: number, y: number, color: string, struck: boolean) {
   if (value === '') return
@@ -240,7 +251,9 @@ function timeKeeperTable(race: TimeKeeperRace, flags: Map<CheckpointTypes, HTMLI
           ctx.fillRect(0, top, WIDTH, ROW_HEIGHT)
         }
         ctx.drawImage(flags.get(check.type)!, centers[0]! - 18, middle - 18, 36, 36)
-        text(ctx, String(index + 1), centers[1]!, middle, sans(400, 16))
+        const dq = index === card.dqIndex
+        text(ctx, String(index + 1), centers[1]!, dq ? middle - 9 : middle, sans(400, 16))
+        if (dq) dqPill(ctx, centers[1]!, middle + 9)
         text(ctx, numberText(check.minute), centers[2]!, middle, mono(400, 17))
         if (check.type === CheckpointTypes.Emergency) {
           text(ctx, numberText(check.seconds), centers[3]!, middle, mono(400, 17))
