@@ -1,7 +1,7 @@
 <script lang="ts">
     // The race screen's button bar (Add, Delete, Reset, Photo): the top row of the number keypad
     // (components/NumberPad.svelte), so it exists only while the keypad does. EditPage renders it
-    // inside the pad and wires the buttons to the open editor. Its Delete, Photo and Scan icons
+    // inside the pad and wires the buttons to lib/rowActions.ts. Its Delete, Photo and Scan icons
     // follow the OS (lib/platformIcons.ts).
     import plusSvg from '../assets/plus.svg?raw'
     import { icons } from '../lib/platformIcons'

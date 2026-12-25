@@ -53,6 +53,16 @@ export class SprintViewModel extends RaceViewModelBase<SprintRace> implements Ra
     return this.race.timeCard.tests[this.race.timeCard.tests.length - 1]!
   }
 
+  addRow(): number {
+    this.addTestData()
+    return this.rowCount - 1
+  }
+
+  deleteRowAt(index: number) {
+    const test = this.race.timeCard.tests[index]
+    if (test) this.deleteTest(test)
+  }
+
   /** Called when Enter is pressed in a row; the last row grows the card. */
   rowEntered(index: number): SprintTestData | undefined {
     return index === this.race.timeCard.tests.length - 1 ? this.addTestData() : undefined

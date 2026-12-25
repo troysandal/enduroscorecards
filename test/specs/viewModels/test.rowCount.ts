@@ -28,4 +28,21 @@ describe('rowCount and the one-row rule', () => {
     expect(vm.rowCount).toBe(1)
     expect(vm.isDirty).toBe(false)
   })
+
+  it('addRow returns the new index, and deleteRowAt ignores an index with no row', () => {
+    for (const raceType of ['time_keeper', 'sprint'] as const) {
+      const timeCard = raceType === 'sprint' ? { riderMinute: '', tests: [] } : { riderMinute: '1', format: 'AMA', checkpoints: [] }
+      const vm = createViewModel({ ...base, raceType, timeCard } as unknown as Race)
+      expect(vm.addRow()).toBe(1)
+      vm.deleteRowAt(2)
+      vm.deleteRowAt(-1)
+      expect(vm.rowCount).toBe(2)
+      // The row at the index goes, not just any row.
+      const rows = () => vm.kind === 'sprint' ? vm.race.timeCard.tests : vm.race.timeCard.checkpoints
+      const second = rows()[1]
+      vm.deleteRowAt(0)
+      expect(vm.rowCount).toBe(1)
+      expect(rows()[0]).toBe(second)
+    }
+  })
 })

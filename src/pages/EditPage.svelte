@@ -20,6 +20,7 @@
   import { scoreCardFileName } from "../lib/share/scoreCardFileName"
   import { shareImage } from "../lib/share/shareImage"
   import { alertDialog } from "../lib/dialogs.svelte"
+  import { addRow, canDeleteRow, deleteFocusedRow, resetCard, ROW_NOUN } from "../lib/rowActions"
   import { type Race } from "../models/race"
   import { createViewModel } from "../viewModels/viewModels.svelte"
   import { keyboardState } from "../lib/keyboardState.svelte"
@@ -42,15 +43,7 @@
   // keypad, and the viewer must outlive it. The bar's Photo button and the header menu call it.
   let photo: ReturnType<typeof ScoreCardPhoto> | undefined = $state()
 
-  // The open editor (Time Keeper or Sprint): what the keypad's bar and the header menu act on.
-  interface Editor {
-    canDelete(): boolean
-    addRow(): void
-    deleteRow(): void
-    resetCard(): void
-  }
-  let editor: Editor | undefined = $state()
-  const noun = $derived(viewModel.kind === "sprint" ? "test" : "check")
+  const noun = $derived(ROW_NOUN[viewModel.kind])
   const photoButton = $derived(viewModel.race.imagePath ? "view" : photo?.canScan() ? "scan" : null)
 
   $effect(() => {
@@ -208,7 +201,7 @@
     onShare={() => withCardImage(share)}
     onPreview={() => withCardImage((card) => { preview = card })}
     onFeedback={sendFeedback}
-    onReset={() => editor?.resetCard()}
+    onReset={() => resetCard(viewModel)}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
   <div class="shrink-0" class:hidden={hideDetails} data-cy="race-details-wrap">
@@ -220,9 +213,9 @@
     class="flex-1 overflow-hidden border-b border-border bg-card short:flex-none short:h-96"
   >
     {#if viewModel.kind === "time_keeper"}
-      <TimeKeeperEnduro bind:this={editor} bind:viewModel={viewModel} />
+      <TimeKeeperEnduro bind:viewModel={viewModel} />
     {:else if viewModel.kind === "sprint"}
-      <SprintEnduro bind:this={editor} bind:viewModel={viewModel} />
+      <SprintEnduro bind:viewModel={viewModel} />
     {/if}
   </section>
 
@@ -245,11 +238,11 @@
 <NumberPad>
   <KeypadBar
     {noun}
-    canDelete={!!editor?.canDelete()}
+    canDelete={canDeleteRow(viewModel)}
     {photoButton}
-    onAdd={() => editor?.addRow()}
-    onDelete={() => editor?.deleteRow()}
-    onReset={() => editor?.resetCard()}
+    onAdd={() => addRow(viewModel)}
+    onDelete={() => deleteFocusedRow(viewModel)}
+    onReset={() => resetCard(viewModel)}
     onPhoto={() => photo?.showOrTake()}
   />
 </NumberPad>

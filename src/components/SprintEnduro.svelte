@@ -1,9 +1,7 @@
 <script lang="ts">
-    import { confirmThenFocusRow, focusedRowIndex, focusRowAfter } from '../lib/numberPad.svelte'
     import SprintTestRow from "./SprintTestRow.svelte"
     import type { SprintViewModel } from "../viewModels/viewModels.svelte"
     import type { SprintTestData } from "../models/race";
-    import { confirmDialog } from '../lib/dialogs.svelte'
 
     interface Props { 
         viewModel: SprintViewModel; 
@@ -16,57 +14,6 @@
     // The test just added by the user; only its row grabs focus on mount.
     let addedTest: SprintTestData | undefined = $state()
     function onRowEnter(i: number) { addedTest = viewModel.rowEntered(i) ?? addedTest }
-
-    // After a reset the keypad moves to the fresh row.
-    async function onReset() {
-        await confirmThenFocusRow(
-            () => confirmDialog({
-                title: 'Reset sprint?',
-                message: 'Are you sure you want to reset the Sprint Enduro?',
-                confirmLabel: 'Reset',
-                destructive: true,
-            }),
-            () => {
-                viewModel.resetCard()
-                return 0
-            },
-        )
-    }
-
-    // Delete in the keypad's bar acts on the row that has focus.
-    async function onDeleteTest() {
-      const index = focusedRowIndex()
-      if (index === undefined) return
-      const test = tests[index]!
-      await confirmThenFocusRow(
-        () => confirmDialog({
-          title: 'Delete test?',
-          message: `You sure you want to delete test ${index + 1}?`,
-          confirmLabel: 'Delete',
-          destructive: true,
-        }),
-        () => {
-          viewModel.deleteTest(test)
-          // Keep typing: the row that took its place, or the new last row.
-          return Math.min(index, tests.length - 1)
-        },
-      )
-    }
-
-    // What the keypad's button bar (components/KeypadBar.svelte) and the header menu call, through
-    // EditPage's bind:this.
-    /** A row has focus and the card has more than one: Delete can act. */
-    export function canDelete(): boolean { return focusedRowIndex() !== undefined && viewModel.rowCount > 1 }
-    /** From the keypad: the new row takes focus with its first field selected. */
-    export function addRow(): Promise<void> {
-        return focusRowAfter(() => {
-            addedTest = viewModel.addTestData()
-            return tests.length - 1
-        })
-    }
-    /** Delete the row that has focus (after confirming). */
-    export function deleteRow(): Promise<void> { return onDeleteTest() }
-    export function resetCard(): Promise<void> { return onReset() }
 </script>
 
 <div class="flex flex-col h-full">
