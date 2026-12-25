@@ -1,6 +1,6 @@
 # ECEA Time Keeper and Sprint Scoring Rules (2026 excerpt)
 
-Verbatim excerpt from the East Coast Enduro Association 2026 Rule Book (ENDURO RULES sections I, V and VII, plus the Sprint Enduro format). Not an AMA rule source: where the ECEA book says "AMA National Enduro Format" it defers to the AMA rules, see `ama-2027-timekeeper.md`.
+Verbatim excerpt from the East Coast Enduro Association 2026 Rule Book (ENDURO RULES sections I, V and VII, plus the Sprint Enduro format). Not an AMA rule source: where the ECEA book says "AMA National Enduro Format" it defers to the AMA rules, see the [2027 AMA Racing Rulebook](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf).
 
 Left out: Restart format, Junior and Hare Scrambles rules, classification, points, entries, equipment and administration. The full text is in `docs/rules/full/2026-ecea-rulebook.md` (read it only for a rule that isn't here, and only the section you need).
 
