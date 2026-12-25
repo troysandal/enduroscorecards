@@ -181,7 +181,7 @@
   // the keyboard is up, because the web view settles in steps.
   $effect(() => {
     keyboardState.open
-    tick().then(keepFocusedVisible)
+    tick().then(() => keepFocusedVisible())
   })
   $effect(() => {
     if (!keyboardState.open) return
