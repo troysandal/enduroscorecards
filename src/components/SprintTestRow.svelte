@@ -8,8 +8,6 @@
     interface Props {
         index: number,
         test: SprintTestData,
-        selected?: boolean,
-        onSelect?: (selected: boolean) => void,
         onEnter: () => void,
         autoFocus?: boolean
     }
@@ -17,8 +15,6 @@
     let {
         index,
         test = $bindable(),
-        selected = false,
-        onSelect = () => {},
         onEnter = () => {},
         autoFocus = false
     }: Props = $props();
@@ -34,23 +30,16 @@
         }
     }
 
-    // A row is "selected" while focus is anywhere inside it; moving between its own inputs keeps it selected.
-    function onFocusOut(e: FocusEvent) {
-        const next = e.relatedTarget as HTMLElement | null
-        if (!(e.currentTarget as HTMLElement).contains(next)) onSelect(false)
-    }
-
     let refHour:HTMLInputElement | undefined = $state();
     let testClass = $derived(SprintTest.fromTimes(test.enter, test.exit));
     let score = $derived(testClass && !isNaN(testClass.score) ? scoreString(testClass.score) : '');
 </script>
 
+<!-- The row with the focused field is the selected row: highlighted while focus is anywhere inside it. -->
 <tr
+    data-row={index}
     data-cy="sprint-row"
-    data-selected={selected ? '' : undefined}
-    class="border-b border-border {selected ? 'bg-muted' : ''}"
-    onfocusin={() => onSelect(true)}
-    onfocusout={onFocusOut}>
+    class="border-b border-border focus-within:bg-muted">
     <td class="w-[min(6rem,calc(100vw-15.5rem))] min-w-[min(6rem,calc(100vw-15.5rem))] text-center align-middle">
         <span class="font-display text-6xl leading-none tabular-nums">{index + 1}</span>
     </td>

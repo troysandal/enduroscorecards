@@ -4,7 +4,9 @@
  * Contains the scoring rules for AMA Time Keeping Enduros. Does not mix in other
  * format scoring to avoid cross contamination.
  * 
- * [AMA National Format](https://ecea.org/ecea/enduro-time-keeping/)
+ * Rules: AMA 2027 §2.5 A-E
+ * [AMA National Format](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf)
+ * [ECEA Rules](https://ecea.org/ecea/enduro-time-keeping/)
  */
 
 import type { Checkpoint } from "../../models/timekeeper"
@@ -60,7 +62,7 @@ export class StartScoring extends CheckScoringAMA {
  * Secret Check
  * 
  * An unknown checkpoint location on the course.  Marked by a half red, half
- * white flag with the letters ST in black.  Riders are penalized for being 
+ * white flag with the letters S in black.  Riders are penalized for being 
  * early (2pts 1st minute, 5pts/min after) or late (1pt/min).
 */
 export class SecretScoring extends CheckScoringAMA {
@@ -120,7 +122,7 @@ export class KnownScoring extends StartScoring {
  * receive 5 penalty seconds.  Early and late minutes are also accumulated.  
  * The seconds are used to break ties between riders with the same number of 
  * accumulated points at the end of the day.  Emergency checks are marked by 
- * a half green, half white flag with a black letter E.  All ECEA enduros have 
+ * a half green, half white flag with a black letter E.  All AMA enduros have 
  * at least 2 emergency checks.
 */
 export class EmergencyScoring extends SecretScoring {

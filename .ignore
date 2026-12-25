@@ -1,0 +1,3 @@
+# Keep the full rulebooks out of repo-wide searches. Read excerpts in docs/rules/ instead;
+# see src/lib/scoring/AGENTS.md.
+docs/rules/full/

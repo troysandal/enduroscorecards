@@ -19,6 +19,10 @@ export abstract class RaceViewModelBase<TRace extends Race> {
 
   protected abstract applyScanRows(rows: ScanRow[]): boolean;
   abstract resetCard(): void;
+  /** Append a blank row and return its index. */
+  abstract addRow(): number;
+  /** Delete the row at `index`; an index with no row does nothing. */
+  abstract deleteRowAt(index: number): void;
   /** Rows on the score card: checkpoints or sprint tests. */
   abstract get rowCount(): number;
 

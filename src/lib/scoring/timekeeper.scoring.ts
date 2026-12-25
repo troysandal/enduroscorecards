@@ -5,8 +5,9 @@
  * generic for each enduro, specific format rules are in separate TS modules.
  * 
  * Scoring Formats Supported
- * - [AMA National Format](docs/rules/2026-ecea-rulebook.md)
- * - [NETRA Brand X](docs/rules/2023-NETRA-Enduro-Rules.md)
+ * - [AMA National Format](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf)
+ * - [ECEA Rules](docs/rules/ecea-2026-timekeeper.md)
+ * - [NETRA Brand X](docs/rules/netra-2023-timekeeper.md)
  */
 
 import type { Checkpoint } from "../../models/timekeeper"

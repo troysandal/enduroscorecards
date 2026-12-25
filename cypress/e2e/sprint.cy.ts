@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { visitHome, addRace, answerConfirm, expectClean, saveAndExpectClean, rows, bar, enablePad } from './app_util'
+import { visitHome, addRace, answerConfirm, expectClean, saveAndExpectClean, rows, bar, enablePad, expectRowHighlighted, expectRowNotHighlighted } from './app_util'
 
 describe('Sprint Enduro', () => {
   function verifyNumberOfChecks(expected: number) {
@@ -134,10 +134,12 @@ describe('Sprint Enduro', () => {
       bar('add-test').click() // two rows now; the new one has focus
       verifyNumberOfChecks(2)
       cy.getBySel('delete-test').should('not.have.attr', 'aria-disabled')
-      cy.get('tbody tr').last().should('have.attr', 'data-selected')
+      expectRowHighlighted(cy.get('tbody tr').last())
+      expectRowNotHighlighted(cy.get('tbody tr').first())
       cy.get('tbody tr').first().find('input.exitTime').eq(1).focus()
       cy.getBySel('delete-test').should('not.have.attr', 'aria-disabled')
-      cy.get('tbody tr').first().should('have.attr', 'data-selected')
+      expectRowHighlighted(cy.get('tbody tr').first())
+      expectRowNotHighlighted(cy.get('tbody tr').last())
       // Race details are not a row: nothing to delete there (and no keypad bar either).
       cy.getBySel('race-name-input').focus()
       cy.getBySel('race-bar').should('not.exist')

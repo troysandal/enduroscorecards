@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { saveAndExpectClean, rows, answerConfirm, bar, enablePad } from './app_util'
+import { saveAndExpectClean, rows, answerConfirm, bar, enablePad, expectRowHighlighted, expectRowNotHighlighted } from './app_util'
 
 import {
   addCheck,
@@ -83,6 +83,8 @@ describe('Time Keeper Enduro', () => {
       // The row that causes the DQ is the only one marked
       cy.getBySel('tkr').filter('[data-dq]').should('have.length', 1)
       cy.getBySel('tkr').eq(13).should('have.attr', 'data-dq')
+      cy.getBySel('row-dq').should('have.length', 1).and('contain.text', 'DQ')
+      cy.getBySel('tkr').eq(13).find('[data-cy=row-dq]').should('be.visible')
 
       // From the DQ row on, only the points are struck through
       addSecret(20)          // #15
@@ -98,6 +100,7 @@ describe('Time Keeper Enduro', () => {
       setDropped(14, true)
       checkScore(15, 15, 566, false)
       cy.getBySel('tkr').filter('[data-dq]').should('have.length', 0)
+      cy.getBySel('row-dq').should('not.exist')
       expectRowScore(13, '0', '0', false)
       expectRowScore(14, '3', '0', false)
       expectRowsAddUp()
@@ -190,10 +193,12 @@ describe('Time Keeper Enduro', () => {
     it('is on with two or more rows and a row focused (that row is highlighted)', () => {
       addCheck() // two rows now; the new one has focus
       cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
-      cy.get('tbody tr').last().should('have.attr', 'data-selected')
+      expectRowHighlighted(cy.get('tbody tr').last())
+      expectRowNotHighlighted(cy.get('tbody tr').first())
       cy.get('tbody tr').first().find('input').first().focus()
       cy.getBySel('delete-check').should('not.have.attr', 'aria-disabled')
-      cy.get('tbody tr').first().should('have.attr', 'data-selected')
+      expectRowHighlighted(cy.get('tbody tr').first())
+      expectRowNotHighlighted(cy.get('tbody tr').last())
     })
 
     it('deletes the focused row after confirming', () => {

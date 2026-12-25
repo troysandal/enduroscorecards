@@ -60,6 +60,16 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
     this.race.timeCard.checkpoints = this.race.timeCard.checkpoints.filter((c) => c !== check)
   }
 
+  addRow(): number {
+    this.addCheck()
+    return this.rowCount - 1
+  }
+
+  deleteRowAt(index: number) {
+    const check = this.race.timeCard.checkpoints[index]
+    if (check) this.deleteCheck(check)
+  }
+
   /** Called when Enter is pressed in a row; the last row grows the card. */
   rowEntered(index: number): Checkpoint | undefined {
     return index === this.race.timeCard.checkpoints.length - 1 ? this.addCheck() : undefined

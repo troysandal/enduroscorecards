@@ -11,21 +11,22 @@
 // setRangeText and fire an `input` event, exactly what typing does, so components can't tell
 // the difference.
 //
+// The pad finds its field itself: one focusin and one focusout listener on the document
+// (installNumberPad) follow any <input data-numpad>. A field needs that attribute, data-allow-minus
+// where a leading minus is allowed, and use:releaseOnDestroy. A score card row is a <tr data-row>
+// holding its index.
+//
 // On Android, coming from a text field, the OS keyboard is still sliding away when the number
 // field takes focus. The keypad waits until it has gone (setOsKeyboardUp), or both would be on
 // screen at once (issue #16).
 
 import { tick } from 'svelte'
+import { on } from 'svelte/events'
 import { keyTap } from './haptics'
 import { keepVisible } from './keepFocusedVisible'
 import { setCustomKeyboardHeight } from './keyboardState.svelte'
 
 export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'minus' | 'del' | 'prev' | 'next' | 'done'
-
-export interface PadField {
-  /** Show the minus key: only time keeper minutes can be negative. */
-  allowMinus: boolean
-}
 
 /**
  * Touch screen held upright, so a mouse or a phone held sideways (web and PWA only; native phones
@@ -42,6 +43,7 @@ export const numberPad = $state({
   enabled: false,
   /** The focused NumberInput, or null: the keypad shows while this is set. */
   target: null as HTMLInputElement | null,
+  /** Show the minus key: only time keeper minutes (data-allow-minus) can be negative. */
   allowMinus: false,
   canPrev: false,
   canNext: false,
@@ -89,18 +91,6 @@ function stopWaiting(): void {
 }
 
 /**
- * The field a row being added is about to focus gets its whole value selected, as Next does. The new
- * row mounts and focuses during Svelte's next flush; if no row comes, the request lapses then, so a
- * field tapped later still gets a plain caret.
- */
-export function selectOnNextAttach(): void {
-  selectOnAttach = true
-  tick().then(() => {
-    selectOnAttach = false
-  })
-}
-
-/**
  * Move to a field: focus it, select all of it, and bring its whole row into view (both lines of a
  * sprint test, below the sticky header). The browser's own scroll on focus is unreliable here (iOS
  * skips it with inputmode="none", and it ignores the row and the header), so it is turned off.
@@ -121,15 +111,65 @@ export function advanceTo(input: HTMLInputElement | undefined): void {
   else input.focus()
 }
 
+/** The score card row (<tr data-row>) the keypad's field is in, or null. */
+function focusedRow(): HTMLTableRowElement | null {
+  return numberPad.target?.closest<HTMLTableRowElement>('tr[data-row]') ?? null
+}
+
+/**
+ * The index of the score card row the keypad's field is in, or undefined (no field, or not in a row).
+ * This is what "the selected row" is: the bar's Delete acts on it, and the row is highlighted while
+ * focus is inside it (`focus-within`), so no component keeps a selection of its own.
+ */
+export function focusedRowIndex(): number | undefined {
+  const index = focusedRow()?.dataset.row
+  return index ? Number(index) : undefined
+}
+
 /** Focus and select the first number field of row `index` in a score card body. */
 export function focusRowField(body: Element | null, index: number): void {
-  const row = body?.querySelectorAll('tr')[index]
-  const input = row?.querySelector<HTMLInputElement>('input[data-numpad]')
+  const input = body?.querySelector<HTMLInputElement>(`tr[data-row="${index}"] input[data-numpad]`)
   if (input) focusField(input)
 }
 
-// The bar's + adds a row, whose field takes focus once it mounts: select it then too.
-let selectOnAttach = false
+/** The <tbody> of the score card rows the keypad's field is in, or null (a menu action, say). */
+function focusedRows(): Element | null {
+  return focusedRow()?.closest('tbody') ?? null
+}
+
+/** Run `act`, which changes the rows and returns the index of the row to land on; then, if `body` is the list that had focus, keep typing there. */
+async function actThenFocusRow(body: Element | null, act: () => number): Promise<void> {
+  const index = act()
+  if (body) {
+    await tick() // the rows have been drawn
+    focusRowField(body, index)
+  }
+}
+
+/**
+ * The bar's Add: `act` adds a row and returns its index. With a row field focused, the new row takes
+ * focus with its first value selected, as Next would leave it.
+ */
+export function focusRowAfter(act: () => number): Promise<void> {
+  return actThenFocusRow(focusedRows(), act)
+}
+
+/**
+ * The bar's Delete and Reset: ask first, then `act` changes the rows and returns the index of the row
+ * to land on (the one that took a deleted row's place; the fresh row after a reset). With a row field
+ * focused, focus follows, so the keypad stays up. On Cancel focus goes back to the field it was in: a
+ * native dialog takes it away. Resolves to whether it was confirmed.
+ */
+export async function confirmThenFocusRow(ask: () => Promise<boolean>, act: () => number): Promise<boolean> {
+  const previous = numberPad.target // read now: the dialog blurs it
+  const body = focusedRows()
+  if (!(await ask())) {
+    if (body && previous?.isConnected) previous.focus()
+    return false
+  }
+  await actThenFocusRow(body, act)
+  return true
+}
 
 /**
  * Turn the keypad on or off (screen rotated or resized, or the test hook). A number field that has
@@ -143,7 +183,22 @@ export function setNumberPadEnabled(enabled: boolean): void {
   if (focused instanceof HTMLInputElement && focused.matches('[data-numpad]')) focused.blur()
 }
 
+let installed = false
+
 export function installNumberPad(): void {
+  if (installed) return
+  installed = true
+  // Svelte's `on`, not addEventListener: Chromium fires focusout while Svelte removes a focused row,
+  // inside its effect, where setting state is an error. `on` runs the handler outside that context,
+  // as it does for onblur.
+  on(document, 'focusin', (e) => {
+    const input = numberField(e.target)
+    if (input) attach(input)
+  })
+  on(document, 'focusout', (e) => {
+    const input = numberField(e.target)
+    if (input) detach(input)
+  })
   if (typeof window.matchMedia !== 'function') return
   const mq = window.matchMedia(NUMBER_PAD_QUERY)
   setNumberPadEnabled(mq.matches)
@@ -156,8 +211,8 @@ export function installNumberPad(): void {
 
 /** The fields Previous and Next move through: the score card rows (their <tbody>), never the race details above. */
 function rowFields(input: HTMLInputElement): HTMLInputElement[] {
-  const body = input.closest('tbody')
-  return body ? Array.from(body.querySelectorAll<HTMLInputElement>('input[data-numpad]')) : []
+  const body = input.closest('tr[data-row]')?.closest('tbody')
+  return body ? Array.from(body.querySelectorAll<HTMLInputElement>('tr[data-row] input[data-numpad]')) : []
 }
 
 function updateNeighbours(input: HTMLInputElement): void {
@@ -168,26 +223,23 @@ function updateNeighbours(input: HTMLInputElement): void {
   numberPad.canNext = i >= 0 && i < fields.length - 1
 }
 
-/** A NumberInput got focus. */
-export function attach(input: HTMLInputElement, opts: PadField): void {
+function numberField(el: EventTarget | null): HTMLInputElement | null {
+  return el instanceof HTMLInputElement && el.matches('[data-numpad]') ? el : null
+}
+
+/** A number field got focus. */
+function attach(input: HTMLInputElement): void {
   numberPad.target = input
-  numberPad.allowMinus = opts.allowMinus
+  numberPad.allowMinus = input.hasAttribute('data-allow-minus')
   updateNeighbours(input)
   if (numberPad.enabled && osKeyboardUp) waitForOsKeyboard()
-  if (selectOnAttach) {
-    // A row just added by the bar's +: select it and bring it into view, as Next does.
-    selectOnAttach = false
-    input.select()
-    keepVisible(input.closest('tr') ?? input, 8, input)
-  }
 }
 
 /**
- * A NumberInput lost focus, or was removed while focused (WebKit fires no blur then, so NumberInput
- * also calls this on destroy). Focus moving to another one attaches it in the same task, so the
- * keypad never flickers.
+ * A number field lost focus. Focus moving to another one attaches it in the same task, so the keypad
+ * never flickers.
  */
-export function detach(input: HTMLInputElement): void {
+function detach(input: HTMLInputElement): void {
   if (numberPad.target !== input) return
   numberPad.target = null
   if (numberPad.waitingForOsKeyboard) {
@@ -195,6 +247,15 @@ export function detach(input: HTMLInputElement): void {
     // The keypad never mounted, so nothing else gives the reserved height back.
     setCustomKeyboardHeight(0)
   }
+}
+
+/**
+ * Svelte action for a number field (NumberInput): let the keypad go when the field is destroyed. A
+ * field removed while it has focus (Back, Reset, a deleted row) sends WebKit no blur or focusout, so
+ * the document listeners would never hear of it.
+ */
+export function releaseOnDestroy(input: HTMLInputElement): { destroy(): void } {
+  return { destroy: () => detach(input) }
 }
 
 /** Replace start..end with text, as typing would. False when maxlength refuses it. */

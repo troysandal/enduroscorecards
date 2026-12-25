@@ -144,3 +144,20 @@ export function bar(sel: string) {
   showBar()
   return cy.getBySel(sel)
 }
+
+/** The selected row is the one holding the focused field: focus is inside it and it is highlighted. */
+export function expectRowHighlighted(row: Cypress.Chainable<JQuery<HTMLElement>>) {
+  // Native matches(): the jQuery inside Cypress does not know :focus-within.
+  row.should(($tr) => {
+    expect($tr[0]!.matches(':focus-within'), 'focus is inside the row').to.eq(true)
+    expect($tr.css('background-color'), 'row highlight').not.to.eq('rgba(0, 0, 0, 0)')
+  })
+}
+
+/** A row with no focus inside it has no highlight. */
+export function expectRowNotHighlighted(row: Cypress.Chainable<JQuery<HTMLElement>>) {
+  row.should(($tr) => {
+    expect($tr[0]!.matches(':focus-within'), 'no focus inside the row').to.eq(false)
+    expect($tr.css('background-color'), 'no row highlight').to.eq('rgba(0, 0, 0, 0)')
+  })
+}
