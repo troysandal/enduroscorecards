@@ -37,6 +37,7 @@
 
 <!-- The row with the focused field is the selected row: highlighted while focus is anywhere inside it. -->
 <tr
+    data-row={index}
     data-cy="sprint-row"
     class="border-b border-border focus-within:bg-muted">
     <td class="w-[min(6rem,calc(100vw-15.5rem))] min-w-[min(6rem,calc(100vw-15.5rem))] text-center align-middle">

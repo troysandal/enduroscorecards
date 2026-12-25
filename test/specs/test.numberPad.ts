@@ -11,10 +11,10 @@ function build() {
   document.body.innerHTML = `
     <input data-numpad id="rider">
     <table><tbody>
-      <tr>
+      <tr data-row="0">
         <td><input data-numpad data-allow-minus id="m0"></td>
       </tr>
-      <tr>
+      <tr data-row="1">
         <td><input data-numpad data-allow-minus id="m1"></td>
         <td><input data-numpad id="s1" maxlength="2"></td>
       </tr>
@@ -258,8 +258,29 @@ describe('numberPad', () => {
     f.rider.focus() // a number field outside the rows
     expect(focusedRowIndex()).toBeUndefined()
     f.m1.focus()
-    f.m0.closest('tr')!.remove() // a row above is deleted: the index follows the DOM
+    f.m0.closest('tr')!.remove() // a row above is deleted...
+    f.m1.closest('tr')!.dataset.row = '0' // ...and Svelte renumbers the rest
     expect(focusedRowIndex()).toBe(0)
+  })
+
+  it('a table row that is not a score card row does not shift the index', () => {
+    const extra = document.createElement('tr')
+    extra.innerHTML = '<td><input data-numpad id="note"></td>'
+    f.m0.closest('tbody')!.prepend(extra)
+    f.m1.focus()
+    expect(focusedRowIndex()).toBe(1)
+    focusRowField(document.querySelector('tbody'), 0)
+    expect(document.activeElement).toBe(f.m0)
+    expect(numberPad.canPrev).toBe(false) // Previous does not step out of the card's rows
+    document.getElementById('note')!.focus()
+    expect(focusedRowIndex()).toBeUndefined()
+    expect([numberPad.canPrev, numberPad.canNext]).toEqual([false, false])
+  })
+
+  it('an empty data-row is no row, not row 0', () => {
+    f.m1.closest('tr')!.dataset.row = ''
+    f.m1.focus()
+    expect(focusedRowIndex()).toBeUndefined()
   })
 
   describe('keeping the keypad on a row after the bar changes the rows', () => {
@@ -269,6 +290,7 @@ describe('numberPad', () => {
     it('focusRowAfter: a row field has focus, so focus lands on the row act returns, selected, once drawn', async () => {
       f.m0.focus()
       const added = document.createElement('tr')
+      added.dataset.row = '2'
       added.innerHTML = '<td><input data-numpad value="14"></td>'
       // Drawn a microtask later, as Svelte draws a new row after the state changes.
       await focusRowAfter(() => {
@@ -306,6 +328,17 @@ describe('numberPad', () => {
       expect(document.activeElement).toBe(f.m0)
       expect(selection(f.m0)).toEqual([0, 2])
       expect(numberPad.target).toBe(f.m0)
+    })
+
+    it('confirmThenFocusRow: finds the row by its new number once Svelte has renumbered it', async () => {
+      f.m0.focus()
+      const second = f.m1.closest('tr')!
+      await confirmThenFocusRow(async () => true, () => {
+        f.m0.closest('tr')!.remove() // the first of two rows is deleted
+        queueMicrotask(() => { second.dataset.row = '0' })
+        return 0
+      })
+      expect(document.activeElement).toBe(f.m1)
     })
 
     it('confirmThenFocusRow: the dialog takes focus away and the answer is Cancel, so focus goes back and act never runs', async () => {

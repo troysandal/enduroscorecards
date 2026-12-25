@@ -135,6 +135,7 @@
 
 <!-- The row with the focused field is the selected row: highlighted while focus is anywhere inside it. -->
 <tr
+    data-row={index}
     class="{dq ? 'bg-destructive/15 focus-within:bg-destructive/25' : 'focus-within:bg-muted'}"
     data-cy="tkr"
     data-dq={dq ? '' : undefined}>

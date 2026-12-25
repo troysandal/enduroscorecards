@@ -12,8 +12,9 @@
 // the difference.
 //
 // The pad finds its field itself: one focusin and one focusout listener on the document
-// (installNumberPad) follow any <input data-numpad>, so a field needs no code of its own beyond that
-// attribute, plus data-allow-minus where a leading minus is allowed.
+// (installNumberPad) follow any <input data-numpad>. A field needs that attribute, data-allow-minus
+// where a leading minus is allowed, and use:releaseOnDestroy. A score card row is a <tr data-row>
+// holding its index.
 //
 // On Android, coming from a text field, the OS keyboard is still sliding away when the number
 // field takes focus. The keypad waits until it has gone (setOsKeyboardUp), or both would be on
@@ -110,29 +111,30 @@ export function advanceTo(input: HTMLInputElement | undefined): void {
   else input.focus()
 }
 
+/** The score card row (<tr data-row>) the keypad's field is in, or null. */
+function focusedRow(): HTMLTableRowElement | null {
+  return numberPad.target?.closest<HTMLTableRowElement>('tr[data-row]') ?? null
+}
+
 /**
  * The index of the score card row the keypad's field is in, or undefined (no field, or not in a row).
  * This is what "the selected row" is: the bar's Delete acts on it, and the row is highlighted while
  * focus is inside it (`focus-within`), so no component keeps a selection of its own.
  */
 export function focusedRowIndex(): number | undefined {
-  const row = numberPad.target?.closest('tr')
-  const body = row?.closest('tbody')
-  // Counted the way focusRowField finds a row, so the index read here is the index it focuses.
-  return row && body ? Array.from(body.querySelectorAll('tr')).indexOf(row) : undefined
+  const index = focusedRow()?.dataset.row
+  return index ? Number(index) : undefined
 }
 
 /** Focus and select the first number field of row `index` in a score card body. */
 export function focusRowField(body: Element | null, index: number): void {
-  const row = body?.querySelectorAll('tr')[index]
-  const input = row?.querySelector<HTMLInputElement>('input[data-numpad]')
+  const input = body?.querySelector<HTMLInputElement>(`tr[data-row="${index}"] input[data-numpad]`)
   if (input) focusField(input)
 }
 
-/** The <tbody> of the score card rows that has focus, or null when focus is elsewhere (a menu action, say). */
+/** The <tbody> of the score card rows the keypad's field is in, or null (a menu action, say). */
 function focusedRows(): Element | null {
-  const el = document.activeElement
-  return el instanceof HTMLElement ? el.closest('tbody') : null
+  return focusedRow()?.closest('tbody') ?? null
 }
 
 /** Run `act`, which changes the rows and returns the index of the row to land on; then, if `body` is the list that had focus, keep typing there. */
@@ -159,10 +161,10 @@ export function focusRowAfter(act: () => number): Promise<void> {
  * native dialog takes it away. Resolves to whether it was confirmed.
  */
 export async function confirmThenFocusRow(ask: () => Promise<boolean>, act: () => number): Promise<boolean> {
-  const previous = document.activeElement
+  const previous = numberPad.target // read now: the dialog blurs it
   const body = focusedRows()
   if (!(await ask())) {
-    if (body && previous instanceof HTMLElement && previous.isConnected) previous.focus()
+    if (body && previous?.isConnected) previous.focus()
     return false
   }
   await actThenFocusRow(body, act)
@@ -209,8 +211,8 @@ export function installNumberPad(): void {
 
 /** The fields Previous and Next move through: the score card rows (their <tbody>), never the race details above. */
 function rowFields(input: HTMLInputElement): HTMLInputElement[] {
-  const body = input.closest('tbody')
-  return body ? Array.from(body.querySelectorAll<HTMLInputElement>('input[data-numpad]')) : []
+  const body = input.closest('tr[data-row]')?.closest('tbody')
+  return body ? Array.from(body.querySelectorAll<HTMLInputElement>('tr[data-row] input[data-numpad]')) : []
 }
 
 function updateNeighbours(input: HTMLInputElement): void {
