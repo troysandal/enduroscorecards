@@ -28,6 +28,9 @@ const config: CapacitorConfig = {
   // plugin also pins its offset to 0, so switching keyboards can't leave the page pushed
   // down (issue #15). See DESIGN.md "Zoom, keyboard and full-screen height".
   ios: { scrollEnabled: false },
+  // `cap sync` writes the Xcode project's iOS 18 minimum into Package.swift as `.v18`, which
+  // needs Swift tools 6.0. Capacitor's default is 5.9.
+  experimental: { ios: { spm: { swiftToolsVersion: '6.0' } } },
   ...(isDev && {
     server: {
       url: `http://${getLocalIp()}:${CAP_DEV_PORT}`,
