@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { serializeForExport, unwrapDB } from '../../src/db/database'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { saveDB, serializeForExport, unwrapDB } from '../../src/db/database'
+import { store } from '../../src/db/store'
 import type { Race } from '../../src/models/race'
 
 describe('Database', () => {
@@ -82,6 +83,33 @@ describe('Database', () => {
     expect(loaded.data.races[0].timeCard.checkpoints[0].minute).to.be.NaN
   })
 
+  it('exports only the races, and loads them back as not tipped', () => {
+    const exported = JSON.parse(serializeForExport([]))
+    expect(exported.data).toEqual({ races: [] })
+    expect((unwrapDB(exported) as any).data.hasTipped).toBe(false)
+  })
+
+  describe('saving', () => {
+    afterEach(() => { vi.restoreAllMocks() })
+
+    it('runs one save at a time, in order, and carries on after a failure', async () => {
+      const log: string[] = []
+      let failFirst!: (error: Error) => void
+      vi.spyOn(store, 'save')
+        .mockImplementationOnce(() => { log.push('first'); return new Promise((_, reject) => { failFirst = reject }) })
+        .mockImplementationOnce(async (db: any) => { log.push(`second ${db.data.hasTipped}`) })
+
+      const first = saveDB({ races: [], hasTipped: false })
+      const second = saveDB({ races: [], hasTipped: true })
+      await vi.waitFor(() => expect(log).toEqual(['first']))
+      failFirst(new Error('disk full'))
+
+      await expect(first).rejects.toThrow('disk full')
+      await second
+      expect(log).toEqual(['first', 'second true'])
+    })
+  })
+
   describe('migrates old schema to new schema', () => {
     it('v1 -> v2', () => {
       const oldDb = {
@@ -104,6 +132,7 @@ describe('Database', () => {
         ]
       };
       const expectedDb = {
+        hasTipped: false,
         races: [
           {
             raceType: 'time_keeper',
@@ -148,6 +177,7 @@ describe('Database', () => {
       }
 
       const expectedDb = {
+        hasTipped: false,
         races: [
           {
             raceType: 'time_keeper',
@@ -182,7 +212,7 @@ describe('Database', () => {
         }
       }
       const db = unwrapDB(oldDb) as any
-      expect(db.schemaVersion).toBe(6)
+      expect(db.schemaVersion).toBe(7)
       expect(db.data.races.map((r: any) => r.raceDate)).toEqual([null, null])
     })
 
@@ -212,8 +242,13 @@ describe('Database', () => {
     it('v5 -> v6 gives sprints a blank rider minute', () => {
       const sprint = { raceType: 'sprint', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { tests: [] } }
       const db = unwrapDB({ schemaVersion: 5, data: { races: [sprint, sprint] } }) as any
-      expect(db.schemaVersion).toBe(6)
+      expect(db.schemaVersion).toBe(7)
       expect(db.data.races.map((r: any) => r.timeCard.riderMinute)).toEqual(['', ''])
+    })
+
+    it('v6 -> v7 adds hasTipped, and v7 keeps it', () => {
+      expect((unwrapDB({ schemaVersion: 6, data: { races: [] } }) as any).data).toEqual({ races: [], hasTipped: false })
+      expect((unwrapDB({ schemaVersion: 7, data: { races: [], hasTipped: true } }) as any).data.hasTipped).toBe(true)
     })
 
     it('v6 keeps a sprint rider minute', () => {

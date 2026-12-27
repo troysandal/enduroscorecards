@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
-const DB_KEY = 'enduro_time_card'
-const SCHEMA_VERSION = 5
+export const DB_KEY = 'enduro_time_card'
+const SCHEMA_VERSION = 7
 
 export interface SeedRace {
   id: string
@@ -21,7 +21,7 @@ export function seedRace(
   const timeCard =
     raceType === 'time_keeper'
       ? { riderMinute: '1', format: 'AMA', checkpoints: [] }
-      : { tests: [] }
+      : { riderMinute: '', tests: [] }
   return { id, name, raceType, createdAt, raceDate, timeCard }
 }
 
@@ -29,7 +29,7 @@ export function seedRace(
  * Visit the app with a seeded database, empty by default. Seeding happens in
  * onBeforeLoad so it is in place before the app reads localStorage.
  */
-export function visitHome(races: object[] = [], hash: string = '#') {
+export function visitHome(races: object[] = [], hash: string = '#', hasTipped = false) {
   // Leave the app first. If the previous test ended on an Edit hash, visiting
   // a URL that differs only by hash is not a page load: it fires popstate in
   // the old page (hitting the unsaved-changes confirm) and cy.visit never
@@ -40,7 +40,7 @@ export function visitHome(races: object[] = [], hash: string = '#') {
       // Always written, even when empty: with no database the app adds the example races
       win.localStorage.setItem(
         DB_KEY,
-        JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: { races } })
+        JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: { races, hasTipped } })
       )
     },
   })

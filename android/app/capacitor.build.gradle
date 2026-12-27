@@ -17,6 +17,7 @@ dependencies {
     implementation project(':capacitor-share')
     implementation project(':capawesome-capacitor-mail-composer')
     implementation project(':capgo-capacitor-date-picker')
+    implementation project(':capgo-native-purchases')
     implementation project(':timecard-scanner')
 
 }

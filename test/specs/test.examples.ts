@@ -49,6 +49,7 @@ describe('Example races', () => {
       const races = db.races as Race[]
 
       expect(firstLaunch).toBe(true)
+      expect(db.hasTipped).toBe(false)
       expect(races).toHaveLength(3)
       expect(races[0]!.createdAt).toBeInstanceOf(Date)
       expect(store.save).toHaveBeenCalledOnce()
@@ -61,6 +62,18 @@ describe('Example races', () => {
       vi.mocked(store.load).mockResolvedValue(null)
       vi.mocked(store.exists).mockResolvedValue(true)
       expect((await loadDB()).firstLaunch).toBe(false)
+    })
+
+    it('reports a database it could not read', async () => {
+      vi.mocked(store.load).mockResolvedValue({ schemaVersion: 7, data: { races: [], hasTipped: true } })
+      expect(await loadDB()).toMatchObject({ unreadable: false, db: { hasTipped: true } })
+
+      vi.mocked(store.load).mockResolvedValue(null)
+      vi.mocked(store.exists).mockResolvedValue(true)
+      expect(await loadDB()).toMatchObject({ unreadable: true, db: { races: [], hasTipped: false } })
+
+      vi.mocked(store.exists).mockResolvedValue(false)
+      expect((await loadDB()).unreadable).toBe(false)
     })
 
     it('does not seed when the user has no races left', async () => {

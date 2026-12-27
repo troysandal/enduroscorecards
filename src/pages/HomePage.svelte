@@ -3,6 +3,7 @@
   import HomeMenu from "../components/HomeMenu.svelte";
   import RaceActionsSheet from "../components/RaceActionsSheet.svelte";
   import SafeAreaTop from "../components/SafeAreaTop.svelte";
+  import TipSheet from "../components/TipSheet.svelte";
   import TypeBadge from "../components/TypeBadge.svelte";
   import { longPress } from "../lib/longPress";
   import { type Race } from "../models/race";
@@ -21,6 +22,7 @@
   let scores = $derived(new Map(items.map((race) => [race.id, scoreSummary(race)])));
   let menuFor: Race | null = $state(null);
   let showAbout = $state(false);
+  let showTips = $state(false);
 </script>
 
 <div class="h-app flex flex-col bg-background max-w-2xl w-full mx-auto overflow-hidden safe-x">
@@ -39,7 +41,7 @@
       </div>
       <!-- Centered with flex, not a transform: a transform would become the containing block of the menu's fixed backdrop. -->
       <div class="absolute inset-y-0 right-0 flex items-center">
-        <HomeMenu onAbout={() => (showAbout = true)} />
+        <HomeMenu onAbout={() => (showAbout = true)} onTip={() => (showTips = true)} />
       </div>
     </div>
   </header>
@@ -158,4 +160,8 @@
 
 {#if showAbout}
   <AboutSheet onClose={() => (showAbout = false)} />
+{/if}
+
+{#if showTips}
+  <TipSheet onClose={() => (showTips = false)} />
 {/if}

@@ -1,6 +1,8 @@
 /// <reference types="cypress" />
 
 import {
+  DB_KEY,
+  saveAndExpectClean,
   seedRace,
   visitHome,
   expectNoConfirm,
@@ -25,6 +27,25 @@ describe('Home Page', () => {
       cy.getBySel('empty-state').should('contain.text', 'Track your races and verify your scores.').and('contain.text', 'Tap + below')
       cy.getBySel('race-list').should('not.exist')
     })
+  })
+
+  it('remembers a tip through adding, editing and deleting a card', () => {
+    const expectStored = (cards: number) =>
+      cy.window().should((win) => {
+        const { data } = JSON.parse(win.localStorage.getItem(DB_KEY)!)
+        expect(data.races).to.have.length(cards)
+        expect(data.hasTipped).to.eq(true)
+      })
+    visitHome([TK_OLD], '#', true)
+    addRace('sprint')
+    expectStored(2)
+    cy.getBySel('race-name-input').clear().type('Tipped')
+    saveAndExpectClean()
+    expectStored(2)
+    cy.go('back')
+    rowNames().should('contain.text', 'Tipped')
+    deleteRow(rows().first())
+    expectStored(1)
   })
 
   describe('scores', () => {
