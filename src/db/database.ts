@@ -2,6 +2,14 @@ import type { Race, SprintEnduroData, TimeKeeperEnduro } from '../models/race';
 import { CheckpointTypes } from '../models/timekeeper';
 import { store } from './store';
 import { attachExamplePhotos, exampleRaces } from './examples';
+import { createQueue } from '../lib/queue';
+
+/** What the database holds. Saving always writes all of it, so a new field here is a compile error until every save has it. */
+export interface Database {
+  races: Race[];
+  /** True once a tip was paid or restored on this phone. Never goes back to false. */
+  hasTipped: boolean;
+}
 
 function reviveSprintEnduroData(sprint: SprintEnduroData) {
   sprint.riderMinute ??= ''; // also covers hand-edited or imported files, like the time keeper revive
@@ -23,7 +31,7 @@ function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
   });
 }
 
-const CURRENT_SCHEMA_VERSION = 6;
+const CURRENT_SCHEMA_VERSION = 7;
 type Migration = (data: any) => Object;
 
 const migrations: Record<number, Migration> = {
@@ -92,6 +100,12 @@ const migrations: Record<number, Migration> = {
       });
     }
     return db;
+  },
+  // Migrate v6 -> v7
+  6: (db: any) => {
+    // Added hasTipped, beside races
+    if (db.data) db.data.hasTipped ??= false;
+    return db;
   }
 };
 
@@ -109,6 +123,9 @@ export function unwrapDB(db: any): Object {
 
   db.schemaVersion = CURRENT_SCHEMA_VERSION;
 
+  // A current-version export has no hasTipped (see serializeForExport), and no migration to add it
+  if (db.data) db.data.hasTipped = db.data.hasTipped === true;
+
   // Revive races (Dates, NaN)
   const races = db?.data?.races;
   if (races && Array.isArray(races)) {
@@ -125,48 +142,58 @@ export function unwrapDB(db: any): Object {
   return db;
 }
 
-function wrapDB(db: Object) {
+function wrapDB(db: Database) {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     data: db
   }
 }
 
-/** `races` as the text the database file would hold, so it can be pasted back in through `unwrapDB`. */
+/**
+ * `races` as the text the database file would hold, so it can be pasted back in through `unwrapDB`.
+ * Only the races: whether someone has tipped is not ours to mail around.
+ */
 export function serializeForExport(races: Race[]): string {
-  return JSON.stringify(wrapDB({races}));
+  return JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, data: { races } });
 }
 
 export interface LoadedDB {
-  db: { races: Race[] };
+  db: Database;
   /** True when nothing had been saved yet, so the example races were just added. */
   firstLaunch: boolean;
+  /** True when a database exists but could not be read: `db` is empty, and saving it replaces that file. */
+  unreadable: boolean;
 }
 
 export async function loadDB(): Promise<LoadedDB> {
   const saved = await store.load();
   if (saved) {
-    return { db: (unwrapDB(saved) as any).data ?? { races: [] }, firstLaunch: false };
+    const db = (unwrapDB(saved) as any).data ?? { races: [], hasTipped: false };
+    return { db, firstLaunch: false, unreadable: false };
   }
   // An unreadable database is not a first launch: don't write over it
   if (await store.exists()) {
-    return { db: { races: [] }, firstLaunch: false };
+    return { db: { races: [], hasTipped: false }, firstLaunch: false, unreadable: true };
   }
-  return { db: await seedDB(), firstLaunch: true };
+  return { db: await seedDB(), firstLaunch: true, unreadable: false };
 }
 
 /** First launch: saves the example races and returns them as a later load would. */
-async function seedDB(): Promise<LoadedDB['db']> {
+async function seedDB(): Promise<Database> {
   const races = exampleRaces();
   await attachExamplePhotos(races);
+  const db: Database = { races, hasTipped: false };
   try {
-    await saveDB({races});
+    await saveDB(db);
   } catch (e) {
     console.warn('could not save the example races', e);
   }
-  return (unwrapDB(JSON.parse(JSON.stringify(wrapDB({races})))) as any).data;
+  return (unwrapDB(JSON.parse(JSON.stringify(wrapDB(db)))) as any).data;
 }
 
-export async function saveDB(db: Object): Promise<void> {
-  await store.save(wrapDB(db));
+// One save at a time: a tip can be recorded while a card is being saved, and the later save must win.
+const enqueueSave = createQueue();
+
+export function saveDB(db: Database): Promise<void> {
+  return enqueueSave(() => store.save(wrapDB(db)));
 }

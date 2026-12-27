@@ -8,6 +8,7 @@
 
 import { Dialog } from '@capacitor/dialog'
 import { getRunMode } from '../platform'
+import { createQueue } from './queue'
 
 export interface ConfirmOptions {
   title: string
@@ -34,12 +35,7 @@ export type PendingDialog =
 /** The dialog the web sheet is showing, or null. Read by ConfirmHost. */
 export const dialogState = $state<{ current: PendingDialog | null }>({ current: null })
 
-let queue: Promise<unknown> = Promise.resolve()
-function enqueue<T>(job: () => Promise<T>): Promise<T> {
-  const run = queue.then(job, job)
-  queue = run.catch(() => {})
-  return run
-}
+const enqueue = createQueue()
 
 function showSheet(dialog: Omit<PendingDialog, 'resolve'>): Promise<boolean> {
   return new Promise<boolean>((resolve) => {

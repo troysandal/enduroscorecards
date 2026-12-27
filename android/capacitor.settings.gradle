@@ -30,5 +30,8 @@ project(':capawesome-capacitor-mail-composer').projectDir = new File('../node_mo
 include ':capgo-capacitor-date-picker'
 project(':capgo-capacitor-date-picker').projectDir = new File('../node_modules/@capgo/capacitor-date-picker/android')
 
+include ':capgo-native-purchases'
+project(':capgo-native-purchases').projectDir = new File('../node_modules/@capgo/native-purchases/android')
+
 include ':timecard-scanner'
 project(':timecard-scanner').projectDir = new File('../node_modules/timecard-scanner/android')

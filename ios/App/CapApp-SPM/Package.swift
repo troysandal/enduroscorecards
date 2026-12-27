@@ -21,6 +21,7 @@ let package = Package(
         .package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share"),
         .package(name: "CapawesomeCapacitorMailComposer", path: "../../../node_modules/@capawesome/capacitor-mail-composer"),
         .package(name: "CapgoCapacitorDatePicker", path: "../../../node_modules/@capgo/capacitor-date-picker"),
+        .package(name: "CapgoNativePurchases", path: "../../../node_modules/@capgo/native-purchases"),
         .package(name: "TimecardScanner", path: "../../../node_modules/timecard-scanner")
     ],
     targets: [
@@ -37,6 +38,7 @@ let package = Package(
                 .product(name: "CapacitorShare", package: "CapacitorShare"),
                 .product(name: "CapawesomeCapacitorMailComposer", package: "CapawesomeCapacitorMailComposer"),
                 .product(name: "CapgoCapacitorDatePicker", package: "CapgoCapacitorDatePicker"),
+                .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
                 .product(name: "TimecardScanner", package: "TimecardScanner")
             ]
         )
