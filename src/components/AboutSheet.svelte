@@ -1,13 +1,13 @@
 <script lang="ts">
   // The Home menu's About: why the app exists, tips, how to reach us, and the credits.
   import { onMount } from 'svelte'
+  import AppLogo from './AppLogo.svelte'
   import Sheet from './Sheet.svelte'
   import CreditsSheet from './CreditsSheet.svelte'
   import TipSheet from './TipSheet.svelte'
   import { baseFeedbackInfo, composeContact, contactHref, getFeedbackInfo } from '../lib/feedback'
   import { mail } from '../lib/mail.svelte'
   import { loadTips, tips } from '../lib/tips.svelte'
-  import appIcon from '../assets/app-icon.svg?raw'
   import heartSvg from '../assets/heart.svg?raw'
   import tipSvg from '../assets/tip.svg?raw'
   import feedbackSvg from '../assets/feedback.svg?raw'
@@ -50,7 +50,7 @@
   <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8">
     <div class="flex min-h-full flex-col">
       <div class="min-h-6 grow" aria-hidden="true"></div>
-      <span class="mx-auto flex size-20 overflow-hidden rounded-[22%] [&>svg]:size-full">{@html appIcon}</span>
+      <AppLogo class="mx-auto size-20 rounded-[22%] border-3" />
       <h2 id="about-title" class="mt-5 text-center font-display text-2xl font-extrabold tracking-tight text-foreground">
         Enduro Score Cards
       </h2>

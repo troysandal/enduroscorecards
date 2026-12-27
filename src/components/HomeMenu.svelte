@@ -5,8 +5,8 @@
   import { baseFeedbackInfo, composeContact, contactHref, getFeedbackInfo } from '../lib/feedback'
   import { mail } from '../lib/mail.svelte'
   import { loadTips, tips } from '../lib/tips.svelte'
+  import AppLogo from './AppLogo.svelte'
   import HeaderMenu from './HeaderMenu.svelte'
-  import appIcon from '../assets/app-icon.svg?raw'
   import aboutSvg from '../assets/about.svg?raw'
   import tipSvg from '../assets/tip.svg?raw'
   import feedbackSvg from '../assets/feedback.svg?raw'
@@ -22,7 +22,7 @@
 </script>
 
 <HeaderMenu dataCy="home-menu" buttonLabel="App menu" menuLabel="App menu" buttonClass="" bind:open>
-  {#snippet button()}<span class="flex size-9 overflow-hidden rounded-lg border-2 border-black [&>svg]:size-full">{@html appIcon}</span>{/snippet}
+  {#snippet button()}<AppLogo class="size-9 rounded-lg border-2" />{/snippet}
   {#snippet children({ item, close })}
     <button type="button" role="menuitem" data-cy="menu-about" class={item} onclick={() => { close(); onAbout() }}>
       {@html aboutSvg}

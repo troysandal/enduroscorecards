@@ -34,9 +34,25 @@ describe('Home title', () => {
       expect($h[0]!.getBoundingClientRect().height).to.be.lessThan(1.3 * 40)
     })
   })
+})
 
-  it('has a black border on the menu icon', () => {
-    cy.getBySel('home-menu-button').find('span').should('have.css', 'border-top-color', 'rgb(0, 0, 0)')
+// Tipping is native only, but what it leaves in the database shows on the web too.
+describe('app logo', () => {
+  const GOLD = '[fill="#FFC72C"]'
+
+  ;[false, true].forEach((hasTipped) => {
+    it(`is ${hasTipped ? 'a gold $ after' : 'a black S before'} a tip, on Home and in About`, () => {
+      visitHome([], '#', hasTipped)
+      openMenu()
+      cy.getBySel('menu-about').click()
+      cy.getBySel('about').should('be.visible')
+      cy.getBySel('app-logo').should('have.length', 2).each(($logo) => {
+        expect($logo.find('svg')).to.have.length(1)
+        expect($logo.find(GOLD)).to.have.length(hasTipped ? 1 : 0)
+        expect($logo).to.have.css('border-top-color', 'rgb(0, 0, 0)')
+        expect(parseFloat($logo.css('border-top-width'))).to.be.at.least(2)
+      })
+    })
   })
 })
 
