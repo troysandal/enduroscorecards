@@ -47,7 +47,7 @@ describe('Home menu', () => {
     openMenu()
     cy.get('[data-cy=home-menu] > *')
       .then(($els) => [...$els].map((el) => el.textContent!.trim()))
-      .should('deep.equal', ['About', 'Feedback'])
+      .should('deep.equal', ['About', 'Feedback']) // no Tip Me! on the web
     cy.focused().should('not.exist')
   })
 
@@ -94,6 +94,7 @@ describe('Home menu', () => {
     cy.getBySel('about-contact').should('contain.text', 'Send me Feedback')
     cy.getBySel('about-website').should('contain.text', 'Learn More')
     cy.getBySel('about-github').should('contain.text', 'Yes, it’s Open Source')
+    cy.getBySel('about-tip').should('not.exist') // iOS and Android only
 
     cy.getBySel('about-contact')
       .should('have.attr', 'href')

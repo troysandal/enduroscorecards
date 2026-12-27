@@ -1,12 +1,15 @@
 <script lang="ts">
-  // The Home menu's About: why the app exists, how to reach us, and the credits.
+  // The Home menu's About: why the app exists, tips, how to reach us, and the credits.
   import { onMount } from 'svelte'
   import Sheet from './Sheet.svelte'
   import CreditsSheet from './CreditsSheet.svelte'
+  import TipSheet from './TipSheet.svelte'
   import { baseFeedbackInfo, composeContact, contactHref, getFeedbackInfo } from '../lib/feedback'
   import { mail } from '../lib/mail.svelte'
+  import { loadTips, tips } from '../lib/tips.svelte'
   import appIcon from '../assets/app-icon.svg?raw'
   import heartSvg from '../assets/heart.svg?raw'
+  import tipSvg from '../assets/tip.svg?raw'
   import feedbackSvg from '../assets/feedback.svg?raw'
   import globeSvg from '../assets/globe.svg?raw'
   import githubSvg from '../assets/github.svg?raw'
@@ -23,16 +26,24 @@
 
   let info = $state(baseFeedbackInfo())
   onMount(async () => { info = await getFeedbackInfo() })
+  onMount(() => void loadTips())
 
   let showCredits = $state(false)
+  let showTips = $state(false)
 </script>
 
 {#snippet row(icon: string, title: string, text: string, link: boolean = false)}
   <span class="mt-0.5 shrink-0 text-primary [&>svg]:size-7">{@html icon}</span>
   <div class="min-w-0">
     <h3 class="text-base font-bold text-foreground">{title}</h3>
-    <p class="text-base break-words {link ? 'text-primary underline' : 'text-muted-foreground'}">{text}</p>
+    <p class="text-base wrap-break-word {link ? 'text-primary underline' : 'text-muted-foreground'}">{text}</p>
   </div>
+{/snippet}
+
+{#snippet chevron()}
+  <svg class="mt-1.5 ml-auto shrink-0 text-muted-foreground" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+    <path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
 {/snippet}
 
 <Sheet title="About" labelledBy="about-title" dataCy="about" size="tall" {onClose}>
@@ -48,6 +59,14 @@
       {/if}
       <ul class="mt-6 flex flex-col gap-4">
         <li class="flex gap-4" data-cy="about-story">{@render row(heartSvg, 'Why', STORY)}</li>
+        {#if tips.products.length}
+          <li>
+            <button type="button" class="flex min-h-touch w-full items-start gap-4 text-left" data-cy="about-tip" onclick={() => (showTips = true)}>
+              {@render row(tipSvg, 'Tip Me!', 'Help keep this app running')}
+              {@render chevron()}
+            </button>
+          </li>
+        {/if}
         <li>
           {#if mail.canCompose}
             <button type="button" class="flex min-h-touch w-full gap-4 text-left" data-cy="about-contact" onclick={() => void composeContact(info)}>
@@ -72,9 +91,7 @@
         <li>
           <button type="button" class="flex min-h-touch w-full items-start gap-4 text-left" data-cy="about-credits" onclick={() => (showCredits = true)}>
             {@render row(creditsSvg, 'Open Source Credits', 'Libraries and fonts this app uses')}
-            <svg class="mt-1.5 ml-auto shrink-0 text-muted-foreground" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            {@render chevron()}
           </button>
         </li>
       </ul>
@@ -96,4 +113,8 @@
 
 {#if showCredits}
   <CreditsSheet onClose={() => (showCredits = false)} />
+{/if}
+
+{#if showTips}
+  <TipSheet onClose={() => (showTips = false)} />
 {/if}

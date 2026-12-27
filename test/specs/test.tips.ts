@@ -100,6 +100,12 @@ describe('loading the tips', () => {
     ])
   })
 
+  it('uses the store names', async () => {
+    plugin.getProducts.mockResolvedValue({ products: [{ ...product(SMALL, '$1.99'), title: 'Braap!' }, { ...product(LARGE, '$4.99'), title: '' }] })
+    const { tips } = await launch('ios')
+    expect(tips.products.map((p) => p.label)).toEqual(['Braap!', 'Large tip'])
+  })
+
   it('tries again after an error, an empty answer and a single tip, then stops', async () => {
     plugin.getProducts.mockRejectedValueOnce(new Error('offline'))
     const { tips, loadTips } = await launch('ios')

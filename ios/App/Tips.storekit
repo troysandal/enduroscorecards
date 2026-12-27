@@ -1,0 +1,27 @@
+{
+  "identifier" : "7E1D5A20",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "7E1D5A21",
+      "localizations" : [ { "description" : "A small tip", "displayName" : "Little Braaps!", "locale" : "en_US" } ],
+      "productID" : "com.troysandal.enduroscorecards.tip.small",
+      "referenceName" : "Small tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "7E1D5A22",
+      "localizations" : [ { "description" : "A large tip", "displayName" : "Big Braaps!", "locale" : "en_US" } ],
+      "productID" : "com.troysandal.enduroscorecards.tip.large",
+      "referenceName" : "Large tip",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : { "_locale" : "en_US", "_storefront" : "USA" },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

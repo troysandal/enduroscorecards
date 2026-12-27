@@ -65,6 +65,21 @@ describe('touch targets', () => {
     cy.document().then((doc) => expectTargets(doc))
   })
 
+  it('About', () => {
+    visitHome([tk])
+    cy.getBySel('home-menu-button').click()
+    cy.getBySel('menu-about').click()
+    cy.getBySel('about').should('be.visible')
+    cy.document().then((doc) => expectTargets(doc))
+    // Its rows are links where they leave the app
+    cy.getBySel('about').find('a').should(($links) => {
+      expect($links).to.have.length(3)
+      $links.each((_, a) => {
+        expect(a.getBoundingClientRect().height, describeEl(a)).to.be.at.least(MIN - 0.5)
+      })
+    })
+  })
+
   it('race picker', () => {
     visitHome([tk])
     cy.getBySel('add-enduro').click()

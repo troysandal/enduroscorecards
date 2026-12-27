@@ -12,7 +12,7 @@ import { Capacitor } from '@capacitor/core'
 import { NativePurchases, PURCHASE_TYPE, type Transaction } from '@capgo/native-purchases'
 import { createQueue } from './queue'
 
-/** The same IDs in App Store Connect and Play Console, in the order they are shown. */
+/** The same IDs in App Store Connect and Play Console, in the order they are shown. Labels are for a product with no name. */
 const TIPS = [
   { id: 'com.troysandal.enduroscorecards.tip.small', label: 'Small tip' },
   { id: 'com.troysandal.enduroscorecards.tip.large', label: 'Large tip' },
@@ -20,6 +20,7 @@ const TIPS = [
 
 export interface Tip {
   id: string
+  /** The product's name in the store, so the button matches the store's payment sheet. */
   label: string
   /** As the store formats it, in the user's own currency. */
   price: string
@@ -79,7 +80,7 @@ async function fetchTips(): Promise<void> {
   // The stores promise neither the order nor one entry per ID. A tip they don't know is left out.
   const found = TIPS.flatMap((tip) => {
     const product = products.find((p) => p.identifier === tip.id)
-    return product ? [{ ...tip, price: product.priceString }] : []
+    return product ? [{ id: tip.id, label: product.title || tip.label, price: product.priceString }] : []
   })
   if (found.length) tips.products = found
 }
