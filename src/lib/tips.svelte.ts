@@ -86,20 +86,27 @@ async function fetchTips(): Promise<void> {
 }
 
 let cleaning: Promise<void> | null = null
+/** The product IDs of the paid tips the current clean-up finds, so a tap waiting for it doesn't sell the same tip twice. */
+let foundByCleanUp: Set<string> | null = null
 /** Records and closes tips the store still holds open: approved later (Ask to Buy, slow cards) or cut off by a crash. */
 export function cleanUp(): Promise<void> {
   if (!Capacitor.isNativePlatform() || tips.buying) return Promise.resolve()
-  cleaning ??= enqueue(settleOpenTips)
+  if (cleaning) return cleaning
+  const found = new Set<string>()
+  foundByCleanUp = found
+  cleaning = enqueue(() => settleOpenTips(found))
     .then(() => {}, (error) => console.warn('could not check for open tips', error))
-    .finally(() => { cleaning = null })
+    .finally(() => { cleaning = foundByCleanUp = null })
   return cleaning
 }
 
-/** True if one of them was a paid tip. */
-async function settleOpenTips(): Promise<boolean> {
-  const open = await getOpenTips()
-  for (const transaction of open) await settle(transaction)
-  return open.some((transaction) => !isRefunded(transaction))
+/** True if one of them was a paid tip. Adds the product IDs of those to `found`. */
+async function settleOpenTips(found = new Set<string>()): Promise<boolean> {
+  for (const transaction of await getOpenTips()) {
+    await settle(transaction)
+    if (!isRefunded(transaction)) found.add(transaction.productIdentifier)
+  }
+  return found.size > 0
 }
 
 async function getOpenTips(): Promise<Transaction[]> {
@@ -136,8 +143,11 @@ async function recordTip(): Promise<boolean> {
 export async function buyTip(id: string): Promise<BuyResult | null> {
   if (tips.buying || tips.restoring) return null
   tips.buying = id
+  const found = foundByCleanUp
   try {
-    return await enqueue(() => buy(id))
+    // A clean-up that was running at the tap may have found this very tip, approved while the app was away.
+    // If it couldn't save it, the tip is still open and a later clean-up will.
+    return await enqueue(async () => (found?.has(id) ? 'thanks' : buy(id)))
   } catch (error) {
     console.warn('could not buy the tip', error)
     return 'failed'

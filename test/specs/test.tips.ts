@@ -36,6 +36,7 @@ const both = { products: [product(SMALL, '$1.99'), product(LARGE, '$4.99')] }
 const tip = (over: object = {}) => ({
   transactionId: 't1', productIdentifier: SMALL, purchaseToken: 't1', purchaseState: '1', isAcknowledged: false, ...over,
 })
+type StoreTip = ReturnType<typeof tip>
 const refunded = (over: object = {}) => tip({ transactionId: 'r1', revocationDate: '2026-12-01T00:00:00Z', ...over })
 const purchases = (...list: object[]) => ({ purchases: list })
 const open = (...transactions: object[]) => ({ transactions })
@@ -338,6 +339,119 @@ describe('clean-up', () => {
     products.resolve(both)
     await Promise.all([loading, cleaning])
     expect(plugin.getUnfinishedTransactions).toHaveBeenCalledOnce()
+  })
+})
+
+describe.each(['ios', 'android'] as const)('tapping a tip during a clean-up on %s', (platform) => {
+  const small = () => tip({ transactionId: 'small', purchaseToken: 'small' })
+  const large = () => tip({ transactionId: 'large', purchaseToken: 'large', productIdentifier: LARGE })
+
+  /** A store that remembers: closing a tip acknowledges it on Android, and takes it off the open list on iOS. */
+  function storeHolds(...list: StoreTip[]) {
+    plugin.getPurchases.mockImplementation(async () => purchases(...list.map((t) => ({ ...t }))))
+    plugin.getUnfinishedTransactions.mockImplementation(async () => open(...list.filter((t) => !t.isAcknowledged)))
+    plugin.finishTransaction.mockImplementation(async ({ transactionId }: { transactionId: string }) => {
+      log.push('close')
+      const closed = list.find((t) => t.transactionId === transactionId)
+      if (closed) closed.isAcknowledged = true
+    })
+  }
+
+  /** Starts a clean-up that waits in its nth save. */
+  async function cleanUpWaitingInSave(module: Module, nth = 1) {
+    const saving = deferred<void>()
+    let saves = 0
+    save.mockImplementation(async () => {
+      log.push('save')
+      if (++saves === nth) await saving.promise
+    })
+    const cleaning = module.cleanUp()
+    await vi.waitFor(() => expect(saves).toBe(nth))
+    return { cleaning, finishSaving: () => saving.resolve() }
+  }
+
+  it.each([false, true])('says thanks for the tip being recorded, without selling it again (tipped before: %s)', async (hasTipped) => {
+    const module = await launch(platform, { hasTipped })
+    storeHolds(small())
+    const { finishSaving } = await cleanUpWaitingInSave(module)
+    const buying = module.buyTip(SMALL)
+    finishSaving()
+    expect(await buying).toBe('thanks')
+    expect(log).toEqual(['save', 'close'])
+  })
+
+  it('says thanks for a tip already recorded while the next one still is', async () => {
+    const module = await launch(platform)
+    storeHolds(small(), large())
+    const { finishSaving } = await cleanUpWaitingInSave(module, 2)
+    const buying = module.buyTip(SMALL)
+    finishSaving()
+    expect(await buying).toBe('thanks')
+    expect(log).toEqual(['save', 'close', 'save', 'close'])
+  })
+
+  it('sells the other tip', async () => {
+    const module = await launch(platform)
+    storeHolds(small())
+    const { finishSaving } = await cleanUpWaitingInSave(module)
+    const buying = module.buyTip(LARGE)
+    finishSaving()
+    expect(await buying).toBe('thanks')
+    expect(log).toEqual(['save', 'close', 'buy', 'save', 'close'])
+    expect(plugin.purchaseProduct).toHaveBeenCalledWith(expect.objectContaining({ productIdentifier: LARGE }))
+  })
+
+  it('sells the same tip again once the clean-up is over', async () => {
+    const module = await launch(platform)
+    storeHolds(small())
+    await module.cleanUp()
+    log = []
+    expect(await module.buyTip(SMALL)).toBe('thanks')
+    expect(log).toEqual([...(platform === 'android' ? ['save', 'consume'] : []), 'buy', 'save', 'close'])
+  })
+
+  it('says thanks when the tip was saved but could not be closed', async () => {
+    const module = await launch(platform)
+    storeHolds(small())
+    plugin.finishTransaction.mockRejectedValue(new Error('offline'))
+    const { finishSaving } = await cleanUpWaitingInSave(module)
+    const buying = module.buyTip(SMALL)
+    finishSaving()
+    expect(await buying).toBe('thanks')
+    expect(log).toEqual(['save'])
+    expect(plugin.purchaseProduct).not.toHaveBeenCalled()
+  })
+
+  it('says thanks when the tip could not be saved, and records it later', async () => {
+    const module = await launch(platform)
+    storeHolds(small())
+    const saving = deferred<void>()
+    save.mockImplementationOnce(async () => { await saving.promise; throw new Error('disk full') })
+    void module.cleanUp()
+    await vi.waitFor(() => expect(save).toHaveBeenCalledOnce())
+    const buying = module.buyTip(SMALL)
+    saving.resolve()
+    expect(await buying).toBe('thanks')
+    expect(log).toEqual([])
+    await module.cleanUp()
+    expect(log).toEqual(['save', 'close'])
+    expect(plugin.purchaseProduct).not.toHaveBeenCalled()
+  })
+
+  it('does not count a refunded tip', async () => {
+    const module = await launch(platform)
+    const closing = deferred<void>()
+    plugin.getPurchases.mockResolvedValueOnce(purchases(refunded()))
+    plugin.getUnfinishedTransactions.mockResolvedValueOnce(open(refunded()))
+    plugin.finishTransaction.mockImplementationOnce(() => closing.promise)
+    void module.cleanUp()
+    await vi.waitFor(() => expect(plugin.finishTransaction).toHaveBeenCalledOnce())
+    // Google no longer lists a refunded tip as owned
+    plugin.getPurchases.mockResolvedValue(purchases())
+    const buying = module.buyTip(SMALL)
+    closing.resolve()
+    expect(await buying).toBe('thanks')
+    expect(plugin.purchaseProduct).toHaveBeenCalledOnce()
   })
 })
 
