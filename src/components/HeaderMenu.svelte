@@ -3,7 +3,6 @@
   // button, the backdrop and the panel. Touch first: opening it moves no focus and there is no
   // arrow-key navigation. See DESIGN.md "Navigation".
   import type { Snippet } from 'svelte'
-  import { iconPlatform } from '../lib/platformIcons'
   import { isTopSheet, registerSheet } from '../lib/sheets'
 
   export interface MenuParts {
@@ -53,15 +52,15 @@
     open = false
   }
 
-  // Native menu text sizes: 17pt on iOS, 16sp on Android.
-  const textSize = iconPlatform() === 'ios' ? 'text-[1.0625rem] leading-6' : 'text-base'
-  const item = `flex w-full min-h-touch items-center gap-3 px-4 text-left font-medium ${textSize} active:bg-secondary disabled:text-muted-foreground disabled:opacity-60 disabled:active:bg-transparent`
+  // Taller than the touch minimum, because the rows touch each other. In rem, icons too, so all of it follows the text size.
+  // w-max keeps a row's padding and highlight when the panel has to scroll sideways (Android Chrome's uncapped text).
+  const item = 'flex w-max min-w-full min-h-13 items-center gap-4 px-5 py-2 text-left text-lg font-medium whitespace-nowrap [&>svg]:size-6 [&>svg]:shrink-0 active:bg-secondary disabled:text-muted-foreground disabled:opacity-60 disabled:active:bg-transparent'
 </script>
 
 <svelte:window onkeydown={onKeydown} />
 
 {#snippet separator()}
-  <div role="separator" class="my-1 border-t border-border"></div>
+  <div role="separator" class="my-2 border-t border-border"></div>
 {/snippet}
 
 <div class="relative shrink-0">
@@ -84,7 +83,7 @@
       data-cy={dataCy}
       role="menu"
       aria-label={menuLabel}
-      class="absolute right-0 top-full z-50 mt-2 w-56 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-border bg-card py-1 text-foreground shadow-lg"
+      class="absolute right-0 top-full z-50 mt-2 w-max min-w-[min(14rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border bg-card py-2 text-foreground shadow-xl"
     >
       {@render children({ item, close, separator })}
     </div>

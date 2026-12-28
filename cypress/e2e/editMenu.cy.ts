@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 // The Edit header's ≡ menu.
-import { answerConfirm, expectConfirm, expectNoConfirm, openRace, rowNames, seedRace, UNSAVED_MSG } from './app_util'
+import { answerConfirm, expectConfirm, expectNoConfirm, openHeaderMenu, openRace, rowNames, seedRace, UNSAVED_MSG } from './app_util'
 
 const TK = {
   ...seedRace('tk', 'Cowbell', 'time_keeper', '2026-11-06T17:00:00.000Z'),
@@ -15,10 +15,7 @@ const TK = {
   },
 }
 
-const openMenu = () => {
-  cy.getBySel('edit-menu-button').click()
-  cy.getBySel('edit-menu').should('be.visible')
-}
+const openMenu = () => openHeaderMenu('edit-menu')
 
 describe('Edit menu', () => {
   beforeEach(() => openRace([TK]))

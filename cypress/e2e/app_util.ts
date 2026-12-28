@@ -46,6 +46,15 @@ export function visitHome(races: object[] = [], hash: string = '#', hasTipped = 
   })
 }
 
+/** Open a header menu and wait until it is at its full size, so it can be measured. */
+export function openHeaderMenu(menu: 'home-menu' | 'edit-menu') {
+  cy.getBySel(`${menu}-button`).click()
+  return cy
+    .getBySel(menu)
+    .should('be.visible')
+    .and(($menu) => expect($menu[0]!.getAnimations(), 'running animations').to.have.length(0))
+}
+
 export function rows() {
   return cy.getBySel('race-item')
 }

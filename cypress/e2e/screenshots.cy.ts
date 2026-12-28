@@ -5,7 +5,7 @@
 //   npm run test:screenshots
 // Output: cypress/screenshots/screenshots.cy.ts/<name>.png (git-ignored)
 
-import { seedRace, visitHome } from './app_util'
+import { openHeaderMenu, seedRace, visitHome } from './app_util'
 import { MAX_TEXT_SCALE } from '../../src/lib/textScale'
 
 const VIEWPORTS = [
@@ -108,6 +108,23 @@ const enabled = Boolean(Cypress.expose('SCREENSHOTS'))
           })
           cy.screenshot(`edit-sprint-maxtext-${vp.name}-${scheme}`, { capture: 'viewport' })
         })
+
+        for (const [name, scale] of [['', 1], ['-maxtext', MAX_TEXT_SCALE]] as const) {
+          it(`header menus${name}`, () => {
+            const setScale = () =>
+              cy.document().then((doc) => {
+                doc.documentElement.style.fontSize = `${16 * scale}px`
+              })
+            visitHome(races)
+            setScale()
+            openHeaderMenu('home-menu')
+            cy.screenshot(`home-menu${name}-${vp.name}-${scheme}`, { capture: 'viewport' })
+            visitHome([{ ...races[0]!, imagePath: 'x/scoreCard-1.jpeg' }], '#/edit/tk1')
+            setScale()
+            openHeaderMenu('edit-menu')
+            cy.screenshot(`edit-menu${name}-${vp.name}-${scheme}`, { capture: 'viewport' })
+          })
+        }
 
         it('edit time keeper', () => {
           visitHome(races, '#/edit/tk1')

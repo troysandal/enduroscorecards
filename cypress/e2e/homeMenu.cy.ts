@@ -1,12 +1,9 @@
 /// <reference types="cypress" />
 
 // The Home header's app-icon menu, the About sheet and the credits sheet.
-import { seedRace, visitHome } from './app_util'
+import { openHeaderMenu, seedRace, visitHome } from './app_util'
 
-const openMenu = () => {
-  cy.getBySel('home-menu-button').click()
-  cy.getBySel('home-menu').should('be.visible')
-}
+const openMenu = () => openHeaderMenu('home-menu')
 
 const FEEDBACK_TO = /^mailto:scorecard@photagonist\.com\?subject=/
 
