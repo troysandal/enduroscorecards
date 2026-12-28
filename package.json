@@ -1,7 +1,7 @@
 {
   "name": "enduro-score-cards",
   "private": false,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Troy Sandal",
   "license": "MIT License",
   "repository": "github:troysandal/enduroscorecards",
@@ -19,6 +19,7 @@
     "build:cap:dev": "vite build --mode capacitor && CAP_DEV=true npx cap sync",
     "build:preview": "vite build",
     "preview": "vite preview --host",
+    "set-version": "node scripts/set-version.mjs",
     "test": "vitest",
     "test:e2e": "npx cypress run",
     "test:coverage": "vitest run --coverage",

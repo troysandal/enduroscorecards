@@ -1,0 +1,15 @@
+This version adds two optional tips, "Little Braaps!" and "Big Braaps!". They are consumable in-app purchases so that people can tip more than once.
+
+Where to find them
+1. Open the app and tap "Continue" on the welcome screen.
+2. On the home screen, tap the app logo at the top right.
+3. Tap "Tip Me!". It is also in About, in the same menu.
+"Tip Me!" appears once the App Store has returned the products, so it needs an internet connection. If it isn't there yet, close the menu and open it again.
+
+What a tip does
+Tips unlock no features and no content. Every feature is free. As a thank-you to anyone who has tipped at least once, the black "S" in the logo inside the app becomes a gold "$". You can see it on the Tip Me! sheet, on the home screen and in About. The app's icon on the device's Home Screen does not change.
+
+Restore Purchases
+The "Restore Purchases" button is on the Tip Me! sheet. It checks the purchase history for an earlier tip and brings back the gold "$" after a reinstall or on a new device. The app sets SKIncludeConsumableInAppPurchaseHistory so that this history includes consumables.
+
+No account or sign-in is needed.
