@@ -3,6 +3,8 @@
   // button, the backdrop and the panel. Touch first: opening it moves no focus and there is no
   // arrow-key navigation. See DESIGN.md "Navigation".
   import type { Snippet } from 'svelte'
+  import { scale } from 'svelte/transition'
+  import { reducedMotion } from '../lib/pageTransition'
   import { isTopSheet, registerSheet } from '../lib/sheets'
 
   export interface MenuParts {
@@ -77,13 +79,15 @@
   </button>
 
   {#if open}
-    <!-- Swallows the tap that closes the menu, so it doesn't also hit what is underneath. -->
+    <!-- Swallows the tap that closes the menu, so it doesn't also hit what is underneath. It stays until the
+         panel has faded out, so the second tap of a double tap goes nowhere either. -->
     <div data-cy="{dataCy}-backdrop" class="fixed inset-0 z-40" role="presentation" onclick={close}></div>
     <div
       data-cy={dataCy}
       role="menu"
       aria-label={menuLabel}
-      class="absolute right-0 top-full z-50 mt-2 w-max min-w-[min(14rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border bg-card py-2 text-foreground shadow-xl"
+      transition:scale={{ start: 0.92, duration: reducedMotion() ? 0 : 150 }}
+      class="absolute right-0 top-full z-50 origin-top-right mt-2 w-max min-w-[min(14rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border bg-card py-2 text-foreground shadow-xl"
     >
       {@render children({ item, close, separator })}
     </div>

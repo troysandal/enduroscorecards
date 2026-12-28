@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 // The Edit header's ≡ menu.
-import { answerConfirm, expectConfirm, expectNoConfirm, openHeaderMenu, openRace, rowNames, seedRace, UNSAVED_MSG } from './app_util'
+import { answerConfirm, expectConfirm, expectMenuFades, expectNoConfirm, flushMicrotasks, openHeaderMenu, openRace, rowNames, seedRace, UNSAVED_MSG } from './app_util'
 
 const TK = {
   ...seedRace('tk', 'Cowbell', 'time_keeper', '2026-11-06T17:00:00.000Z'),
@@ -35,6 +35,31 @@ describe('Edit menu', () => {
     openMenu()
     cy.getBySel('edit-menu-backdrop').click('bottomLeft')
     cy.getBySel('edit-menu').should('not.exist')
+  })
+
+  it('fades out on a choice, which runs at once', () => {
+    openMenu()
+    expectMenuFades('edit-menu', 'outrostart', () => cy.getBySel('menu-reset').click())
+    expectConfirm('Are you sure you want to reset the score card?')
+  })
+
+  it('takes no second tap while it closes, on a row or on the page', () => {
+    openMenu()
+    cy.getBySel('menu-preview').then(async ($row) => {
+      const doc = $row[0]!.ownerDocument
+      /** What a tap in the middle of `el` would hit. */
+      const hit = (el: Element) => {
+        const r = el.getBoundingClientRect()
+        return doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)!.getAttribute('data-cy')
+      }
+      const under = ['menu-preview', 'menu-reset', 'back-button'].map((sel) => doc.querySelector(`[data-cy=${sel}]`)!)
+      expect(hit($row[0]!)).to.eq('menu-preview')
+      $row[0]!.click()
+      await flushMicrotasks()
+      expect(under.map(hit)).to.deep.equal(Array(3).fill('edit-menu-backdrop'))
+    })
+    cy.getBySel('edit-menu').should('not.exist')
+    cy.getBySel('edit-menu-backdrop').should('not.exist')
   })
 
   it('resets the card only after confirming', () => {

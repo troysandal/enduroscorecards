@@ -5,7 +5,8 @@ import { tick } from 'svelte'
 // in app.css ("page transitions"); `data-nav` on <html> tells it which way to slide.
 export type NavDirection = 'push' | 'pop'
 
-function reducedMotion(): boolean {
+/** The OS asks for reduced motion. */
+export function reducedMotion(): boolean {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   } catch {

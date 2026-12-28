@@ -70,6 +70,7 @@ describe('touch targets', () => {
     cy.getBySel('home-menu-button').click()
     cy.getBySel('menu-about').click()
     cy.getBySel('about').should('be.visible')
+    cy.getBySel('home-menu').should('not.exist') // or its rows are measured as they shrink away
     cy.document().then((doc) => expectTargets(doc))
     // Its rows are links where they leave the app
     cy.getBySel('about').find('a').should(($links) => {
