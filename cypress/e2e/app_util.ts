@@ -46,6 +46,55 @@ export function visitHome(races: object[] = [], hash: string = '#', hasTipped = 
   })
 }
 
+/** Open a header menu and wait until it is at its full size, so it can be measured. */
+export function openHeaderMenu(menu: 'home-menu' | 'edit-menu') {
+  cy.getBySel(`${menu}-button`).click()
+  return cy
+    .getBySel(menu)
+    .should('be.visible')
+    .and(($menu) => expect($menu[0]!.getAnimations(), 'running animations').to.have.length(0))
+}
+
+/** Whether `el` is in an animation that takes time (Svelte also starts empty ones). */
+const isAnimating = (el: Element) => el.getAnimations().some((a) => Number(a.effect!.getTiming().duration) > 0)
+
+/**
+ * Run `act`, then check that the header menu's panel faded in ('introstart') or out ('outrostart').
+ * The fade is too short to look at from a Cypress command, so it is noted when Svelte says it
+ * starts: the animation exists one microtask later. On the way out the panel must take no taps.
+ */
+export function expectMenuFades(menu: 'home-menu' | 'edit-menu', event: 'introstart' | 'outrostart', act: () => void) {
+  const fades: { animating: boolean; inert: boolean }[] = []
+  cy.document().then((doc) => {
+    // Capture: Svelte's transition events don't bubble.
+    doc.addEventListener(event, ({ target }) => {
+      const panel = target as HTMLElement
+      if (panel.dataset.cy !== menu) return
+      queueMicrotask(() => fades.push({ animating: isAnimating(panel), inert: panel.inert }))
+    }, { capture: true, once: true })
+  })
+  act()
+  cy.wrap(fades).should('deep.equal', [{ animating: true, inert: event === 'outrostart' }])
+  if (event === 'outrostart') cy.getBySel(menu).should('not.exist')
+}
+
+/**
+ * Let Svelte finish what a click started. It works in microtasks, so no time passes: an animation
+ * that was started is still there afterwards.
+ */
+export async function flushMicrotasks() {
+  for (let i = 0; i < 10; i++) await Promise.resolve()
+}
+
+/** Make the page believe the OS asks for reduced motion: Chrome's emulation doesn't reach the app frame. */
+export function stubReducedMotion(win: Window & typeof globalThis) {
+  const realMatch = win.matchMedia.bind(win)
+  win.matchMedia = ((query: string) =>
+    /prefers-reduced-motion:\s*reduce/.test(query)
+      ? ({ ...realMatch(query), matches: true } as MediaQueryList)
+      : realMatch(query)) as typeof win.matchMedia
+}
+
 export function rows() {
   return cy.getBySel('race-item')
 }

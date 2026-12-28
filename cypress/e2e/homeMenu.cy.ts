@@ -1,12 +1,9 @@
 /// <reference types="cypress" />
 
 // The Home header's app-icon menu, the About sheet and the credits sheet.
-import { seedRace, visitHome } from './app_util'
+import { expectMenuFades, flushMicrotasks, openHeaderMenu, seedRace, stubReducedMotion, visitHome } from './app_util'
 
-const openMenu = () => {
-  cy.getBySel('home-menu-button').click()
-  cy.getBySel('home-menu').should('be.visible')
-}
+const openMenu = () => openHeaderMenu('home-menu')
 
 const FEEDBACK_TO = /^mailto:scorecard@photagonist\.com\?subject=/
 
@@ -88,6 +85,25 @@ describe('Home menu', () => {
     openMenu()
     cy.getBySel('home-menu-backdrop').click('bottomLeft')
     cy.getBySel('home-menu').should('not.exist')
+  })
+
+  it('fades in and out', () => {
+    expectMenuFades('home-menu', 'introstart', openMenu)
+    expectMenuFades('home-menu', 'outrostart', () => cy.get('body').type('{esc}'))
+  })
+
+  it('opens and closes at once when the OS asks for reduced motion', () => {
+    cy.window().then(stubReducedMotion)
+    cy.getBySel('home-menu-button').then(async ($button) => {
+      const doc = $button[0]!.ownerDocument
+      const menu = () => doc.querySelector('[data-cy=home-menu]')
+      $button[0]!.click()
+      await flushMicrotasks()
+      expect(menu()!.getAnimations()).to.have.length(0)
+      doc.querySelector<HTMLElement>('[data-cy=home-menu-backdrop]')!.click()
+      await flushMicrotasks()
+      expect(menu()).to.eq(null)
+    })
   })
 
   it('links Feedback to a mail with diagnostics and no card', () => {

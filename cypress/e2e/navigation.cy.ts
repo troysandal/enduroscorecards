@@ -1,5 +1,5 @@
 /// <reference types="cypress" />
-import { seedRace } from './app_util'
+import { seedRace, stubReducedMotion } from './app_util'
 
 // Home <-> Edit slide (lib/pageTransition.ts). Navigation must work with or without the
 // View Transitions API, and when the OS asks for reduced motion.
@@ -65,11 +65,7 @@ describe('page transitions', () => {
 
   it('does not slide when the OS asks for reduced motion', () => {
     visitWith((win, calls) => {
-      const realMatch = win.matchMedia.bind(win)
-      win.matchMedia = ((query: string) =>
-        /prefers-reduced-motion:\s*reduce/.test(query)
-          ? ({ ...realMatch(query), matches: true } as MediaQueryList)
-          : realMatch(query)) as typeof win.matchMedia
+      stubReducedMotion(win)
       const original = win.document.startViewTransition.bind(win.document)
       win.document.startViewTransition = ((cb: () => Promise<void>) => {
         calls.push('called')

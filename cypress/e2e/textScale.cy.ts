@@ -5,7 +5,7 @@
 // size can't be changed from Cypress, so we set the root font size directly,
 // which is exactly what textScale.ts does on iOS.
 
-import { seedRace, visitHome } from './app_util'
+import { openHeaderMenu, seedRace, visitHome } from './app_util'
 import { MIN_TEXT_SCALE, MAX_TEXT_SCALE } from '../../src/lib/textScale'
 
 const MIN_SCALE = MIN_TEXT_SCALE
@@ -190,5 +190,48 @@ describe('text scaling (home)', () => {
         expect($main[0]!.scrollWidth, 'main scrollWidth').to.be.at.most($main[0]!.clientWidth)
       })
     })
+  }
+})
+
+describe('text scaling (header menus)', () => {
+  /** How many lines a row's label takes. Its text node has template whitespace around it, which is left out. */
+  const labelLines = (row: Element) => {
+    const node = [...row.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!
+    const text = node.textContent!
+    const range = row.ownerDocument.createRange()
+    range.setStart(node, text.length - text.trimStart().length)
+    range.setEnd(node, text.trimEnd().length)
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
+  }
+
+  const cases = [
+    ['home-menu', '#', 2],
+    ['edit-menu', '#/edit/tk1', 6], // Photo too: the tallest this menu gets
+  ] as const
+  for (const [menu, hash, count] of cases) {
+    for (const scale of [MIN_SCALE, 1, MAX_SCALE]) {
+      it(`${menu} fits 375pt wide without wrapping or scrolling at ${scale * 100}% text`, () => {
+        cy.viewport(375, 667)
+        visitHome([{ ...race, imagePath: 'x/scoreCard-1.jpeg' }], hash)
+        cy.document().then((doc) => {
+          doc.documentElement.style.fontSize = `${16 * scale}px`
+        })
+        openHeaderMenu(menu).should(($menu) => {
+          const panel = $menu[0]!
+          const box = panel.getBoundingClientRect()
+          expect(box.left, 'menu left').to.be.at.least(0)
+          expect(box.right, 'menu right').to.be.at.most(375)
+          expect(box.bottom, 'menu bottom').to.be.at.most(667)
+          expect(panel.scrollWidth, 'menu scrollWidth').to.be.at.most(panel.clientWidth)
+          expect(panel.scrollHeight, 'menu scrollHeight').to.be.at.most(panel.clientHeight)
+          const rows = [...panel.querySelectorAll('[role=menuitem]')]
+          expect(rows).to.have.length(count)
+          for (const row of rows) {
+            expect(labelLines(row), `lines in "${row.textContent!.trim()}"`).to.eq(1)
+            expect(row.scrollWidth, 'row scrollWidth').to.be.at.most(row.clientWidth)
+          }
+        })
+      })
+    }
   }
 })

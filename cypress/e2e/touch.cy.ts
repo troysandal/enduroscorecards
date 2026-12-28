@@ -3,7 +3,7 @@
 // Touch polish (see DESIGN.md "Touch"): every tappable element is at least 44pt (the
 // --touch-target token) in each direction, and the global touch rules are in place.
 
-import { seedRace, visitHome } from './app_util'
+import { openHeaderMenu, seedRace, visitHome } from './app_util'
 
 const MIN = 44
 
@@ -70,6 +70,7 @@ describe('touch targets', () => {
     cy.getBySel('home-menu-button').click()
     cy.getBySel('menu-about').click()
     cy.getBySel('about').should('be.visible')
+    cy.getBySel('home-menu').should('not.exist') // or its rows are measured as they shrink away
     cy.document().then((doc) => expectTargets(doc))
     // Its rows are links where they leave the app
     cy.getBySel('about').find('a').should(($links) => {
@@ -94,6 +95,20 @@ describe('touch targets', () => {
     visitHome([tk], '#/edit/tk1')
     cy.get('table').should('be.visible')
     cy.document().then((doc) => expectTargets(doc))
+  })
+
+  it('header menus: rows are taller than the minimum, because they touch each other', () => {
+    const expectRows = (menu: 'home-menu' | 'edit-menu', count: number) =>
+      openHeaderMenu(menu).find('[role=menuitem]').should(($rows) => {
+        expect($rows).to.have.length(count)
+        $rows.each((_, row) => {
+          expect(row.getBoundingClientRect().height, describeEl(row)).to.be.at.least(52 - 0.5)
+        })
+      })
+    visitHome([tk])
+    expectRows('home-menu', 2)
+    visitHome([tk], '#/edit/tk1')
+    expectRows('edit-menu', 5)
   })
 
   it('score card preview', () => {
