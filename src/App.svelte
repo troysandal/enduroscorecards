@@ -262,6 +262,7 @@
   <link rel="apple-touch-icon" href={logo} />
 </svelte:head>
 
+<!-- Blank until the database is read. It takes so little time that a loading screen only flickers. -->
 {#if !isLoading}
   {#if page === "home"}
     <HomePage
@@ -281,8 +282,6 @@
   {#if showWelcome}
     <WelcomeSheet onClose={() => { showWelcome = false }} />
   {/if}
-{:else}
-  <p>Loading database...</p>
 {/if}
 
 <!-- The web confirm/alert dialog (native builds show the system dialog instead). -->
