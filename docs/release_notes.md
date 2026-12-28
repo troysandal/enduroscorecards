@@ -1,5 +1,16 @@
 # Release Notes
 
+## 2026-12-27 · a1fbd3f
+
+What's New
+- Tip Me! Leave a small or large tip from the app menu or the About screen. Every feature stays free
+- Tippers get a gold logo in the app, and Restore Purchases brings it back after a reinstall or on a new phone
+- Time Keeper cards now mark the check that disqualified you with a DQ label, on screen and in the shared image
+- Tapping between keys no longer closes the number keyboard
+- Now requires iOS 18 or later
+- UI Nits
+  - Time Keeper totals stay on one line on small phones with large text
+
 ## 2026-12-17 · 4346a75
 
 What's New
