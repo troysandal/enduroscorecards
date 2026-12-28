@@ -1,6 +1,6 @@
 # Release Notes
 
-## 2026-12-27 · a1fbd3f
+## 1.1 (9) · 2026-12-27 · 9cac78d
 
 What's New
 - Tip Me! Leave a small or large tip from the app menu or the About screen. Every feature stays free
