@@ -18,6 +18,7 @@ npm run test:coverage
 npm run build            # GitHub Pages build (--base=/enduroscorecards/)
 npm run build:cap        # Capacitor build + `cap sync`
 npm run build:cap:dev    # Capacitor build + `cap sync` + HMR (see npm run dev:cap)
+npm run set-version 1.1 9  # version and build number of both apps; the build goes up for every store upload
 npm run test:e2e         # e2e (cypress/e2e); needs the dev server already running
 npx cypress run --spec cypress/e2e/home.cy.ts
 ```
