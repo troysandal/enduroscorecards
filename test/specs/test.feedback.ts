@@ -3,14 +3,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const composeMail = vi.hoisted(() => vi.fn())
 vi.mock('@capawesome/capacitor-mail-composer', () => ({ MailComposer: { composeMail } }))
 
+const store = vi.hoisted(() => ({ copyToCache: vi.fn() }))
+vi.mock('../../src/db/store', () => ({ store }))
+const resetCacheFolder = vi.hoisted(() => vi.fn())
+vi.mock('../../src/lib/share/cacheFile', () => ({ resetCacheFolder }))
+const shareFile = vi.hoisted(() => vi.fn())
+vi.mock('../../src/lib/share/shareImage', () => ({ shareFile }))
+const alertDialog = vi.hoisted(() => vi.fn())
+vi.mock('../../src/lib/dialogs.svelte', () => ({ alertDialog }))
+
 import {
   composeContact,
   composeFeedback,
   contactHref,
   feedbackAttachments,
   feedbackHref,
+  sendUnreadableFile,
   type FeedbackInfo,
 } from '../../src/lib/feedback'
+import { mail } from '../../src/lib/mail.svelte'
 import type { Race } from '../../src/models/race'
 
 const info: FeedbackInfo = { runMode: 'native', platform: 'ios', userAgent: 'UA/1', appVersion: '1.2 (34)' }
@@ -105,5 +116,75 @@ describe('composing feedback', () => {
       vi.unstubAllGlobals()
     }
     expect(location.href).toBe('mailto:scorecard@photagonist.com?subject=x')
+  })
+})
+
+describe('sending a database that cannot be read', () => {
+  const URI = 'file:///cache/mail/races.json'
+
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    composeMail.mockResolvedValue(undefined)
+    store.copyToCache.mockResolvedValue(URI)
+    mail.canCompose = true
+  })
+
+  const attached = () => composeMail.mock.calls[0]![0].attachments as { name?: string; path?: string }[]
+
+  it('mails a copy of the file with the diagnostics', async () => {
+    await sendUnreadableFile()
+
+    expect(resetCacheFolder).toHaveBeenCalledWith('mail')
+    expect(store.copyToCache).toHaveBeenCalledWith('mail/races.json')
+    expect(attached().map((a) => a.path ?? a.name)).toEqual(['diagnostics.txt', URI])
+    expect(shareFile).not.toHaveBeenCalled()
+    expect(alertDialog).not.toHaveBeenCalled()
+  })
+
+  it('opens the share sheet when the phone cannot compose mail', async () => {
+    mail.canCompose = false
+    await sendUnreadableFile()
+
+    expect(shareFile).toHaveBeenCalledExactlyOnceWith(URI, expect.any(String))
+    expect(composeMail).not.toHaveBeenCalled()
+  })
+
+  it('opens the share sheet when the composer fails, so the file is not lost', async () => {
+    composeMail.mockRejectedValue(new Error('x'))
+    await sendUnreadableFile()
+
+    expect(shareFile).toHaveBeenCalledExactlyOnceWith(URI, expect.any(String))
+  })
+
+  it('says so when the share sheet fails', async () => {
+    mail.canCompose = false
+    shareFile.mockRejectedValue(new Error('x'))
+    await sendUnreadableFile()
+
+    expect(alertDialog).toHaveBeenCalledOnce()
+  })
+
+  it('says the file is missing, then mails the diagnostics alone, when it cannot be copied', async () => {
+    store.copyToCache.mockRejectedValue(new Error('x'))
+    await sendUnreadableFile()
+
+    expect(alertDialog).toHaveBeenCalledOnce()
+    expect(attached().map((a) => a.name)).toEqual(['diagnostics.txt'])
+    expect(alertDialog.mock.invocationCallOrder[0]!).toBeLessThan(composeMail.mock.invocationCallOrder[0]!)
+  })
+  it('falls back to the mailto: link when it cannot be copied and the phone cannot compose', async () => {
+    mail.canCompose = false
+    store.copyToCache.mockRejectedValue(new Error('x'))
+    const location = { href: '' }
+    vi.stubGlobal('window', { location })
+    try {
+      await sendUnreadableFile()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(alertDialog).toHaveBeenCalledOnce()
+    expect(location.href).toMatch(/^mailto:scorecard@photagonist\.com/)
+    expect(shareFile).not.toHaveBeenCalled()
   })
 })

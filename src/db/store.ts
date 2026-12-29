@@ -5,6 +5,7 @@
  */
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
+import { copyToCache } from '../lib/share/cacheFile';
 
 type ScoreCardDb = Object
 
@@ -15,6 +16,8 @@ export interface ScoreCardStore {
   save(db: ScoreCardDb): Promise<void>;
   /** Moves what is saved to another name, without reading it, so that a save can't replace it. */
   setAside(): Promise<void>;
+  /** Native only: copies the file as it is, readable or not, to `path` in the cache directory. Returns its URI. */
+  copyToCache(path: string): Promise<string>;
 }
 
 /** Part of a file name, so no colons. */
@@ -63,6 +66,10 @@ class FileStore implements ScoreCardStore {
       toDirectory: Directory.Data,
     });
   }
+
+  copyToCache(path: string): Promise<string> {
+    return copyToCache('races.json', Directory.Data, path);
+  }
 }
 
 class LocalStorageStore implements ScoreCardStore {
@@ -99,6 +106,10 @@ class LocalStorageStore implements ScoreCardStore {
     if (savedData === null) return;
     localStorage.setItem(`${key}.unreadable-${timestamp()}`, savedData);
     localStorage.removeItem(key);
+  }
+
+  async copyToCache(): Promise<string> {
+    throw new Error('the web has no database file');
   }
 }
 

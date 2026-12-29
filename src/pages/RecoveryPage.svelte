@@ -4,6 +4,8 @@
   import AppLogo from '../components/AppLogo.svelte'
   import SafeAreaTop from '../components/SafeAreaTop.svelte'
   import type { LoadProblem } from '../db/database'
+  import { baseFeedbackInfo, contactHref, FEEDBACK_EMAIL, sendUnreadableFile } from '../lib/feedback'
+  import { getRunMode } from '../platform'
   import { alertDialog, confirmDialog } from '../lib/dialogs.svelte'
 
   interface Props {
@@ -15,6 +17,8 @@
   }
 
   let { problem, onRetry, onStartFresh }: Props = $props()
+
+  const native = getRunMode() === 'native'
 
   // One thing at a time: a retry must not finish in the middle of starting fresh.
   let busy = $state(false)
@@ -38,7 +42,7 @@
   const startFresh = () => run(async () => {
     const confirmed = await confirmDialog({
       title: 'Start fresh?',
-      message: 'You will start with no score cards. The old file is kept on this device, but the app will no longer show the cards in it.',
+      message: 'You will start with no score cards. The old file is kept on this device, but the app will no longer show the cards in it, or be able to email it. If you want our help with it, email it to us first.',
       confirmLabel: 'Start fresh',
       destructive: true,
     })
@@ -58,16 +62,21 @@
     <div class="flex min-h-full flex-col items-center justify-center py-6 text-center">
       <AppLogo class="size-20 rounded-[22%] border-3" />
       <h1 data-cy="recovery-title" class="mt-5 font-display text-2xl font-extrabold tracking-tight text-foreground">
-        {problem === 'newer' ? 'Update Enduro Score Cards' : "Your score cards couldn't be opened"}
+        {problem === 'newer' ? 'Update Enduro Score Cards' : 'Database Issue'}
       </h1>
       {#if problem === 'newer'}
         <p class="mt-3 text-base text-muted-foreground">
           Your score cards are safe, but they were saved by a newer version of the app. Install the latest version to open them.
         </p>
       {:else}
-        <p class="mt-3 text-base text-muted-foreground">
-          The file they are saved in can't be read. It has not been changed. Try again first: the problem may be temporary.
-        </p>
+        <!-- Short, so that it fits above the buttons without scrolling at the largest text size. -->
+        <p class="mt-3 text-base text-muted-foreground">Your score cards can't be read. Nothing has been changed.</p>
+        {#if native}
+          <p class="mt-3 text-base text-muted-foreground">
+            <!-- The address is for the share sheet, which can't fill it in. -->
+            Need help? Email the file, with all your cards, to <span class="select-text wrap-break-word text-foreground">{FEEDBACK_EMAIL}</span>.
+          </p>
+        {/if}
         {#if failedAgain}
           <p data-cy="recovery-failed-again" role="status" class="mt-3 text-base font-medium text-foreground">Still can't be read.</p>
         {/if}
@@ -86,6 +95,26 @@
         >
           Try again
         </button>
+        {#if native}
+          <button
+            type="button"
+            data-cy="recovery-email"
+            disabled={busy}
+            onclick={() => run(sendUnreadableFile)}
+            class="min-h-touch w-full rounded-lg border border-border text-sm font-medium text-foreground disabled:opacity-50"
+          >
+            Email us the file
+          </button>
+        {:else}
+          <!-- A mailto: link can't carry the file, but the web is only for testing. -->
+          <a
+            data-cy="recovery-email"
+            href={contactHref(baseFeedbackInfo())}
+            class="flex min-h-touch w-full items-center justify-center rounded-lg border border-border text-sm font-medium text-foreground"
+          >
+            Email us
+          </a>
+        {/if}
         <button
           type="button"
           data-cy="recovery-start-fresh"

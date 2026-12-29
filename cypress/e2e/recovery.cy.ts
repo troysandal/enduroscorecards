@@ -17,9 +17,10 @@ const expectSaved = (text: string) =>
 describe('recovery page', () => {
   it('replaces Home when the database is damaged, and leaves the database alone', () => {
     visitWithSaved(HALF_A_FILE)
-    cy.getBySel('recovery').should('be.visible')
+    cy.getBySel('recovery-title').should('contain.text', 'Database Issue')
     cy.getBySel('add-enduro').should('not.exist')
     cy.getBySel('welcome').should('not.exist')
+    cy.getBySel('recovery-email').should('have.attr', 'href').and('match', /^mailto:/)
     expectSaved(HALF_A_FILE)
   })
 
@@ -82,6 +83,7 @@ describe('recovery page', () => {
     cy.getBySel('recovery-title').should('contain.text', 'Update')
     cy.getBySel('recovery-retry').should('not.exist')
     cy.getBySel('recovery-start-fresh').should('not.exist')
+    cy.getBySel('recovery-email').should('not.exist')
     expectSaved(newer)
   })
 

@@ -1,12 +1,12 @@
-// Sharing an image. Native: the system share sheet through @capacitor/share. Web and PWA: the
+// Sharing an image, or on native any file. Native: the system share sheet through @capacitor/share. Web and PWA: the
 // browser's share sheet where it takes files, a download otherwise. See DESIGN.md "Sharing".
 import { Share } from '@capacitor/share'
 import { alertDialog } from '../dialogs.svelte'
 import { getRunMode } from '../../platform'
 import { writeCacheFile } from './cacheFile'
 
-async function shareNative(blob: Blob, fileName: string, title: string): Promise<void> {
-  const uri = await writeCacheFile(blob, `share/${fileName}`)
+/** Native only: opens the share sheet for a file in the cache directory. Throws if it can't be opened. */
+export async function shareFile(uri: string, title: string): Promise<void> {
   try {
     await Share.share({ title, files: [uri] })
   } catch (error) {
@@ -41,7 +41,7 @@ async function shareWeb(blob: Blob, fileName: string, title: string): Promise<vo
 /** Never throws: a failure is reported in a dialog. */
 export async function shareImage(blob: Blob, fileName: string, title: string): Promise<void> {
   try {
-    if (getRunMode() === 'native') await shareNative(blob, fileName, title)
+    if (getRunMode() === 'native') await shareFile(await writeCacheFile(blob, `share/${fileName}`), title)
     else await shareWeb(blob, fileName, title)
   } catch (error) {
     console.warn('Share failed', error)
