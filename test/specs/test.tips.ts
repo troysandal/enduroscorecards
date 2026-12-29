@@ -53,11 +53,11 @@ const holdsOpen = (platform: Platform, ...list: object[]) =>
     : plugin.getUnfinishedTransactions.mockResolvedValue(open(...list))
 
 /** A fresh copy of the module, after launch has finished its own clean-up and product load. */
-async function launch(platform: Platform, { hasTipped = false, canSave = true } = {}): Promise<Module> {
+async function launch(platform: Platform, { hasTipped = false } = {}): Promise<Module> {
   device.platform = platform
   vi.resetModules()
   const module = await import('../../src/lib/tips.svelte')
-  module.initTips(hasTipped, canSave ? save : null)
+  module.initTips(hasTipped, save)
   await module.cleanUp()
   await module.loadTips()
   return module
@@ -173,13 +173,6 @@ describe.each(['ios', 'android'] as const)('buying on %s', (platform) => {
     expect(log).toEqual(['buy', 'save', 'close'])
   })
 
-  it('leaves the tip open when the database could not be read', async () => {
-    const { tips, buyTip } = await launch(platform, { canSave: false })
-    expect(await buyTip(SMALL)).toBe('thanks')
-    expect(tips.hasTipped).toBe(true)
-    expect(log).toEqual(['buy'])
-  })
-
   it('still says thanks when closing fails', async () => {
     plugin.finishTransaction.mockRejectedValue(new Error('x'))
     const { buyTip } = await launch(platform)
@@ -221,12 +214,12 @@ describe('tipping again on Android', () => {
     expect(log).toEqual(['save', 'consume'])
   })
 
-  it.each([['the save fails', true], ['the database could not be read', false]] as const)('consumes nothing when %s', async (_, canSave) => {
+  it('consumes nothing when the save fails', async () => {
     owns(tip({ isAcknowledged: true }))
-    const { buyTip } = await launch('android', { canSave })
+    const { buyTip } = await launch('android')
     save.mockRejectedValue(new Error('disk full'))
     expect(await buyTip(SMALL)).toBe('failed')
-    expect(save).toHaveBeenCalledTimes(canSave ? 1 : 0)
+    expect(save).toHaveBeenCalledOnce()
     expect(log).toEqual([])
   })
 
@@ -510,9 +503,9 @@ describe('restoring', () => {
     expect(log).toEqual(['sync', 'save', 'close'])
   })
 
-  it.each([['the save fails', true], ['the database could not be read', false]])('still restores until the app closes when %s', async (_, canSave) => {
+  it('still restores until the app closes when the save fails', async () => {
     plugin.getPurchases.mockResolvedValue(purchases(tip()))
-    const { tips, restoreTips } = await launch('ios', { canSave })
+    const { tips, restoreTips } = await launch('ios')
     save.mockRejectedValue(new Error('disk full'))
     expect(await restoreTips()).toBe('restored')
     expect(tips.hasTipped).toBe(true)

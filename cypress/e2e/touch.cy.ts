@@ -3,7 +3,7 @@
 // Touch polish (see DESIGN.md "Touch"): every tappable element is at least 44pt (the
 // --touch-target token) in each direction, and the global touch rules are in place.
 
-import { openHeaderMenu, seedRace, visitHome } from './app_util'
+import { DB_KEY, openHeaderMenu, seedRace, visitHome } from './app_util'
 
 const MIN = 44
 
@@ -62,6 +62,13 @@ describe('touch targets', () => {
     cy.visit('about:blank')
     cy.visit('/#', { onBeforeLoad: (win) => win.localStorage.clear() })
     cy.getBySel('welcome').should('be.visible')
+    cy.document().then((doc) => expectTargets(doc))
+  })
+
+  it('recovery page', () => {
+    cy.visit('about:blank')
+    cy.visit('/#', { onBeforeLoad: (win) => win.localStorage.setItem(DB_KEY, '{') })
+    cy.getBySel('recovery-start-fresh').should('be.visible')
     cy.document().then((doc) => expectTargets(doc))
   })
 

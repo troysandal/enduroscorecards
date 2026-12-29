@@ -40,8 +40,8 @@ export const tips = $state({
 
 const enqueue = createQueue()
 
-/** Saves the database, or null when it must not be written (see `unreadable` in db/database.ts). */
-let save: (() => Promise<void>) | null = null
+/** Saves the database. Set by initTips, before anything here can record a tip. */
+let save: () => Promise<void>
 
 const isAndroid = () => Capacitor.getPlatform() === 'android'
 const isOurs = (transaction: Transaction) => TIPS.some((tip) => tip.id === transaction.productIdentifier)
@@ -49,8 +49,11 @@ const isRefunded = (transaction: Transaction) => transaction.revocationDate !== 
 /** Android lists tips still waiting for payment too. "1" is Play Billing's PURCHASED. */
 const isPaid = (transaction: Transaction) => !isAndroid() || transaction.purchaseState === '1'
 
-/** Call once the database has loaded. */
-export function initTips(hasTipped: boolean, saveDatabase: (() => Promise<void>) | null): void {
+/**
+ * Call once, when the database has loaded. While it can't be read this is never called, so a tip
+ * paid meanwhile stays open with the store and is recorded later.
+ */
+export function initTips(hasTipped: boolean, saveDatabase: () => Promise<void>): void {
   tips.hasTipped = hasTipped
   save = saveDatabase
   if (!Capacitor.isNativePlatform()) return
@@ -129,7 +132,6 @@ async function settle(transaction: Transaction): Promise<void> {
 /** False if it isn't saved. hasTipped is set all the same, until the app closes. */
 async function recordTip(): Promise<boolean> {
   tips.hasTipped = true
-  if (!save) return false
   try {
     await save()
     return true

@@ -5,6 +5,7 @@
  */
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
+import { copyToCache } from '../lib/share/cacheFile';
 
 type ScoreCardDb = Object
 
@@ -13,7 +14,14 @@ export interface ScoreCardStore {
   exists(): Promise<boolean>;
   load(): Promise<ScoreCardDb | null>;
   save(db: ScoreCardDb): Promise<void>;
+  /** Moves what is saved to another name, without reading it, so that a save can't replace it. */
+  setAside(): Promise<void>;
+  /** Native only: copies the file as it is, readable or not, to `path` in the cache directory. Returns its URI. */
+  copyToCache(path: string): Promise<string>;
 }
+
+/** Part of a file name, so no colons. */
+const timestamp = () => new Date().toISOString().replace(/[:.]/g, '-');
 
 class FileStore implements ScoreCardStore {
   async exists(): Promise<boolean> {
@@ -49,6 +57,19 @@ class FileStore implements ScoreCardStore {
       encoding: Encoding.UTF8,
     });
   } 
+
+  async setAside(): Promise<void> {
+    await Filesystem.rename({
+      from: 'races.json',
+      to: `races.unreadable-${timestamp()}.json`,
+      directory: Directory.Data,
+      toDirectory: Directory.Data,
+    });
+  }
+
+  copyToCache(path: string): Promise<string> {
+    return copyToCache('races.json', Directory.Data, path);
+  }
 }
 
 class LocalStorageStore implements ScoreCardStore {
@@ -78,6 +99,18 @@ class LocalStorageStore implements ScoreCardStore {
   async save(db: ScoreCardDb): Promise<void> {
     localStorage.setItem(LocalStorageStore.LOCAL_DB_KEY, JSON.stringify(db))
   } 
+
+  async setAside(): Promise<void> {
+    const key = LocalStorageStore.LOCAL_DB_KEY;
+    const savedData = localStorage.getItem(key);
+    if (savedData === null) return;
+    localStorage.setItem(`${key}.unreadable-${timestamp()}`, savedData);
+    localStorage.removeItem(key);
+  }
+
+  async copyToCache(): Promise<string> {
+    throw new Error('the web has no database file');
+  }
 }
 
 export const store: ScoreCardStore =
