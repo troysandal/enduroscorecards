@@ -5,6 +5,7 @@
   import TimeKeeperEnduro from "../components/TimeKeeperEnduro.svelte"
   import SprintEnduro from "../components/SprintEnduro.svelte"
   import ScoreCardPhoto from "../components/ScoreCardPhoto.svelte"
+  import SidePhoto from "../components/SidePhoto.svelte"
   import NumberPad from "../components/NumberPad.svelte"
   import KeypadBar from "../components/KeypadBar.svelte"
   import TimeKeeperFooter from "../components/TimeKeeperFooter.svelte"
@@ -25,7 +26,7 @@
   import { createViewModel } from "../viewModels/viewModels.svelte"
   import { keyboardState } from "../lib/keyboardState.svelte"
   import { MediaQuery } from "svelte/reactivity"
-  import { WIDE_QUERY } from "../lib/numberPad.svelte"
+  import { numberPadShowing, WIDE_QUERY } from "../lib/numberPad.svelte"
   import { keepFocusedVisible } from "../lib/keepFocusedVisible"
   import { onDestroy, tick } from "svelte"
   import { config } from "../lib/env"
@@ -240,6 +241,19 @@
       <SprintFooter {viewModel} />
     {/if}
   </section>
+
+  <!-- Two panes only: the card's photo fills the keypad's place, to check the rows against. Hidden, not
+       removed, while a keyboard is up, so the photo doesn't load again. -->
+  {#if wide.current}
+    <div class="col-start-2 row-start-4 min-h-0" class:hidden={numberPadShowing() || keyboardState.open}>
+      <SidePhoto
+        imagePath={viewModel.race.imagePath}
+        canAdd={!!photo?.canScan()}
+        onView={() => photo?.showOrTake()}
+        onAdd={() => photo?.add()}
+      />
+    </div>
+  {/if}
 </div>
 
 <ScoreCardPhoto bind:this={photo} {viewModel} />

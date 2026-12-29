@@ -3,7 +3,7 @@
 // An open iPhone Duo: 951x669 sideways (status bar in a strip on the right) and 669x951 upright
 // (status bar in the top right corner). Insets are the ones measured on the iOS 27.3 simulator.
 
-import { seedRace, visitHome } from './app_util'
+import { answerConfirm, expectClean, saveAndExpectClean, seedRace, visitHome } from './app_util'
 
 const tk = seedRace('tk1', 'Duo TK', 'time_keeper', '2026-03-01T10:00:00Z')
 tk.timeCard = {
@@ -101,6 +101,127 @@ describe('open Duo, sideways', () => {
   it('Home fills the width', () => {
     visitHome([tk, sprint])
     rect('main').then((r) => expect(r.width).to.be.greaterThan(900))
+  })
+})
+
+describe('open Duo, sideways: the photo beside the rows', () => {
+  const withPhoto = { ...tk, imagePath: 'x/scoreCard-1.jpeg' }
+  // The browser can't add photos: lib/scanCard.ts lets the dev server pretend it can.
+  const canAddPhoto = () =>
+    cy.on('window:before:load', (win) => { (win as unknown as { __canAddPhoto: boolean }).__canAddPhoto = true })
+  const photoLoads = () => cy.intercept('GET', '**/scoreCard-1.jpeg*', { fixture: 'scorecard.png' })
+  const photoMissing = () => cy.intercept('GET', '**/scoreCard-1.jpeg*', { statusCode: 404 }).as('photo')
+  const open = (race: object) => {
+    visitHome([race], '#/edit/tk1')
+    insets(0, 84, 34)
+    cy.getBySel('race-details-wrap').should('be.visible')
+  }
+
+  beforeEach(() => cy.viewport(951, 669))
+
+  it('shows the photo and opens the viewer', () => {
+    canAddPhoto()
+    photoLoads()
+    open(withPhoto)
+    cy.getBySel('side-photo').should('be.visible').click()
+    cy.getBySel('photo-viewer').should('exist')
+    cy.getBySel('side-photo-add').should('not.exist')
+  })
+
+  for (const [label, race, text] of [
+    ['a missing photo', withPhoto, 'Photo not found'],
+    ['no photo', tk, ''],
+  ] as const) {
+    it(`${label}: tapping asks for a new one, and Cancel changes nothing`, function () {
+      if (Cypress.expose('ENABLE_CARD_SCANNER')) this.skip() // the scanner has no source sheet
+      canAddPhoto()
+      photoMissing()
+      open(race)
+      cy.getBySel('side-photo-add').should('be.visible').and('contain.text', 'Add photo').and('contain.text', text)
+      cy.getBySel('side-photo').should('not.exist')
+      rect('[data-cy=side-photo-add]').then((r) => {
+        expect(r.bottom, 'clear of the home indicator').to.be.at.most(669 - 34)
+        expect(r.right, 'clear of the status strip').to.be.at.most(951 - 84)
+        expect(r.height).to.be.at.least(44)
+      })
+      cy.getBySel('side-photo-add').click()
+      cy.getBySel('photo-source').should('be.visible')
+      cy.getBySel('photo-viewer').should('not.exist')
+      cy.getBySel('photo-source-cancel').click()
+      cy.getBySel('photo-source').should('not.exist')
+      cy.getBySel('photo-viewer').should('not.exist')
+      cy.getBySel('side-photo-add').should('be.visible')
+      expectClean()
+    })
+  }
+
+  it('where photos can\'t be added, a missing one opens the viewer and no photo shows nothing', () => {
+    photoMissing()
+    open(withPhoto)
+    cy.getBySel('side-photo-missing').should('contain.text', 'Photo not found').and('not.contain.text', 'Add photo').click()
+    cy.getBySel('photo-viewer').should('contain.text', 'Photo not found')
+    open(tk)
+    cy.wait(100) // canScan() has had its turn
+    cy.get('[data-cy^=side-photo]').should('not.exist')
+  })
+
+  it('shows the photo where photos can\'t be added, and Save doesn\'t load it again', () => {
+    photoLoads()
+    open(withPhoto)
+    cy.getBySel('side-photo').should('be.visible').find('img').then(($i) => { $i[0].dataset.kept = 'yes' })
+    cy.getBySel('race-name-input').type('!').blur()
+    saveAndExpectClean()
+    cy.getBySel('side-photo').should('be.visible').find('img').should('have.attr', 'data-kept', 'yes')
+  })
+
+  it('deleting the photo leaves a place to add one', () => {
+    canAddPhoto()
+    photoLoads()
+    open(withPhoto)
+    cy.getBySel('side-photo').should('be.visible').click()
+    cy.getBySel('delete-photo').click()
+    answerConfirm(true)
+    cy.getBySel('side-photo').should('not.exist')
+    cy.getBySel('side-photo-add').should('be.visible').and('not.contain.text', 'Photo not found')
+  })
+
+  it('hides under either keyboard and comes back without loading again', () => {
+    canAddPhoto()
+    photoMissing()
+    open(withPhoto)
+    cy.getBySel('side-photo-add').should('be.visible')
+    cy.getBySel('race-name-input').focus()
+    cy.viewport(951, 330)
+    cy.getBySel('side-photo-add').should('not.be.visible')
+    cy.viewport(951, 669)
+    cy.getBySel('race-name-input').blur()
+    cy.getBySel('side-photo-add').should('be.visible')
+    keypadOn()
+    cy.get('tr[data-row] input[data-numpad]').first().focus()
+    cy.getBySel('number-pad').should('be.visible')
+    cy.getBySel('side-photo-add').should('not.be.visible')
+    cy.getBySel('pad-done').click()
+    cy.getBySel('side-photo-add').should('be.visible')
+    cy.get('@photo.all').should('have.length', 1)
+  })
+
+  it('fits at the largest text size', () => {
+    canAddPhoto()
+    photoMissing()
+    open(withPhoto)
+    cy.document().then((doc) => { doc.documentElement.style.fontSize = '20.8px' })
+    cy.getBySel('side-photo-add').should(($b) => {
+      expect($b[0].scrollHeight).to.be.at.most($b[0].clientHeight)
+      expect($b[0].getBoundingClientRect().bottom).to.be.at.most(669 - 34)
+    })
+  })
+
+  it('is not there at phone size', () => {
+    canAddPhoto()
+    cy.viewport(466, 678)
+    open(tk)
+    cy.wait(100)
+    cy.get('[data-cy^=side-photo]').should('not.exist')
   })
 })
 

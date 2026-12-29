@@ -36,7 +36,12 @@
   /** Open the viewer when the card has a photo, otherwise scan one (when this device can). */
   export function showOrTake(): void {
     if (imagePath) showPhoto = true
-    else if (!scannerAvailable) return
+    else add()
+  }
+
+  /** Take or scan a new photo, even when the card has one: its file may be missing. */
+  export function add(): void {
+    if (!scannerAvailable) return
     else if (config.enableScanner) void onScan()
     else askSource(false)
   }

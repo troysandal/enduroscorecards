@@ -130,7 +130,8 @@ Rules for the mobile UI. Values (colors, sizes, radii) live in `src/app.css` and
 - Sizes: closed 466x678pt, open 669x951pt either way up. Closed is an ordinary phone, locked to portrait.
 - iOS doesn't ask for the allowed orientations again when the phone is folded, so `SceneDelegate` makes it. `AppDelegate` tells the inner screen by comparing it with `UIScreen.main` (always the outer one), never by a fixed size: a letterboxed inner screen reports the letterbox's size.
 - Open and upright, the status bar fills only the top right corner, so the title bar goes beside it (`corner:`). iOS gives the room through its bar layout region, passed on by the `TopBar` plugin (`CapacitorView.swift`, `src/lib/topBar.ts`). Never guess it: CSS insets don't include it.
-- Open and sideways, Edit has two panes (`wide:`): rows on the left; score, details, and the keypad on the right. `wide:` goes by width, not height, so the OS keyboard can't switch the layout while someone types.
+- Open and sideways, Edit has two panes (`wide:`): rows on the left; score, details, and the keypad or card photo on the right. `wide:` goes by width, not height, so the OS keyboard can't switch the layout while someone types.
+- The photo's spot (`SidePhoto.svelte`) offers Add photo when the card has no photo or its file is missing, on devices that can add one. It hides while either keyboard is up.
 - Tests: `cypress/e2e/duo.cy.ts`. Folding has no command line, so check it by hand in the simulator.
 
 ## CSS layering
