@@ -335,10 +335,14 @@ describe('Time Keeper Enduro', () => {
       })
 
       it('cycles Secret -> Emergency -> Known -> Finish -> Start -> Secret', () => {
-        flagSrc().should('include', 'secret')
-        for (const type of ['emergency', 'known', 'finish', 'start', 'secret']) {
+        const expectFlag = (name: string) => {
+          flagSrc().should('include', name.toLowerCase())
+          flagButton().should('have.attr', 'aria-label', `Check 1 type: ${name}`)
+        }
+        expectFlag('Secret')
+        for (const name of ['Emergency', 'Known', 'Finish', 'Start', 'Secret']) {
           flagButton().click()
-          flagSrc().should('include', type)
+          expectFlag(name)
         }
       })
 
