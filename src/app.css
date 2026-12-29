@@ -7,11 +7,11 @@
    about 1:1. See DESIGN.md "Orientation and tablets". */
 @custom-variant short (@media (max-height: 500px) and (min-aspect-ratio: 3/2));
 
-/* `wide:` variant: an open iPhone Duo held sideways (951x669), which gets the full width.
+/* `wide:` variant: an open iPhone Duo held sideways (951x669), which gets the full width and two panes.
    By width, never height: the OS keyboard shortens the web view, and the layout must not switch while
    someone types. iPads are upright (the aspect ratio) or wider, and sideways
    phones (web only) are narrower, up to 932px on most. Defined after `short:`, so it wins
-   where both match (keyboard up). */
+   where both match (keyboard up). Keep equal to WIDE_QUERY in lib/numberPad.svelte.ts. */
 @custom-variant wide (@media (min-width: 940px) and (max-width: 992px) and (min-aspect-ratio: 5/4));
 
 /* `dialog:` variant: wide enough for a sheet to be a centered dialog. Lower than md, so an open

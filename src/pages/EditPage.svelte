@@ -24,6 +24,8 @@
   import { type Race } from "../models/race"
   import { createViewModel } from "../viewModels/viewModels.svelte"
   import { keyboardState } from "../lib/keyboardState.svelte"
+  import { MediaQuery } from "svelte/reactivity"
+  import { WIDE_QUERY } from "../lib/numberPad.svelte"
   import { keepFocusedVisible } from "../lib/keepFocusedVisible"
   import { onDestroy, tick } from "svelte"
   import { config } from "../lib/env"
@@ -49,6 +51,8 @@
   $effect(() => {
     isDirty = viewModel.isDirty
   })
+
+  const wide = new MediaQuery(WIDE_QUERY)
 
   function handleSave() {
     viewModel.save(onSave)
@@ -190,7 +194,9 @@
 
 <svelte:document onfocusin={(e) => (listFocused = !!listSection?.contains(e.target as Node))} />
 
-<div class="h-app flex flex-col bg-background max-w-[max(42rem,672px)] w-full mx-auto overflow-hidden short:overflow-y-auto safe-x">
+<div class="h-app flex flex-col bg-background max-w-[max(42rem,672px)] wide:max-w-none w-full mx-auto overflow-hidden short:overflow-y-auto safe-x
+    wide:grid wide:overflow-hidden wide:grid-cols-[calc(50vw-var(--safe-left))_minmax(0,1fr)] wide:grid-rows-[auto_auto_auto_minmax(0,1fr)]">
+  <div class="shrink-0 wide:col-span-2 wide:row-start-1">
   <SafeAreaTop color="var(--header)" />
   <EditHeader
     {viewModel}
@@ -204,13 +210,15 @@
     onReset={() => resetCard(viewModel)}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
-  <div class="shrink-0" class:hidden={hideDetails} data-cy="race-details-wrap">
+  </div>
+  <div class="shrink-0 wide:col-start-2 wide:row-start-3" class:hidden={hideDetails} data-cy="race-details-wrap">
     <RaceDetails bind:race={viewModel.race} />
   </div>
 
   <section
     bind:this={listSection}
-    class="flex-1 overflow-hidden border-b border-border bg-card short:flex-none short:h-96"
+    class="flex-1 overflow-hidden border-b border-border bg-card short:flex-none short:h-96
+      wide:h-auto wide:col-start-1 wide:row-start-2 wide:row-span-3 wide:border-b-0 wide:border-r wide:pb-(--safe-bottom)"
   >
     {#if viewModel.kind === "time_keeper"}
       <TimeKeeperEnduro bind:viewModel={viewModel} />
@@ -220,11 +228,12 @@
   </section>
 
   <section
-    class="safe-bottom shrink-0 bg-card border-t-2 border-foreground/10 px-4 pt-4"
+    class="{wide.current ? '' : 'safe-bottom'} shrink-0 bg-card border-t-2 border-foreground/10 px-4 pt-4
+      wide:col-start-2 wide:row-start-2 wide:border-t-0 wide:border-b wide:pt-2 wide:pb-2"
     class:hidden={hideSummary}
     data-cy="summary"
   >
-    <p class="hidden md:block text-xs text-muted-foreground uppercase tracking-wider mb-3 font-600">Summary</p>
+    <p class="hidden md:block wide:hidden text-xs text-muted-foreground uppercase tracking-wider mb-3 font-600">Summary</p>
     {#if viewModel.kind === "time_keeper"}
       <TimeKeeperFooter {viewModel} />
     {:else if viewModel.kind === "sprint"}

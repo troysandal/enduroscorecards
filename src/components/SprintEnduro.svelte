@@ -16,12 +16,12 @@
     function onRowEnter(i: number) { addedTest = viewModel.rowEntered(i) ?? addedTest }
 </script>
 
-<div class="flex flex-col h-full">
+<div class="@container flex flex-col h-full">
   <div class="overflow-x-auto flex-1 overflow-y-auto overscroll-contain">
     <table class="w-full text-sm">
         <thead>
             <tr>
-                <th class="w-[min(6rem,calc(100vw-15.5rem))] min-w-[min(6rem,calc(100vw-15.5rem))]"></th>
+                <th class="w-[min(6rem,calc(100cqw-15.5rem))] min-w-[min(6rem,calc(100cqw-15.5rem))]"></th>
                 <th></th>
                 <th></th>
             </tr>

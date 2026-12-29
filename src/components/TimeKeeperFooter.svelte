@@ -8,7 +8,7 @@
   const totals = $derived(timeKeeperTotals(scoreCard))
 </script>
 
-<div class="flex items-center justify-end gap-1 md:gap-6 flex-wrap">
+<div class="flex items-center justify-end gap-1 md:gap-6 wide:gap-3 flex-wrap">
   <div class="text-right">
     <p data-cy="score-points" class="mono text-3xl font-500 text-foreground">{totals.points}</p>
     <p class="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Points</p>

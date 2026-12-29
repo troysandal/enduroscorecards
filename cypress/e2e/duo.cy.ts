@@ -28,10 +28,75 @@ function insets(top: number, right: number, bottom: number) {
 // What iOS says about a 44pt bar along the top edge (src/lib/topBar.ts).
 const topBar = (safeTop: number, top: number, left: number, right: number) =>
   cy.window().then((win) => (win as unknown as { __applyTopBar(r: object): void }).__applyTopBar({ safeTop, top, left, right }))
+const keypadOn = () =>
+  cy.window().then((win) => (win as unknown as { __setNumberPadEnabled(on: boolean): void }).__setNumberPadEnabled(true))
 const rect = (sel: string) => cy.get(sel).then(($e) => $e[0].getBoundingClientRect())
 
 describe('open Duo, sideways', () => {
   beforeEach(() => cy.viewport(951, 669))
+
+  for (const [id, race] of [['tk1', tk], ['sp1', sprint]] as const) {
+    it(`Edit ${id}: rows left, everything else right, and typing hides nothing`, () => {
+      visitHome([race], `#/edit/${id}`)
+      insets(0, 84, 34)
+      keypadOn()
+      cy.get('tr[data-row] input[data-numpad]').first().focus()
+      cy.getBySel('number-pad').should('be.visible')
+      cy.getBySel('summary').should('be.visible')
+      cy.getBySel('race-details-wrap').should('be.visible')
+      cy.window().then((win) => {
+        const box = (s: string) => win.document.querySelector(s)!.getBoundingClientRect()
+        const list = win.document.querySelector('table')!.parentElement as HTMLElement
+        const pad = box('[data-cy=number-pad]')
+        expect(list.getBoundingClientRect().right, 'rows end where the keypad starts').to.be.at.most(pad.left + 1)
+        expect(box('[data-cy=summary]').bottom, 'score is above the keypad').to.be.at.most(pad.top + 1)
+        expect(list.scrollWidth, 'rows fit their pane').to.be.at.most(list.clientWidth)
+        expect(list.clientHeight, 'the list keeps its height').to.be.greaterThan(500)
+      })
+    })
+  }
+
+  it('the last row is reachable with the keypad up', () => {
+    visitHome([tk], '#/edit/tk1')
+    insets(0, 84, 34)
+    keypadOn()
+    cy.get('tr[data-row] input[data-numpad]').last().focus()
+    cy.get('tr[data-row]').last().scrollIntoView()
+    rect('tr[data-row="14"]').then((r) => expect(r.bottom).to.be.at.most(669 - 34 + 1))
+  })
+
+  it('the score stays above the keypad at the largest text size', () => {
+    visitHome([tk], '#/edit/tk1')
+    insets(0, 84, 34)
+    cy.document().then((doc) => { doc.documentElement.style.fontSize = '20.8px' })
+    keypadOn()
+    cy.get('tr[data-row] input[data-numpad]').first().focus()
+    rect('[data-cy=number-pad]').then((pad) =>
+      rect('[data-cy=score-points]').then((r) => expect(r.bottom).to.be.at.most(pad.top)))
+  })
+
+  it('stays in two panes when the OS keyboard shortens the page', () => {
+    visitHome([tk], '#/edit/tk1')
+    insets(0, 84, 34)
+    cy.getBySel('race-name-input').focus()
+    cy.viewport(951, 330)
+    cy.getBySel('race-name-input').should('be.visible')
+    cy.window().then((win) => {
+      const app = win.document.querySelector('.h-app') as HTMLElement
+      expect(getComputedStyle(app).display).to.eq('grid')
+      expect(app.scrollHeight, 'the page does not scroll').to.be.at.most(app.clientHeight)
+    })
+  })
+
+  it('with the status bar on the left, the panes still meet in the middle', () => {
+    visitHome([tk], '#/edit/tk1')
+    insets(0, 0, 34)
+    cy.document().then((doc) => doc.documentElement.style.setProperty('--safe-left', '84px'))
+    keypadOn()
+    cy.get('tr[data-row] input[data-numpad]').first().focus()
+    rect('[data-cy=pad-1]').then((r) => expect(r.left).to.be.within(475, 490))
+    cy.get('table').then(($t) => expect($t[0].parentElement!.getBoundingClientRect().right).to.be.closeTo(475.5, 1.5))
+  })
 
   it('Home fills the width', () => {
     visitHome([tk, sprint])

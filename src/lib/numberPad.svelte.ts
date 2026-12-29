@@ -190,6 +190,9 @@ export function setNumberPadEnabled(enabled: boolean): void {
   if (focused instanceof HTMLInputElement && focused.matches('[data-numpad]')) focused.blur()
 }
 
+/** The `wide:` variant (app.css): the race screen has two panes and the keypad sits in the right one. */
+export const WIDE_QUERY = '(min-width: 940px) and (max-width: 992px) and (min-aspect-ratio: 5/4)'
+
 let installed = false
 
 export function installNumberPad(): void {
