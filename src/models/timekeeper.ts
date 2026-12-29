@@ -15,7 +15,8 @@ export enum CheckpointTypes {
     Start = "start",
     Known = "known",
     Secret = "secret",
-    Emergency = "emergency"
+    Emergency = "emergency",
+    Finish = "finish"
 }
 
 export interface Checkpoint {
@@ -63,6 +64,12 @@ export class Emergency extends CheckpointBase {
             throw new RangeError(`Emergency seconds must be 0-59, got ${seconds}`)
         }
         super(CheckpointTypes.Emergency, minute, seconds, drop)
+    }
+}
+
+export class Finish extends CheckpointBase {
+    constructor(minute: number, drop: boolean = false) {
+        super(CheckpointTypes.Finish, minute, 0, drop)
     }
 }
 

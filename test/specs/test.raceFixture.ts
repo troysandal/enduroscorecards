@@ -58,6 +58,17 @@ describe('Race fixture decoder', () => {
         expect(() => decodeRace(race({ t: '1 2 3 4', s: '0 0 0 0' }, 'BSEX'), 'f')).to.throw('unknown check type X')
     })
 
+    it('F is a Finish: free when early where a K is charged (AMA)', () => {
+        const points = (letter: string) => {
+            const decoded = decodeRace(race({ startMinute: 20, t: '18', s: '0' }, letter), 'f')
+            const enduro = new TimeKeeperEnduro(20, ScoreFormat.AMA_National)
+            enduro.checkpoints.push(toCheckpoint(decoded.checkTypes[0]!, decoded.timeCards[0]!.checkTimes[0]!))
+            return ScoreKeeper.scoreEnduro(enduro).points
+        }
+        expect(points('F')).to.equal(0)
+        expect(points('K')).to.equal(7)
+    })
+
     it('a decoded B S E K card scores like the same card built by hand (AMA)', () => {
         // Start minute 10: start 2 late = 2 points, Secret and Known on time, E at 10:08 = |8 - 30| = 22 emergency points.
         const decoded = decodeRace(race({ startMinute: 10, t: '12 10 10:08 10', s: '2 0 0/22 0', points: 2, epoints: 22 }, 'BSEK'), 'f')

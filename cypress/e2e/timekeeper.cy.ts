@@ -90,7 +90,7 @@ describe('Time Keeper Enduro', () => {
       addSecret(20)          // #15
       checkScore(13, 12, 566, true)
       expectRowScore(12, '0', '0', false)
-      expectRowScore(13, '0', '0', true)
+      expectRowScore(13, '77', '0', true)
       expectRowScore(14, '3', '0', true)
       cy.getBySel('tkr').eq(13).find('input[data-numpad]')
         .should('have.css', 'text-decoration-line', 'none')
@@ -334,9 +334,9 @@ describe('Time Keeper Enduro', () => {
         rowInputs().first().should('have.focus')
       })
 
-      it('cycles Secret -> Emergency -> Known -> Start -> Secret', () => {
+      it('cycles Secret -> Emergency -> Known -> Finish -> Start -> Secret', () => {
         flagSrc().should('include', 'secret')
-        for (const type of ['emergency', 'known', 'start', 'secret']) {
+        for (const type of ['emergency', 'known', 'finish', 'start', 'secret']) {
           flagButton().click()
           flagSrc().should('include', type)
         }

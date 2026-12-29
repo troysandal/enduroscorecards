@@ -427,7 +427,8 @@ scraper. Same data as before, 8× smaller, and a card is a line so diffs stay re
 {"startMinute": 17, "points": 18, "epoints": 1036, "scoredChecks": 4, "t": "17 22:08 x17 -", "s": "0 5/278 0 0"}
 ```
 - `checkTypes`: one letter per check (race level, and per card when it differs from the race): `S` Secret, `E` Emergency,
-  `K` Known, `B` start (decoded as `ST`; no scraped race has one).
+  `K` Known, `F` Finish (the site prints it as K; set by the scraper's `src/overrides.ts`), `B` start (decoded as `ST`; no
+  scraped race has one).
 - `t`: one token per check, `m` (seconds 0) or `m:ss`, `x` prefix = dropped, `-` = no time posted. An Emergency always keeps `:ss`.
 - `s`: one token per check, `points` or `points/emergencyPoints`.
 - `disqualified`, `scoredChecks`, `knownIssue` are unchanged. The old object-per-check format is rejected by the decoder.

@@ -6,7 +6,8 @@ enum CheckType {
   Secret = 0,
   Emergency = 1,
   Known = 2,
-  Start = 3
+  Finish = 3,
+  Start = 4
 };
 
 export function setCheck(type: number, minute: number, seconds: number | undefined, drop?: boolean) {
@@ -65,6 +66,14 @@ export function addEmergency(minute: number, seconds: number, drop?: boolean) {
 }
 export function setEmergency(minute: number, seconds: number, drop?: boolean) {
   setCheck(CheckType.Emergency, minute, seconds, drop)
+}
+
+export function addFinish(minute: number, drop?: boolean) {
+  addCheck()
+  setCheck(CheckType.Finish, minute, undefined, drop)
+}
+export function setFinish(minute: number, drop?: boolean) {
+  setCheck(CheckType.Finish, minute, undefined, drop)
 }
 
 export function setDropped(check: number, dropCheck: boolean) {

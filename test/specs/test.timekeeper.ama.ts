@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TimeKeeperEnduro, Secret, Start, Known, Emergency, CheckpointTypes, ScoreFormat } from '../../src/models/timekeeper'
+import { TimeKeeperEnduro, Secret, Start, Known, Emergency, Finish, CheckpointTypes, ScoreFormat } from '../../src/models/timekeeper'
 import { ScoreKeeper } from "../../src/lib/scoring/timekeeper.scoring"
 
 class TimeKeeperEnduroTest extends TimeKeeperEnduro {
@@ -218,7 +218,7 @@ describe('AMA Time Keeper Enduro', () => {
                 new Start(16),
                 new Start(15)
             ]
-            expect(enduro.points).to.equal(0)
+            expect(enduro.points).to.equal(9)
             expect(enduro.emergencyPoints).to.equal(0)
         })
 
@@ -266,14 +266,14 @@ describe('AMA Time Keeper Enduro', () => {
                 new Known(16),
                 new Known(15)
             ]
-            expect(enduro.points).to.equal(0)
+            expect(enduro.points).to.equal(2 + (2 + 5))
             expect(enduro.emergencyPoints).to.equal(0)
         })
 
         it ('Disqualifies when early by more than 15 minutes', () => {
             const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(30)
             enduro.checkpoints = [ new Known(15) ]
-            expect(enduro.points).to.equal(0)
+            expect(enduro.points).to.equal(72)
             expect(enduro.disqualified).to.be.false
             expect(enduro.emergencyPoints).to.equal(0)
 
@@ -471,6 +471,81 @@ describe('AMA Time Keeper Enduro', () => {
             expect(enduro.disqualified).to.be.false
             enduro.checkpoints = [ new Emergency(78, 30) ]
             expect(enduro.disqualified).to.be.true
+        })
+    })
+
+    describe('Finish Controls', () => {
+        it('Has correct type', () => {
+            expect(new Finish(0).type).to.equal(CheckpointTypes.Finish)
+        })
+
+        it("Zero'ing", () => {
+            const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [
+                new Finish(17),
+                new Finish(17)
+            ]
+            expect(enduro.points).to.equal(0)
+            expect(enduro.emergencyPoints).to.equal(0)
+        })
+
+        it('Computes Late Points @ 1pt/min', () => {
+            const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [
+                new Finish(20),
+                new Finish(18)
+            ]
+            expect(enduro.points).to.equal(4)
+            expect(enduro.emergencyPoints).to.equal(0)
+        })
+    
+        it('No Early Points', () => {
+            const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(30)
+            enduro.checkpoints = [
+                new Finish(15),
+            ]
+            expect(enduro.points).to.equal(0)
+            expect(enduro.emergencyPoints).to.equal(0)
+        })
+
+        it ('Disqualifies when early by more than 15 minutes', () => {
+            const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(30)
+            enduro.checkpoints = [ new Finish(15) ]
+            expect(enduro.points).to.equal(0)
+            expect(enduro.disqualified).to.be.false
+            expect(enduro.emergencyPoints).to.equal(0)
+
+            enduro.checkpoints = [ new Finish(14) ]
+            expect(enduro.points).to.equal(0)
+            expect(enduro.disqualified).to.be.true
+            expect(enduro.emergencyPoints).to.equal(0)
+
+            enduro.checkpoints = [ new Secret(30), new Finish(14), new Secret(30) ]
+            expect(enduro.disqualified).to.be.true
+            expect(enduro.score.checkScores[1]?.disqualified).to.be.true
+
+            enduro.checkpoints[1]!.drop = true
+            expect(enduro.disqualified).to.be.false
+        })
+
+        it('Disqualifies when late by more than 60 minutes', () => {
+            const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [ new Finish(77) ]
+            expect(enduro.disqualified).to.be.false
+            enduro.checkpoints = [ new Finish(78) ]
+            expect(enduro.disqualified).to.be.true
+        })
+
+        it('Does not count when dropped', () => {
+            const enduro: TimeKeeperEnduroTest = new TimeKeeperEnduroTest(17)
+            enduro.checkpoints = [
+                new Finish(18)
+            ]
+            expect(enduro.points).to.equal(1)
+            expect(enduro.emergencyPoints).to.equal(0)
+            enduro.checkpoints[0]!.drop = true
+            expect(enduro.points).to.equal(0)
+            expect(enduro.emergencyPoints).to.equal(0)
         })
     })
 

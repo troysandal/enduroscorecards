@@ -19,6 +19,7 @@ import startFlag from '../../assets/start.png'
 import knownFlag from '../../assets/known.png'
 import secretFlag from '../../assets/secret.png'
 import emergencyFlag from '../../assets/emergency.png'
+import finishFlag from '../../assets/finish.png'
 
 /** The layout's width in CSS px: a small phone. */
 const WIDTH = 375
@@ -56,6 +57,7 @@ const FLAGS: Record<CheckpointTypes, string> = {
   [CheckpointTypes.Known]: knownFlag,
   [CheckpointTypes.Secret]: secretFlag,
   [CheckpointTypes.Emergency]: emergencyFlag,
+  [CheckpointTypes.Finish]: finishFlag,
 }
 
 type Ctx = CanvasRenderingContext2D

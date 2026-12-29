@@ -4,6 +4,11 @@
  * Contains the scoring rules for NETRA Brand X Time Keeping Enduros. Does not
  * mix in other format scoring to avoid cross contamination.
  * 
+ * NOTE - Though the rules might say "not penalized for being early to a Start" we go
+ * by what is written on the score card just like MotoTally.  Its up to the club
+ * to write what they want on your score card.  If they write a minute earlier
+ * than your due minute at a Start control, this scoring library will penalize you.
+ * 
  * Rules excerpt: docs/rules/netra-2023-timekeeper.md (Articles VI and VII)
  * [NETRA Brand X](https://www.netra.org/wp-content/uploads/2023/03/2023-NETRA-Enduro-Rules.pdf)
  */
@@ -12,23 +17,23 @@
 import type { Checkpoint } from "../../models/timekeeper"
 import { type ScoreContext, type Score, CheckScoring } from "./timekeeper.scoring.base"
 
+abstract class CheckScoringBrandX extends CheckScoring {
+    constructor(check: Checkpoint) {
+        super(check)
+    }
+
+    disqualified(context: ScoreContext): boolean {
+        return ((context.currentMinute - this.check.minute) > 5) ||
+            ((this.check.minute - context.startingMinute) > 60)
+    }
+}
+
 /**
- * Start Control 
+ * Timed Control 
  * 
- * A known starting checkpoint for an enduro or a section of an enduro. 
- * Marked by a yellow flag with letters ST in black.  Riders’ times are 
- * recorded.  No penalty points are accrued for being early, but points are 
- * awarded for being late.  Riders leave a start control on the minute 
- * corresponding to their number.
- * 
- * NETRA Rule VI.A.5
- * Start Control – Start Controls will not be used
- * 
- * NETRA Rule A.2
- * Scoring at the Start. A rider shall be penalized one point for every minute
- * late in departing from Starting Control (Known Control).
+ * Base class for Start, Secret and Emergency that penalizes for early and late.
  */
-export class StartScoring extends CheckScoring {
+abstract class TimedScoring extends CheckScoringBrandX {
     constructor(check: Checkpoint) {
         super(check)
     }
@@ -36,9 +41,9 @@ export class StartScoring extends CheckScoring {
     scoreImpl(context: ScoreContext): Score {
         return { 
             points: this.points(context.currentMinute),
-            emergencyPoints: 0,
+            emergencyPoints: this.emergencyPoints(context.currentMinute),
             dropped: this.check.drop,
-            disqualified: false,
+            disqualified: this.disqualified(context),
             invalid: false
         }
     }
@@ -47,12 +52,38 @@ export class StartScoring extends CheckScoring {
         let score = 0
 
         if (this.check.minute >= riderMinute) {
-            // Only late points is 1pt/min
             score = this.check.minute - riderMinute
-        } 
+        } else {
+            score = 5 * (riderMinute - this.check.minute) - 3
+        }
         return score
     }
 
+    emergencyPoints(riderMinute: number) : number {
+        return 0
+    }
+}
+
+/**
+ * Start Control 
+ * 
+ * A known starting checkpoint for an enduro or a section of an enduro. 
+ * Marked by a yellow flag with letters ST in black.  Riders’ times are 
+ * recorded.  No penalty points are accrued for arriving early, but points are 
+ * awarded for crossing the line early and arriving late.  Riders leave a start 
+ * control on the minute corresponding to their number.
+ * 
+ * NETRA Rule VI.A.5
+ * Start Control – Start Controls will not be used
+ * 
+ * NETRA Rule A.2
+ * Scoring at the Start. A rider shall be penalized one point for every minute
+ * late in departing from Starting Control (Known Control).
+ */
+export class StartScoring extends TimedScoring {
+    constructor(check: Checkpoint) {
+        super(check)
+    }
 }
 
 /**
@@ -82,39 +113,9 @@ export class StartScoring extends CheckScoring {
  * prior to the check that he/she arrived at more than 5 minutes early, and shall
  * be eligible for awards on that basis.
  */
-export class SecretScoring extends CheckScoring {
+export class SecretScoring extends TimedScoring {
     constructor(check: Checkpoint) {
         super(check)
-    }
-
-    scoreImpl(context: ScoreContext): Score {
-        return { 
-            points: this.points(context.currentMinute),
-            emergencyPoints: this.emergencyPoints(context.currentMinute),
-            dropped: this.check.drop,
-            disqualified: this.disqualified(context),
-            invalid: false
-        }
-    }
-
-    points(riderMinute: number): number {
-        let score = 0
-
-        if (this.check.minute >= riderMinute) {
-            score = this.check.minute - riderMinute
-        } else {
-            score = 5 * (riderMinute - this.check.minute) - 3
-        }
-        return score
-    }
-
-    emergencyPoints(riderMinute: number) : number {
-        return 0
-    }
-
-    disqualified(context: ScoreContext): boolean {
-        return ((context.currentMinute - this.check.minute) > 5) ||
-            ((this.check.minute - context.startingMinute) > 60)
     }
 }
 
@@ -190,6 +191,17 @@ export class KnownScoring extends CheckScoring {
 }
 
 /**
+ * Finish Control
+ * 
+ * Scored the same as a Known.  This class is here so ScoreKeeper works.
+ */
+export class FinishScoring extends KnownScoring {
+    constructor(check: Checkpoint) {
+        super(check)
+    }
+}
+
+/**
  * Emergency Check
  * 
  * An unknown checkpoint location on the course. Riders’ times are recorded to
@@ -224,7 +236,7 @@ export class KnownScoring extends CheckScoring {
  * prior to the check that he/she arrived at more than 5 minutes early, and shall
  * be eligible for awards on that basis.
  */
-export class EmergencyScoring extends SecretScoring {
+export class EmergencyScoring extends TimedScoring {
     constructor(check: Checkpoint) {
         super(check)
     }

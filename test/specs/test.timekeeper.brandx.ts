@@ -171,17 +171,17 @@ describe('BrandX Time Keeper Enduros', async () => {
                 new Start(20),
                 new Start(18)
             ]
-            expect(enduro.points).to.equal(3)
+            expect(enduro.points).to.equal(10)
             expect(enduro.emergencyPoints).to.equal(0)
-            expect(enduro.score.checkScores[1]?.points).to.equal(0)
+            expect(enduro.score.checkScores[1]?.points).to.equal(7)
         })
 
-        it('Never disqualifies', () => {
+        it('Disqualifies if >5 minutes early, >60 late', () => {
             const enduro: BrandXEnduro = new BrandXEnduro(17)
             enduro.checkpoints = [ new Start(11) ]
-            expect(enduro.disqualified).to.be.false
+            expect(enduro.disqualified).to.be.true
             enduro.checkpoints = [ new Start(78) ]
-            expect(enduro.disqualified).to.be.false
+            expect(enduro.disqualified).to.be.true
         })
     
         it('Computes Early Points', () => {
@@ -190,12 +190,12 @@ describe('BrandX Time Keeper Enduros', async () => {
                 new Start(16),
                 new Start(15)
             ]
-            expect(enduro.points).to.equal(0)
+            expect(enduro.points).to.equal(4)
             expect(enduro.emergencyPoints).to.equal(0)
 
             enduro.checkpoints = [ new Start(1) ]
             expect(enduro.points).to.equal(0)
-            expect(enduro.disqualified).to.be.false
+            expect(enduro.disqualified).to.be.true
         })
 
         it('Does not count when dropped', () => {

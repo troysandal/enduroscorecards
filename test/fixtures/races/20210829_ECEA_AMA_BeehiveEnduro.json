@@ -1,7 +1,7 @@
 {
   "race": "2021 Beehive Enduro",
   "format": "AMA",
-  "checkTypes": "KSESESSSESSK",
+  "checkTypes": "KSESESSSESSF",
   "timeCards": [
     {"startMinute": 79, "points": 16, "epoints": 656, "scoredChecks": 12, "t": "79 79 82:26 79 83:55 79 83 79 83:05 79 80 79", "s": "0 0 3/176 0 4/265 0 4 0 4/215 0 1 0"},
     {"startMinute": 75, "points": 18, "epoints": 744, "scoredChecks": 12, "t": "75 75 79:28 75 80:23 75 79 75 79:03 75 76 75", "s": "0 0 4/238 0 5/293 0 4 0 4/213 0 1 0"},

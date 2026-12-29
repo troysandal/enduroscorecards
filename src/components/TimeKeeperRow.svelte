@@ -5,6 +5,7 @@
     import known from '/src/assets/known.png'
     import secret from '/src/assets/secret.png'
     import emergency from '/src/assets/emergency.png'
+    import finish from '/src/assets/finish.png'
     import type { Score } from '../lib/scoring/timekeeper.scoring';
     import { checkEmergencyText, checkPointsText, isStruck } from '../lib/scoreCardText';
 
@@ -33,6 +34,7 @@
             [CheckpointTypes.Known]: known,
             [CheckpointTypes.Secret]: secret,
             [CheckpointTypes.Emergency]: emergency,
+            [CheckpointTypes.Finish]: finish,
         }
         return FLAGS[checkDatum.type]
     }
@@ -86,14 +88,14 @@
 
     function toggleType() {
         // Order we cycle through check types. New rows start on Secret.
-        const flagOrder = [
-            CheckpointTypes.Secret,
-            CheckpointTypes.Emergency,
-            CheckpointTypes.Known,
-            CheckpointTypes.Start
-        ];
-        let currentIndex = flagOrder.indexOf(check.type);
-        const next = flagOrder[(currentIndex + 1) % flagOrder.length]!;
+        const NEXT_TYPE: Record<CheckpointTypes, CheckpointTypes> = {
+            [CheckpointTypes.Secret]: CheckpointTypes.Emergency,
+            [CheckpointTypes.Emergency]: CheckpointTypes.Known,
+            [CheckpointTypes.Known]: CheckpointTypes.Finish,
+            [CheckpointTypes.Finish]: CheckpointTypes.Start,
+            [CheckpointTypes.Start]: CheckpointTypes.Secret,
+        };
+        const next = NEXT_TYPE[check.type];
 
         restoreFocus(next);
         check.type = next;
