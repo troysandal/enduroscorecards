@@ -31,7 +31,7 @@ function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
   });
 }
 
-const CURRENT_SCHEMA_VERSION = 7;
+const CURRENT_SCHEMA_VERSION = 8;
 type Migration = (data: any) => Object;
 
 const migrations: Record<number, Migration> = {
@@ -105,6 +105,12 @@ const migrations: Record<number, Migration> = {
   6: (db: any) => {
     // Added hasTipped, beside races
     if (db.data) db.data.hasTipped ??= false;
+    return db;
+  },
+  // Migrate v7 -> v8
+  7: (db: any) => {
+    // Added the Finish check type. Nothing to convert: a saved Known stays a Known. The version went up
+    // because older apps can't score a Finish, so they must not load a card that may have one.
     return db;
   }
 };

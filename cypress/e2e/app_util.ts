@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 export const DB_KEY = 'enduro_time_card'
-const SCHEMA_VERSION = 7
+const SCHEMA_VERSION = 8
 
 export interface SeedRace {
   id: string
