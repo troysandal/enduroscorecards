@@ -1,0 +1,16 @@
+# The happy path: add a card, name it on the OS keyboard, score a check on our keypad, save.
+appId: ${APP_ID}
+name: 02 Score a race
+---
+- runFlow: subflows/new-time-keeper.yaml
+# The end of the field, so the cursor lands after the default name.
+- tapOn:
+    text: "Untitled Time Keeper"
+    point: "95%,50%"
+- eraseText: 30
+- inputText: "Smoke Race"
+- runFlow: subflows/check-1-to-9.yaml
+- tapOn: "Save"
+- assertVisible: "Saved"
+- tapOn: "Go back"
+- assertVisible: "Smoke Race .*Score 8 points, 0 emergency points"

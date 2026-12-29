@@ -1,0 +1,10 @@
+# Clears the app's data, launches it and closes Welcome: Home with only the three example races.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to Enduro Score Cards"
+    timeout: 60000
+- tapOn: "Continue"
+- assertNotVisible: "Welcome to Enduro Score Cards"

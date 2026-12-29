@@ -1,0 +1,7 @@
+# From fresh data, adds a Time Keeper card. It opens saved, on rider minute 1 with check 1 at minute 1.
+appId: ${APP_ID}
+---
+- runFlow: fresh-home.yaml
+- tapOn: "Add Score Card"
+- tapOn: "Time Keeper.*"
+- assertVisible: "Saved"

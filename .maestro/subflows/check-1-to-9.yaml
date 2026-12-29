@@ -1,0 +1,14 @@
+# On a new card, changes check 1 from minute 1 to 9 with the in-app keypad: 8 minutes late, 8 points.
+# The keypad's "Previous field" key is what tells it apart from the OS keyboard.
+appId: ${APP_ID}
+---
+# The right edge of the field, so the cursor lands after the 1 (it is centered) and Delete removes it.
+- tapOn:
+    text: "Check 1 minute"
+    point: "95%,50%"
+- assertVisible: "Previous field"
+- tapOn: "Delete"
+- tapOn: "9"
+- tapOn: "Done"
+- assertNotVisible: "Previous field"
+- assertVisible: "Save"

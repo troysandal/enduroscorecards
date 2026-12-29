@@ -163,11 +163,11 @@
         {/if}
     </td>
     <td class="p-1">
-        <NumberInput bind:ref={minuteRef} bind:strValue={strMinute} bind:value={check.minute} pattern="-?[0-9]*" allowMinus inputmode={minuteInputMode} validator={validMinute} initRow={initRow} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="3" />
+        <NumberInput label="Check {index + 1} minute" bind:ref={minuteRef} bind:strValue={strMinute} bind:value={check.minute} pattern="-?[0-9]*" allowMinus inputmode={minuteInputMode} validator={validMinute} initRow={initRow} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="3" />
     </td>
     <td class="p-1">
         {#if check.type === CheckpointTypes.Emergency}
-            <NumberInput bind:ref={secondsRef} bind:strValue={strSeconds} bind:value={check.seconds} validator={validSeconds} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="2" />
+            <NumberInput label="Check {index + 1} seconds" bind:ref={secondsRef} bind:strValue={strSeconds} bind:value={check.seconds} validator={validSeconds} onEnter={onEnterMinOrSec} class="field-compact w-full min-w-0" size="2" />
         {/if}
     </td>
     <td class="p-1 text-center"><span data-cy="row-points" class="{struckScore} mono font-bold text-field">{points}</span></td>

@@ -21,6 +21,8 @@ npm run build:cap:dev    # Capacitor build + `cap sync` + HMR (see npm run dev:c
 npm run set-version 1.1 9  # version and build number of both apps; the build goes up for every store upload
 npm run test:e2e         # e2e (cypress/e2e); needs the dev server already running
 npx cypress run --spec cypress/e2e/home.cy.ts
+npm run test:smoke:ios     # Maestro smoke tests on a simulator (erases the app's data there)
+npm run test:smoke:android # the same on an emulator; phones are refused
 ```
 
 - Cypress `baseUrl` is `https://localhost:5173`. Run it against the dev server that's already running; don't start a second one.
@@ -41,6 +43,7 @@ npx cypress run --spec cypress/e2e/home.cy.ts
 
 - `test/specs`: vitest unit tests for scoring, db migrations, sprint and view models. `test.timekeeper.races.ts` checks the scorer against real club results in `test/fixtures/races/*.json` (`format`: `"AMA"` or `"BrandX"`). To add a race, add a fixture in the compact one-card-per-line format described at the top of `test/specs/raceFixture.ts`. A card with a `knownIssue` is quarantined (skipped with that reason), and races in `races/broken/` are not run. See `docs/race-fixture-triage.md`.
 - `cypress/e2e`: UI flows. `app_util.ts` and `timekeeper_util.ts` hold shared helpers.
+- `.maestro`: a few smoke flows on the real iOS and Android builds, for native plugins, saved data and the keyboard. Not for UI details or scoring. Read `.maestro/README.md` before adding one.
 
 ## UI design
 
