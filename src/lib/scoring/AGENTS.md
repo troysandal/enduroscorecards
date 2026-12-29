@@ -1,6 +1,6 @@
 # Scoring rules
 
-**Time keeper scoring matches Moto-Tally, the official scoring site.** `docs/rules/mototally-scoring.md` is the spec for both formats (AMA is its "Timekeeping", NETRA Brand X its "BrandX"). Where a rule book says something else, Moto-Tally wins: don't "fix" the code to match the book. Left out on purpose: Not Counted checks and the lost scorecard penalty.
+**Time keeper scoring matches Moto-Tally, the official scoring site.** `docs/rules/mototally-scoring.md` is the spec for both formats (AMA is its "Timekeeping", NETRA Brand X its "BrandX"). Where a rule book says something else, Moto-Tally wins: don't "fix" the code to match the book. Left out on purpose: Not Counted checks and the lost scorecard penalty. Also on purpose: a dropped check with no time has no effect, like Not Counted, where a Moto-Tally Thrown Out check would end the card.
 
 Read only the excerpt for the format you are changing. They are small on purpose.
 

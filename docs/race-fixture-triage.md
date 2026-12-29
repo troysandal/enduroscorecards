@@ -332,6 +332,8 @@ Baseline was 598 failing cards in 103 files. What changed:
 5. Known columns that act as Secrets in older AMA races: is that a per-column setting, and what about Greenbrier 2025 K6?
 6. Bearfoot 2026 #48: time printed `836` but scored as `36`.
 7. BrandX Known early by more than 5 minutes ends the card: does it apply to AMA, and what happens at 5 and 6 minutes (unobserved)?
+   **Answered (December 2026):** on BrandX, 5 minutes early is still scored and 6 ends the card, measured from the row. On AMA the limit is
+   15 minutes. See `docs/rules/mototally-scoring.md`.
 
 ## Scoring discrepancy classes (Phase 2 findings, historical; all resolved or quarantined in Steps 1–10)
 

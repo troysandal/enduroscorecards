@@ -7,11 +7,13 @@
  * NOTE - Though the rules might say "not penalized for being early to a Start" we go
  * by what is written on the score card just like MotoTally.  Its up to the club
  * to write what they want on your score card.  If they write a minute earlier
- * than your own at a Start control, this scoring library will penalize you.
+ * than your due minute at a Start control (your row in AMA, the minute at the
+ * previous check in Brand X), this scoring library will penalize you.
+ * 
+ * Spec for both formats: docs/rules/mototally-scoring.md
  * 
  * Scoring Formats Supported
  * - [AMA National Format](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf)
- * - [ECEA Rules](docs/rules/ecea-2026-timekeeper.md)
  * - [NETRA Brand X](docs/rules/netra-2023-timekeeper.md)
  */
 

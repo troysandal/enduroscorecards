@@ -120,7 +120,8 @@ export class KnownScoring extends TimedScoring {
 /**
  * Finish Control
  *
- * A Known at the end of an AMA Enduro, it is not scored for being early.
+ * A Known at the end of an AMA Enduro. Arriving up to 15 minutes early is free;
+ * more than 15 minutes early still ends the card.
  * This is an optional checkpoint and should only appear as the last one
  * if used.
  * 

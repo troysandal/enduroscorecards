@@ -68,10 +68,14 @@ abstract class TimedScoring extends CheckScoringBrandX {
  * Start Control 
  * 
  * A known starting checkpoint for an enduro or a section of an enduro. 
- * Marked by a yellow flag with letters ST in black.  Riders’ times are 
+ * Marked by a yellow and white flag with letters ST in black.  Riders’ times are 
  * recorded.  No penalty points are accrued for arriving early, but points are 
  * awarded for crossing the line early and arriving late.  Riders leave a start 
- * control on the minute corresponding to their number.
+ * control on their due minute: the minute recorded at the previous check, or
+ * their row at the first check.
+ * 
+ * MotoTally Rules
+ * Scored like a Secret, against the due minute: 1pt/min late, 2pt/5pt early.
  * 
  * NETRA Rule VI.A.5
  * Start Control – Start Controls will not be used
@@ -90,14 +94,14 @@ export class StartScoring extends TimedScoring {
  * Secret Check
  * 
  * An unknown checkpoint location on the course.  Marked by a half red, half
- * white flag with the letters ST in black.
+ * white flag with the letter S in black.
  * 
  * NETRA Rule A.1
  * Scoring at Timed Checks. A rider shall be penalized two points for the first
  * minute early, five points for each additional minute early, or one point for
  * each minute late upon arrival at a Secret or Emergency
  * 
- * NETRA Rule A.4
+ * NETRA Rule A.5
  * Emergency Checks and Secret Checks shall be combined and, in such cases,
  * only emergency markers will be displayed. For scoring purposes, scores will
  * be computed as though the checks were operated separately. A rider shall be
@@ -169,7 +173,7 @@ export class KnownScoring extends CheckScoring {
             return 0
         }
 
-        // Any time recorded later than the last minute written on said rider’s score card...
+        // Any time recorded later than the free window above.
         return this.check.minute - windowEnd
     }
 
@@ -177,12 +181,10 @@ export class KnownScoring extends CheckScoring {
      * Two disqualifications:
      *  - more than 60 minutes after the start minute (Rule VII.A.7)
      *  - more than 5 minutes BEFORE the start minute. NOT in the NETRA rules:
-     *    since 2013 the early-arrival suspension (VII.C.2) applies only to
-     *    Secret and Emergency checks. moto-tally nevertheless ends the card at
-     *    such a Known (5 of 5 cards, 2023-2025, d = 7..40 minutes, no
-     *    counter-examples; d = 5 and 6 are unobserved so the threshold is a
-     *    data fit). We match it so posted results reproduce.
-     *    See docs/race-fixture-triage.md.
+     *    since 2013 the early-arrival suspension (VII.B.2) applies only to
+     *    Secret and Emergency checks. MotoTally confirmed it ends the card at
+     *    a Known too, measured from the start minute, and we match MotoTally.
+     *    See docs/rules/mototally-scoring.md.
      */
     disqualified(context: ScoreContext): boolean {
         return (this.check.minute - context.startingMinute) > 60 ||
@@ -208,7 +210,7 @@ export class FinishScoring extends KnownScoring {
  * the second.  Optimum time to arrive is 30 seconds into the riders’ minute.  
  * For example, if you are riding on minute 5, you want to arrive at the 
  * checkpoint at 5 minutes 30 seconds.  Penalty seconds are calculated from 
- * the 30-second mark of your assigned minute.  If you are on minute 5 and 
+ * the 30-second mark of your due minute.  If you are on minute 5 and 
  * arrive at 7:09 you receive 99 penalty seconds.  If you arrive at 5:25, you 
  * receive 5 penalty seconds.  Early and late minutes are also accumulated.  
  * The seconds are used to break ties between riders with the same number of 
@@ -220,7 +222,7 @@ export class FinishScoring extends KnownScoring {
  * minute early, five points for each additional minute early, or one point for
  * each minute late upon arrival at a Secret or Emergency
  * 
- * NETRA Rule A.4
+ * NETRA Rule A.5
  * Emergency Checks and Secret Checks shall be combined and, in such cases,
  * only emergency markers will be displayed. For scoring purposes, scores will
  * be computed as though the checks were operated separately. A rider shall be
