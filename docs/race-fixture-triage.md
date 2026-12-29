@@ -1,4 +1,4 @@
-# Race fixture triage (Phase 2 baseline, Phase 3 complete)
+# Race fixture triage (Phase 2 baseline, Phase 3 complete, updated for Moto-Tally's answer)
 
 Official moto-tally results for NETRA, ECEA and D36 time-keeping enduros, scraped into
 `test/fixtures/races/*.json` and checked by `test/specs/test.timekeeper.races.ts`
@@ -9,13 +9,13 @@ Two repos: the scraper (`src/`, `out/report.json`; it builds the fixtures, holds
 overrides, quarantine list and `triage.ts`) and this one (the scorer, the spec, the fixtures and this document).
 Fixtures are in a compact one-card-per-line format (see "Fixture format" at the end).
 
-## Current status (end of Phase 3)
+## Current status (after Step 11, December 2026)
 
 | era | race files | files passing | cards | cards passing | quarantined | failing |
 |---|---|---|---|---|---|---|
-| >= 2023 | 102 | 102 (100%) | 11,635 | 11,617 (99.8%) | 18 (0.2%) | 0 |
-| < 2023 | 165 | 163 (98.8%) | 15,332 | 15,217 (99.2%) | 115 (0.8%) | 0 |
-| all | 267 | 265 (99.3%) | 26,967 | 26,834 (99.5%) | 133 (0.5%) | 0 |
+| >= 2023 | 102 | 102 (100%) | 11,635 | 11,619 (99.9%) | 16 (0.1%) | 0 |
+| < 2023 | 165 | 163 (98.8%) | 15,332 | 15,235 (99.4%) | 97 (0.6%) | 0 |
+| all | 267 | 265 (99.3%) | 26,967 | 26,854 (99.6%) | 113 (0.4%) | 0 |
 
 - 2 files stay in `broken/` only because of the 5% rule (more than 5% of the cards quarantined): Shotgun 2010 and Barnes 2022. `tbd/` is empty.
 - Quarantined cards are skipped by the spec with the reason in the test title (`knownIssue` in the fixture, set by the scraper's `src/quarantine.ts`).
@@ -28,7 +28,7 @@ Fixtures are in a compact one-card-per-line format (see "Fixture format" at the 
 - Known columns forced dropped by evidence (`src/overrides.ts`): NETRA 2026 Rocktoberfast #3,
   NETRA 2026 Noble Woods #7 (every rider scored 0 although every time was 10–46 minutes past their own minute) and
   ECEA 2020 Beehive #12 (Step 10).
-- Seven older AMA Known columns the site scored like Secrets are retyped `S` (`RETYPED` in `src/overrides.ts`, Step 10).
+- Known columns that are really the Finish Control are typed `F` (`FINISH` in `src/overrides.ts`, Step 11).
 - A column with no check icon and blank for every rider (NETRA 2022 Black & Blue #8) is a dropped
   Secret; the site still counts it in Max Chk.
 - An E posted without seconds, or with seconds outside 0–59, is typed `S` for that card only (Steps 2 and 4).
@@ -64,8 +64,9 @@ races failed on nearly every card (systematic), the rest were 1–4 odd cards ea
 | 8 | 6 AMA cards with points added before check 1 quarantined with evidence (scraper `src/quarantine.ts`) | 108 (+78 skipped) | 41 |
 | 9 | last 2023+ cards quarantined with evidence: BrandX late Known, Known charged at the start minute, mistyped time (+3 older late Known) | 95 (+91 skipped) | 32 |
 | 10 | older races: Beehive 2020 check 12 forced dropped, 7 Known columns retyped as Secret, 42 older cards quarantined with evidence, 5% quarantine rule in triage | **0** (+133 skipped) | **2** (kept out by the 5% rule) |
+| 11 | Moto-Tally's answer: AMA Knowns charge early riders, Finish Control added; 20 cards restored | 0 (+113 skipped) | 2 (kept out by the 5% rule) |
 
-### Status by era (the target is 100% of 2023+; older races are best effort)
+### Status by era, end of Step 10 (the target is 100% of 2023+; older races are best effort)
 | era | race files | files passing | files failing | cards | cards passing | cards failing | quarantined |
 |---|---|---|---|---|---|---|---|
 | >= 2023 | 103 | 103 (100.0%) | 0 (0.0%) | 11,636 | 11,618 (99.8%) | 0 (0.0%) | 18 (0.2%) |
@@ -193,6 +194,9 @@ from "per-card override". In the rest of the 2023+ AMA data the only early Known
 which the site scored 0, as a Known should. Similar whole-column patterns in older races (STER 2016 K1/3/5/7/11, Pine Barons 2018
 K10) are left to Step 10.
 
+**Superseded by Step 11:** both cards were scored correctly and now pass. The two Greenbrier 2023 cards mentioned above scored 0 at K13
+because they had already ended at an earlier check, not because a Known is free.
+
 **Decision (yours):** quarantine rather than retype the column. Reason recorded in the fixture and the test title:
 *moto-tally may have a card/column-specific override we do not know about, or the club mislabelled the check.*
 Retyping check 6 as `S` would make the fixture pass but would hide that the fixture exercises our Secret scorer, on two cards of evidence.
@@ -285,7 +289,7 @@ evidence (`src/quarantine.ts`), and a new triage rule keeps over-quarantined rac
 off their start minute, 15 riders more than 15 minutes early were not DQ'd, and 2 late riders were not charged. The site never
 scored the check. Same mechanism as the two 2026 forced drops. Scratch run: 17 fixed, 0 broken.
 
-**B. Known columns the site scores like Secrets: 7 columns retyped (36 cards).** Of 33 AMA Known columns that have an early
+**B. Known columns the site scores like Secrets: 7 columns retyped (36 cards).** *Superseded by Step 11: every AMA Known is scored this way.* Of 33 AMA Known columns that have an early
 rider, 6 are free for every early rider and 27 charge every early rider the Secret formula (5d−3); none are mixed. Columns with two
 or more early riders, all charged, are retyped `S` in the fixture (`RETYPED` in `overrides.ts`): STER 2016 checks 1, 3, 5, 7, 11
 (18/11/6/8/6 early riders), Pine Barons 2018 check 10 (2), Sandy Lane 2019 check 8 (4). The fixture builder throws if a listed
@@ -306,9 +310,36 @@ passing, since that many unexplained cards means the race is not understood. Two
 Barnes 2022 (2 of 37, 5.4%). 49er 2021 (10 of 204, 4.9%) stays in. The rule is a percentage only; a "5 cards or more" rule would
 also move 49er 2021 out.
 
-**Result:** 95 → 0 failing cards, 32 → 2 files kept out. Era tables above.
+**Result:** 95 → 0 failing cards, 32 → 2 files kept out.
 
-## Final summary
+### Step 11 – Moto-Tally's answer (December 2026): 20 cards restored
+
+Moto-Tally explained its scoring (`docs/rules/mototally-scoring.md`, now the spec). What that changed here:
+
+- **AMA Knowns charge early riders** 2 points, then 5 per minute, like a Secret. Steps 6 and 10 B had read that as an override or a
+  mislabelled check. The scorer now does it, so the 7 retyped columns are `K` again, and the 20 cards quarantined for it
+  (18 in Step 10, 2 at Greenbrier 2025 in Step 6) pass.
+- **The Finish Control is a separate check type** that is free up to 15 minutes early. The site prints it with the same K flag, so it only
+  shows in the scores. Only columns proven by early riders who weren't charged are typed `F`: Stump Jumper 2009 check 15, CJCR 2015
+  check 11 and Beehive 2021 check 12. A final Known is not always a Finish: Pine Barons 2018 and Barbed Wire 2018 and 2019 charged
+  early riders there.
+- **The 11 cards with points added after the last check fit the lost scorecard penalty.** On all 11, both posted totals are 1.1 times the
+  sum of the cells, rounded half to even. The results pages don't say a card was lost. They stay quarantined, because the app leaves
+  that penalty out on purpose.
+
+**Result:** quarantined cards 133 → 113, 0 failing. No posted time or score changed in any fixture.
+
+| still quarantined | cards |
+|---|---|
+| E posted without seconds (69 in Shotgun 2010, 1 in `20210522_D36_AMA_49erFamilyEnduro`) | 70 |
+| points added before check 1 | 16 |
+| fits the lost scorecard penalty | 11 |
+| BrandX Known more than 60 minutes late | 10 |
+| BrandX Known at the start minute charged | 4 |
+| mistyped time (Bearfoot 2026 #48) | 1 |
+| hidden total (Shotgun 2010 #70) | 1 |
+
+## Final summary (end of Step 10; current numbers are at the top)
 
 | | files passing | cards passing | cards quarantined | cards failing |
 |---|---|---|---|---|
@@ -324,12 +355,15 @@ Baseline was 598 failing cards in 103 files. What changed:
 - **Still to do before committing:** review the 3 BrandX tests edited in Step 5; `database.ts`
   does not validate Emergency seconds yet.
 
-**Questions for the moto-tally maintainer (all quarantined until answered):**
+**Questions for the moto-tally maintainer (cards stay quarantined until answered):**
 1. BrandX Known more than 60 minutes late: does the suspending check count? (10 of 10 BrandX count it; AMA 61 of 61 do not.)
+   Still open: the December 2026 answer says such a check gets no credit, but the posted results count it.
 2. Known timed exactly at the start minute charged the start minute (4 BrandX cards, always equal to the start minute).
 3. Points added before check 1 (16 cards, constant to the end of the card; maybe a late-start penalty).
 4. Points added after the last check (11 cards).
+   **Very likely answered (December 2026):** they fit the 10% lost scorecard penalty. See Step 11.
 5. Known columns that act as Secrets in older AMA races: is that a per-column setting, and what about Greenbrier 2025 K6?
+   **Answered (December 2026):** no setting. Every AMA Known charges early riders; only a Finish Control is free. See Step 11.
 6. Bearfoot 2026 #48: time printed `836` but scored as `36`.
 7. BrandX Known early by more than 5 minutes ends the card: does it apply to AMA, and what happens at 5 and 6 minutes (unobserved)?
    **Answered (December 2026):** on BrandX, 5 minutes early is still scored and 6 ends the card, measured from the row. On AMA the limit is
