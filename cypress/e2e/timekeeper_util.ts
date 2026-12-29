@@ -72,9 +72,6 @@ export function addFinish(minute: number, drop?: boolean) {
   addCheck()
   setCheck(CheckType.Finish, minute, undefined, drop)
 }
-export function setFinish(minute: number, drop?: boolean) {
-  setCheck(CheckType.Finish, minute, undefined, drop)
-}
 
 export function setDropped(check: number, dropCheck: boolean) {
   const element = cy.get('input[type="checkbox"]').eq(check - 1)

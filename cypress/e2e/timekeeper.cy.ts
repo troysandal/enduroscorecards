@@ -9,6 +9,7 @@ import {
   addKnown,
   addEmergency,
   addStart,
+  addFinish,
   setDropped,
   checkScore,
   newTimeKeeper
@@ -104,6 +105,20 @@ describe('Time Keeper Enduro', () => {
       expectRowScore(13, '0', '0', false)
       expectRowScore(14, '3', '0', false)
       expectRowsAddUp()
+      saveAndExpectClean()
+    })
+
+    it('is free to be early to a Finish, unlike a Known, up to 15 minutes', () => {
+      setSecret(18)   // #1
+      addKnown(2)     // #2, 15 early
+      addFinish(2)    // #3, 15 early
+      expectRowScore(1, '72', '0', false)
+      expectRowScore(2, '0', '0', false)
+      checkScore(3, 73, 0, false)
+
+      addFinish(1)    // #4, 16 early
+      cy.getBySel('tkr').eq(3).should('have.attr', 'data-dq')
+      checkScore(3, 73, 0, true)
       saveAndExpectClean()
     })
 
