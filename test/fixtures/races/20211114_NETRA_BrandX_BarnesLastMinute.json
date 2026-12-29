@@ -7,7 +7,7 @@
     {"startMinute": 15, "points": 18, "epoints": 482, "scoredChecks": 11, "t": "15 19 19 20:17 20 23 16 17 18 19 26:45", "s": "0 4 0 1/47 0 3 0 1 1 1 7/435"},
     {"startMinute": 17, "points": 18, "epoints": 547, "scoredChecks": 11, "t": "17 20 20 21:41 21 25 17 18 19 19 27:26", "s": "0 3 0 1/71 0 4 0 1 1 0 8/476"},
     {"startMinute": 13, "points": 19, "epoints": 608, "scoredChecks": 11, "t": "13 16 16 18:01 18 20 15 16 17 18 27:07", "s": "0 3 0 2/91 0 2 0 1 1 1 9/517"},
-    {"startMinute": 11, "points": 21, "epoints": 405, "scoredChecks": 11, "t": "11 15 15 16:00 16 20 15 17 18 19 25:08", "s": "0 4 0 1/30 0 4 0 2 1 1 6/338", "knownIssue": "Posted total is 2 points / 37 emergency points above the sum of its check cells; moto-tally's Running Total matches the cells to the last check and then adds this, so it is entered after the last check (cause unknown)"},
+    {"startMinute": 11, "points": 21, "epoints": 405, "scoredChecks": 11, "t": "11 15 15 16:00 16 20 15 17 18 19 25:08", "s": "0 4 0 1/30 0 4 0 2 1 1 6/338", "knownIssue": "Posted total is 2 points / 37 emergency points above the sum of its check cells, added after the last check: fits moto-tally's 10% lost scorecard penalty, which the app doesn't model"},
     {"startMinute": 15, "points": 24, "epoints": 721, "scoredChecks": 11, "t": "15 21 21 23:17 23 26 16 18 19 19 29:44", "s": "0 6 0 2/107 0 3 0 2 1 0 10/614"},
     {"startMinute": 16, "points": 26, "epoints": 760, "scoredChecks": 11, "t": "16 21 21 23:11 23 26 22 24 26 27 38:29", "s": "0 5 0 2/101 0 3 0 2 2 1 11/659"},
     {"startMinute": 8, "points": 29, "epoints": 878, "scoredChecks": 11, "t": "8 13 13 18:09 18 22 11 14 16 16 26:29", "s": "0 5 0 5/279 0 4 0 3 2 0 10/599"},
