@@ -14,7 +14,7 @@
 </script>
 
 <Sheet title="New item" labelledBy="race-picker-title" dataCy="race-picker" {onClose}>
-  <div class="px-4 pt-4 md:px-6">
+  <div class="px-4 pt-4 dialog:px-6">
     <h2 id="race-picker-title" class="font-display text-lg font-extrabold tracking-tight mb-1 text-foreground">New Score Card</h2>
     <div class="flex flex-col gap-3">
       <button

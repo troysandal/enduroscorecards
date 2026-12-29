@@ -14,7 +14,7 @@
 </script>
 
 <Sheet title="Score card photo" labelledBy="photo-source-title" dataCy="photo-source" {onClose}>
-  <div class="px-4 pt-4 md:px-6 flex flex-col gap-2">
+  <div class="px-4 pt-4 dialog:px-6 flex flex-col gap-2">
     <h2 id="photo-source-title" class="font-display text-lg font-extrabold tracking-tight mb-2 text-foreground">
       Add a photo
     </h2>

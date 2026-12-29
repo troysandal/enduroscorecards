@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The native orientation rules live in project files, not in code that runs under test, so
-// pin them here: portrait everywhere, tablets included, so the number keypad and its button bar
+// pin them here: portrait everywhere, tablets included, except the open iPhone Duo, so the number keypad and its button bar
 // are always available (DESIGN.md "Orientation and tablets").
 
 // Paths come from this file's location, so the tests don't depend on the working directory.
@@ -21,8 +21,19 @@ function orientations(key: string): string[] {
 }
 
 describe('iOS orientations', () => {
-  it('locks iPhone to portrait', () => {
-    expect(orientations('UISupportedInterfaceOrientations')).toEqual(['UIInterfaceOrientationPortrait'])
+  it('lists every iPhone orientation, or iOS letterboxes the app on the open iPhone Duo', () => {
+    expect(orientations('UISupportedInterfaceOrientations')).toHaveLength(4)
+  })
+
+  it('locks iPhone to portrait in code, except on the inner screen of an iPhone Duo', () => {
+    const delegate = repo('ios/App/App/AppDelegate.swift')
+    expect(delegate).toMatch(/userInterfaceIdiom == \.phone \{[\s\S]*else \{ return \.portrait \}\s*return screen\.isOuter \? \.portrait : \.all/)
+  })
+
+  it('asks for the orientations again after a fold, which iOS does not do by itself', () => {
+    const scene = repo('ios/App/App/SceneDelegate.swift')
+    expect(scene).toMatch(/didUpdateEffectiveGeometry[\s\S]*?recheckOrientations/)
+    expect(scene).toContain('setNeedsUpdateOfSupportedInterfaceOrientations()')
   })
 
   it('locks iPad to portrait (either way up)', () => {

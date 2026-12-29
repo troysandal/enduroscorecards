@@ -190,7 +190,7 @@
 
 <svelte:document onfocusin={(e) => (listFocused = !!listSection?.contains(e.target as Node))} />
 
-<div class="h-app flex flex-col bg-background max-w-2xl w-full mx-auto overflow-hidden short:overflow-y-auto safe-x">
+<div class="h-app flex flex-col bg-background max-w-[max(42rem,672px)] w-full mx-auto overflow-hidden short:overflow-y-auto safe-x">
   <SafeAreaTop color="var(--header)" />
   <EditHeader
     {viewModel}

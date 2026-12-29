@@ -18,7 +18,7 @@
       dataCy="confirm-sheet"
       onClose={() => answerDialog(false)}
     >
-      <div class="px-4 pt-4 pb-1 md:px-6">
+      <div class="px-4 pt-4 pb-1 dialog:px-6">
         {#if options.title}
           <h2 id="confirm-title" data-cy="confirm-title" class="font-display text-lg font-extrabold tracking-tight text-foreground">
             {options.title}
@@ -27,7 +27,7 @@
         <p id="confirm-message" data-cy="confirm-message" class="mt-1 text-sm text-muted-foreground">{options.message}</p>
       </div>
 
-      <div class="flex flex-col-reverse gap-2 px-4 pt-4 pb-4 md:flex-row md:justify-end md:px-6">
+      <div class="flex flex-col-reverse gap-2 px-4 pt-4 pb-4 dialog:flex-row dialog:justify-end dialog:px-6">
         {#if current.kind === 'confirm'}
           <button
             type="button"

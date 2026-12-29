@@ -22,6 +22,7 @@
 
 import { tick } from 'svelte'
 import { on } from 'svelte/events'
+import { getRunMode } from '../platform'
 import { keyTap } from './haptics'
 import { keepVisible } from './keepFocusedVisible'
 import { setCustomKeyboardHeight } from './keyboardState.svelte'
@@ -35,6 +36,12 @@ export type PadKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' |
  * and must still count. Landscape phones are about 1.8:1 and landscape tablets about 1.33:1.
  */
 export const NUMBER_PAD_QUERY = '(pointer: coarse) and (max-aspect-ratio: 5/4)'
+/**
+ * Native: any touch screen. The only native screens that can be wide are big enough for the keypad:
+ * an open iPhone Duo (phones are locked to portrait) and an Android 16 tablet. Not by size: the OS
+ * keyboard shrinks the web view, which would switch the keypad off while Name has focus.
+ */
+export const NATIVE_NUMBER_PAD_QUERY = '(pointer: coarse)'
 // Not detected: a hardware keyboard on a touch screen (a Bluetooth keyboard on an iPad held upright).
 // The keypad still shows there; the physical keys type into the field as usual.
 
@@ -200,7 +207,7 @@ export function installNumberPad(): void {
     if (input) detach(input)
   })
   if (typeof window.matchMedia !== 'function') return
-  const mq = window.matchMedia(NUMBER_PAD_QUERY)
+  const mq = window.matchMedia(getRunMode() === 'native' ? NATIVE_NUMBER_PAD_QUERY : NUMBER_PAD_QUERY)
   setNumberPadEnabled(mq.matches)
   mq.addEventListener('change', () => setNumberPadEnabled(mq.matches))
   // Cypress has a mouse, so tests turn the keypad on themselves. Dev server only.
