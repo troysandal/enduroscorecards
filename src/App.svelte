@@ -2,13 +2,14 @@
   import logo from './assets/icon.png';
   import HomePage from "./pages/HomePage.svelte"
   import EditPage from './pages/EditPage.svelte'
+  import RecoveryPage from './pages/RecoveryPage.svelte'
   import RacePickerModal from './components/RacePickerModal.svelte'
   import { newRaceId, type Race, type RaceType } from './models/race'
   import { SprintTest, SprintTestTime } from './models/sprint'
   import { CheckpointTypes, riderMinuteNumber } from './models/timekeeper'
   import { TimeKeeperEnduro as EnduroTK, SprintEnduro as EnduroSP } from './models/race'
   import { onMount } from 'svelte'
-  import { loadDB, saveDB } from './db/database'
+  import { loadDB, saveDB, startFresh, type Database, type LoadProblem } from './db/database'
   import { installAndroidBackButton } from './lib/backButton'
   import { initMail } from './lib/mail.svelte'
   import { initTips, tips } from './lib/tips.svelte'
@@ -30,6 +31,8 @@
   let showWelcome = $state(false)
   let editingItem = $derived(items.find((i) => i.id === editingId))
   let isLoading = $state(true);
+  /** Why the database can't be used. Nothing is saved while this is set, or it would be replaced. */
+  let loadProblem = $state<LoadProblem | null>(null)
   let editDirty = $state(false)
 
   const editHash = (id: string) => `#/edit/${id}`
@@ -113,24 +116,47 @@
     installAndroidBackButton()
     initMail()
 
-    ;(async () => {
-      if (config.enableScanner) await TimeCardScanner.isAvailable()
-      const { db, firstLaunch, unreadable } = await loadDB()
-      items = db.races
-      // A tip must not replace a database we couldn't read with an empty one
-      initTips(db.hasTipped, unreadable ? null : save)
-      const hashId = location.hash.match(/^#\/edit\/(.+)$/)?.[1]
-      history.replaceState({ page: 'home' }, '', '#/')
-      if (hashId && showEdit(hashId)) {
-        pushEdit(hashId)
-      } else {
-        showWelcome = firstLaunch
-      }
-      isLoading = false;
-    })()
+    void start()
 
     return () => window.removeEventListener('popstate', handlePopState)
 	});
+
+  const start = async () => {
+    if (config.enableScanner) {
+      try {
+        await TimeCardScanner.isAvailable()
+      } catch (error) {
+        console.warn('could not ask whether the scanner is available', error)
+      }
+    }
+    await load()
+    isLoading = false
+  }
+
+  /** At launch, and again for each Try again on the recovery page. */
+  const load = async () => {
+    const loaded = await loadDB()
+    if (loaded.status === 'ok') openDatabase(loaded.db, loaded.firstLaunch)
+    else loadProblem = loaded.status
+  }
+
+  const handleStartFresh = async () => {
+    openDatabase(await startFresh(), false)
+  }
+
+  /** Shows the app. Runs once: from here on there is a database that may be saved. */
+  const openDatabase = (db: Database, firstLaunch: boolean) => {
+    items = db.races
+    initTips(db.hasTipped, save)
+    const hashId = location.hash.match(/^#\/edit\/(.+)$/)?.[1]
+    history.replaceState({ page: 'home' }, '', '#/')
+    if (hashId && showEdit(hashId)) {
+      pushEdit(hashId)
+    } else {
+      showWelcome = firstLaunch
+    }
+    loadProblem = null
+  }
 
   const handleAdd = () => {
     showTypePicker = true
@@ -264,7 +290,9 @@
 
 <!-- Blank until the database is read. It takes so little time that a loading screen only flickers. -->
 {#if !isLoading}
-  {#if page === "home"}
+  {#if loadProblem}
+    <RecoveryPage problem={loadProblem} onRetry={load} onStartFresh={handleStartFresh} />
+  {:else if page === "home"}
     <HomePage
       items={items}
       onAdd={handleAdd}

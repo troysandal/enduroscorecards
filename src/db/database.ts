@@ -109,10 +109,13 @@ const migrations: Record<number, Migration> = {
   }
 };
 
+/** The database was saved by a later version of the app. It is fine, but this version can't read it. */
+export class NewerVersionError extends Error {}
+
 export function unwrapDB(db: any): Object {
   let v = db?.schemaVersion;
-  if (typeof v !== "number") throw new Error("missing or invalid schemaVersion");
-  if (v > CURRENT_SCHEMA_VERSION) throw new Error(`file is from a newer version (${v})`);
+  if (!Number.isInteger(v) || v < 1) throw new Error("missing or invalid schemaVersion");
+  if (v > CURRENT_SCHEMA_VERSION) throw new NewerVersionError(`file is from a newer version (${v})`);
 
   while (v < CURRENT_SCHEMA_VERSION) {
     let migration = migrations[v++];
@@ -157,25 +160,49 @@ export function serializeForExport(races: Race[]): string {
   return JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, data: { races } });
 }
 
-export interface LoadedDB {
-  db: Database;
-  /** True when nothing had been saved yet, so the example races were just added. */
-  firstLaunch: boolean;
-  /** True when a database exists but could not be read: `db` is empty, and saving it replaces that file. */
-  unreadable: boolean;
+export type LoadedDB =
+  /** `firstLaunch`: nothing had been saved yet, so the example races were just added. */
+  | { status: 'ok'; db: Database; firstLaunch: boolean }
+  /** A database exists but could not be read, or not all of it. Saving would replace it: see `startFresh`. */
+  | { status: 'unreadable' }
+  /** Saved by a later version of the app: nothing is wrong with it, so it must not be replaced. */
+  | { status: 'newer' }
+
+/** Why a database that exists can't be used. */
+export type LoadProblem = Exclude<LoadedDB['status'], 'ok'>
+
+/** Never throws, and never writes over a database it could not read. */
+export async function loadDB(): Promise<LoadedDB> {
+  try {
+    const saved = await store.load();
+    if (saved) {
+      const { data } = unwrapDB(saved) as { data?: Database };
+      if (!Array.isArray(data?.races)) throw new Error('the database has no races');
+      return { status: 'ok', db: data, firstLaunch: false };
+    }
+    // An unreadable database is not a first launch
+    if (await store.exists()) return { status: 'unreadable' };
+    return { status: 'ok', db: await seedDB(), firstLaunch: true };
+  } catch (e) {
+    console.error('could not load the database:', e);
+    return { status: e instanceof NewerVersionError ? 'newer' : 'unreadable' };
+  }
 }
 
-export async function loadDB(): Promise<LoadedDB> {
-  const saved = await store.load();
-  if (saved) {
-    const db = (unwrapDB(saved) as any).data ?? { races: [], hasTipped: false };
-    return { db, firstLaunch: false, unreadable: false };
+/**
+ * Gives up on an unreadable database: keeps it under another name and returns an empty one.
+ * Throws if it can't be kept, and then nothing has changed.
+ */
+export async function startFresh(): Promise<Database> {
+  await store.setAside();
+  const db: Database = { races: [], hasTipped: false };
+  try {
+    // So that the next launch is not taken for a first one
+    await saveDB(db);
+  } catch (e) {
+    console.warn('could not save the empty database', e);
   }
-  // An unreadable database is not a first launch: don't write over it
-  if (await store.exists()) {
-    return { db: { races: [], hasTipped: false }, firstLaunch: false, unreadable: true };
-  }
-  return { db: await seedDB(), firstLaunch: true, unreadable: false };
+  return db;
 }
 
 /** First launch: saves the example races and returns them as a later load would. */
