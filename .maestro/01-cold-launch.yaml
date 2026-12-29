@@ -1,0 +1,17 @@
+# A first launch: the splash goes away, the WebView draws the bundled app, and the Filesystem plugin
+# finds no database, so the example races are added.
+appId: ${APP_ID}
+name: 01 Cold launch
+---
+- runFlow: subflows/fresh-home.yaml
+# A Home row is one button, so its label may hold the name, date and score together.
+- assertVisible: ".*Example Sprint.*"
+- assertVisible: ".*Example AMA.*"
+- assertVisible: ".*Example BrandX.*"
+# The controls nearest the top and bottom edges are on screen.
+- assertVisible: "Add Score Card"
+- takeScreenshot: 01-home
+- tapOn: "App menu"
+- tapOn: "About"
+# The version comes from the native App plugin.
+- assertVisible: "Version \\d+\\.\\d+.*"

@@ -1,0 +1,3 @@
+# Only the numbered flows are tests. subflows/ holds the steps they share.
+flows:
+  - "0*.yaml"

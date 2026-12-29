@@ -1,0 +1,23 @@
+# An unsaved edit survives going to the background, and a saved one survives the app being killed.
+appId: ${APP_ID}
+name: 03 Persistence
+---
+- runFlow: subflows/new-time-keeper.yaml
+- runFlow: subflows/check-1-to-9.yaml
+- pressKey: Home
+- assertNotVisible: "Go back"
+- launchApp:
+    stopApp: false # resume it; the default would restart it
+- assertVisible: "Save"
+- assertVisible: "9"
+- tapOn: "Save"
+- assertVisible: "Saved"
+# "Saved" shows before races.json is written. Going Home first gives the write time to finish.
+- tapOn: "Go back"
+- assertVisible: "Untitled Time Keeper .*Score 8 points, 0 emergency points"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Untitled Time Keeper .*Score 8 points, 0 emergency points"
+    timeout: 60000
+- assertNotVisible: "Welcome to Enduro Score Cards"

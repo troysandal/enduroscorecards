@@ -24,6 +24,8 @@
     "test:e2e": "npx cypress run",
     "test:coverage": "vitest run --coverage",
     "cert": "openssl req -x509 -newkey rsa:4096 -keyout cert.key -out cert.crt -sha256 -days 365 -nodes -subj '/CN=localhost/O=TimeCard/OU=Development Team' -addext \"subjectAltName = DNS:localhost, IP:127.0.0.1, IP:::1, IP:10.0.2.2\"",
+    "test:smoke:ios": "scripts/smoke.sh ios",
+    "test:smoke:android": "scripts/smoke.sh android",
     "test:screenshots": "npx cypress run --spec cypress/e2e/screenshots.cy.ts --expose SCREENSHOTS=1"
   },
   "devDependencies": {

@@ -8,6 +8,8 @@
         strValue = $bindable(),
         ref = $bindable(),
         datacy = undefined,
+        /** Accessible name, for a field with no visible label of its own. */
+        label = undefined,
         pad = null,
         maxlength = null,
         pattern = "[0-9]*",
@@ -71,6 +73,7 @@
 
 <input
     data-cy={datacy}
+    aria-label={label}
     class:error={!isValid()}
     class="{className} mono field h-10"
     {style}

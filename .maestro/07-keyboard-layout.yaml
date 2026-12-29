@@ -1,0 +1,49 @@
+# The layout follows the OS keyboard, and our keypad takes its place on a number field.
+# The app hides the score footer ("Checks") only while a keyboard or keypad at least 150px tall is up, so
+# this fails if the device doesn't show its on-screen keyboard. See "Keyboard" in the README.
+appId: ${APP_ID}
+name: 07 Keyboard layout
+---
+- runFlow: subflows/new-time-keeper.yaml
+- assertVisible: "Checks"
+- tapOn: "Untitled Time Keeper"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          text: "space"
+          label: "The OS keyboard is up (if not, see Keyboard in .maestro/README.md)"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: ".*inputmethod.*"
+          label: "The OS keyboard is up (if not, see Keyboard in .maestro/README.md)"
+- assertNotVisible: "Checks"
+- assertVisible: "Untitled Time Keeper"
+- assertNotVisible: "Previous field"
+- takeScreenshot: 07-os-keyboard
+- tapOn: "Check 1 minute"
+- assertVisible: "Previous field"
+- assertVisible: "Check 1 minute"
+- assertNotVisible: "Checks"
+# The OS keyboard has gone, not just been covered (issue #16).
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: "space"
+- runFlow:
+    when:
+      platform: Android
+      # With one, Android keeps its own keyboard up next to ours once told to show it.
+      true: ${HARDWARE_KEYBOARD == "no"}
+    commands:
+      - assertNotVisible:
+          id: ".*inputmethod.*"
+- takeScreenshot: 07-keypad
+- tapOn: "Done"
+- assertNotVisible: "Previous field"
+- assertVisible: "Checks"

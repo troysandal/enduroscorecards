@@ -1,0 +1,30 @@
+# The native date picker: Cancel changes nothing, OK sets the day. The date button's own label is only
+# "Date", so the result is read from the Home row.
+appId: ${APP_ID}
+name: 05 Date picker
+---
+- runFlow: subflows/fresh-home.yaml
+- tapOn: ".*Example AMA 2025-05-15.*"
+- tapOn:
+    text: "Date" # index 0 is the caption, 1 the button
+    index: 1
+- assertVisible: "Race date"
+- tapOn: "22"
+- tapOn:
+    text: "Cancel" # iOS also names the backdrop Cancel; "below" picks the real button
+    below: "Race date"
+- assertNotVisible: "Race date"
+- assertVisible: "Saved"
+- tapOn: "Go back"
+- tapOn: ".*Example AMA 2025-05-15.*"
+- tapOn:
+    text: "Date"
+    index: 1
+- assertVisible: "Race date"
+- tapOn: "20"
+- tapOn: "OK"
+- assertNotVisible: "Race date"
+- tapOn: "Save"
+- assertVisible: "Saved"
+- tapOn: "Go back"
+- assertVisible: ".*Example AMA 2025-05-20.*"

@@ -1,0 +1,42 @@
+# Leaving an unsaved card asks first, in the system dialog. Android leaves with the hardware Back button.
+appId: ${APP_ID}
+name: 04 Discard guard
+---
+- runFlow: subflows/new-time-keeper.yaml
+- runFlow: subflows/check-1-to-9.yaml
+- runFlow: subflows/leave-card.yaml
+- assertVisible: "Discard changes?"
+# The app falls back to its own sheet, with the same words, if the Dialog plugin fails. Only the system
+# dialog has this button id on Android, and only the app's sheet is a "web dialog" on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: "android:id/button1"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: ".*web dialog"
+- tapOn: "Keep editing"
+- assertNotVisible: "Discard changes?"
+- assertVisible: "Save"
+- assertVisible: "9"
+- runFlow: subflows/leave-card.yaml
+- assertVisible: "Discard changes?"
+- tapOn: "Discard"
+# Still the score of a new card: the edit was dropped.
+- assertVisible: "Untitled Time Keeper .*Score 0 points, 0 emergency points"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # Back closes an open menu before anything else, then leaves the app from Home.
+      - tapOn: "App menu"
+      - assertVisible: "About"
+      - pressKey: Back
+      - assertNotVisible: "About"
+      - assertVisible: "Add Score Card"
+      - pressKey: Back
+      - assertNotVisible: "Add Score Card"
