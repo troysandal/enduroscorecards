@@ -1,0 +1,28 @@
+# The phone closes the app while another app is in front: the unsaved card comes back, still unsaved.
+# Killing it straight after Home also checks that the draft is written in time.
+appId: ${APP_ID}
+name: 06 Unsaved edits
+---
+- runFlow: subflows/new-time-keeper.yaml
+- runFlow: subflows/check-1-to-9.yaml
+- pressKey: Home
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Go back"
+    timeout: 60000
+- assertVisible: "Save"
+- assertNotVisible: "Saved"
+- assertVisible: "9"
+- runFlow: subflows/leave-card.yaml
+- assertVisible: "Discard changes?"
+- tapOn: "Discard"
+- assertVisible: "Untitled Time Keeper .*Score 0 points, 0 emergency points"
+# Discarded, so it doesn't come back a second time.
+- pressKey: Home
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Untitled Time Keeper .*Score 0 points, 0 emergency points"
+    timeout: 60000
+- assertNotVisible: "Go back"

@@ -17,11 +17,12 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
    * Add button. Give it one row, in the saved copy too so the card isn't dirty just for being opened.
    */
   ensureRow(): this {
-    if (this.race.timeCard.checkpoints.length === 0) {
+    // Each on its own: a draft has the row already, the saved copy beside it doesn't
+    for (const { timeCard } of [this.race, this.raceLKG]) {
+      if (timeCard.checkpoints.length > 0) { continue }
       // With no rider minute to copy, 1: a blank check would show the card as disqualified.
-      const minute = riderMinuteNumber(this.race.timeCard) || 1
-      this.race.timeCard.checkpoints = [{ type: CheckpointTypes.Secret, minute, seconds: 30, drop: false } as Checkpoint]
-      this.raceLKG.timeCard.checkpoints = $state.snapshot(this.race.timeCard.checkpoints) as Checkpoint[]
+      const minute = riderMinuteNumber(timeCard) || 1
+      timeCard.checkpoints = [{ type: CheckpointTypes.Secret, minute, seconds: 30, drop: false } as Checkpoint]
     }
     return this
   }

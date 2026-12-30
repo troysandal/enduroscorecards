@@ -30,16 +30,20 @@
 
   interface Props {
     race: Race;
+    /** The same race with edits that were never saved, to go on with. From a draft. */
+    edited?: Race;
     onSave: (race: Race) => void;
     onBack: () => void;
     /** Delete this card: confirms, then leaves the page. */
     onDelete: (id: string, name: string) => void;
     onHelp: () => void;
+    /** Keep the unsaved edits, in case the phone closes the app while its camera is open. */
+    onBeforePhoto: () => Promise<void>;
     isDirty?: boolean;
   }
 
-  let { race: initialRace, onSave, onBack, onDelete, onHelp, isDirty = $bindable(false) }: Props = $props();
-  let viewModel = $derived(createViewModel(initialRace));
+  let { race: initialRace, edited, onSave, onBack, onDelete, onHelp, onBeforePhoto, isDirty = $bindable(false) }: Props = $props();
+  let viewModel = $derived(createViewModel(initialRace, edited));
   // The photo viewer and scan flow live here, not in the keypad's bar: opening the viewer closes the
   // keypad, and the viewer must outlive it. The bar's Photo button and the header menu call it.
   let photo: ReturnType<typeof ScoreCardPhoto> | undefined = $state()
@@ -50,6 +54,11 @@
   $effect(() => {
     isDirty = viewModel.isDirty
   })
+
+  /** The card as it is on screen, or null when all of it is saved. */
+  export function unsavedRace(): Race | null {
+    return viewModel.isDirty ? $state.snapshot(viewModel.race) as Race : null
+  }
 
   function handleSave() {
     viewModel.save(onSave)
@@ -235,7 +244,7 @@
   </section>
 </div>
 
-<ScoreCardPhoto bind:this={photo} {viewModel} />
+<ScoreCardPhoto bind:this={photo} {viewModel} {onBeforePhoto} />
 
 <NumberPad>
   <KeypadBar
