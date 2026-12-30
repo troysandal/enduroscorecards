@@ -9,6 +9,7 @@
   import menuSvg from '../assets/menu.svg?raw'
   import previewSvg from '../assets/preview.svg?raw'
   import resetSvg from '../assets/reset.svg?raw'
+  import helpSvg from '../assets/help.svg?raw'
   import feedbackSvg from '../assets/feedback.svg?raw'
 
   interface Props {
@@ -18,13 +19,14 @@
     onPhoto: () => void
     onShare: () => void
     onPreview: () => void
+    onHelp: () => void
     /** Feedback through the native composer, with attachments (used when `mail.canCompose`). */
     onFeedback: () => void
     onReset: () => void
     onDelete: () => void
   }
 
-  let { race, canScan, onPhoto, onShare, onPreview, onFeedback, onReset, onDelete }: Props = $props()
+  let { race, canScan, onPhoto, onShare, onPreview, onHelp, onFeedback, onReset, onDelete }: Props = $props()
 
   let open = $state(false)
   let info = $state(baseFeedbackInfo())
@@ -61,6 +63,10 @@
       Delete Card
     </button>
     {@render separator()}
+    <button type="button" role="menuitem" data-cy="menu-help" class={item} onclick={() => { close(); onHelp() }}>
+      {@html helpSvg}
+      Help
+    </button>
     {#if mail.canCompose}
       <button type="button" role="menuitem" data-cy="menu-feedback" class={item} onclick={() => { close(); onFeedback() }}>
         {@html feedbackSvg}

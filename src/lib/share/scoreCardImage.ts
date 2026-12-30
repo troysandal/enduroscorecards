@@ -15,11 +15,7 @@ import {
   sprintTotals,
   timeKeeperTotals,
 } from '../scoreCardText'
-import startFlag from '../../assets/start.png'
-import knownFlag from '../../assets/known.png'
-import secretFlag from '../../assets/secret.png'
-import emergencyFlag from '../../assets/emergency.png'
-import finishFlag from '../../assets/finish.png'
+import { CHECK_FLAGS } from '../checkTypes'
 
 /** The layout's width in CSS px: a small phone. */
 const WIDTH = 375
@@ -51,14 +47,6 @@ const LIGHT = {
 // Only the bundled fonts: a system font would differ from phone to phone.
 const sans = (weight: number, size: number) => `${weight} ${size}px Inter`
 const mono = (weight: number, size: number) => `${weight} ${size}px "JetBrains Mono"`
-
-const FLAGS: Record<CheckpointTypes, string> = {
-  [CheckpointTypes.Start]: startFlag,
-  [CheckpointTypes.Known]: knownFlag,
-  [CheckpointTypes.Secret]: secretFlag,
-  [CheckpointTypes.Emergency]: emergencyFlag,
-  [CheckpointTypes.Finish]: finishFlag,
-}
 
 type Ctx = CanvasRenderingContext2D
 /** A part of the card: its height, and how to draw it with its top at `y`. */
@@ -364,7 +352,7 @@ async function loadFonts(): Promise<void> {
 
 async function loadFlags(): Promise<Map<CheckpointTypes, HTMLImageElement>> {
   const entries = await Promise.all(
-    Object.entries(FLAGS).map(async ([type, src]) => {
+    Object.entries(CHECK_FLAGS).map(async ([type, src]) => {
       const image = new Image()
       image.src = src
       await image.decode()

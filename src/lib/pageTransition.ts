@@ -41,6 +41,8 @@ export async function transitionPage<T>(direction: NavDirection, update: () => T
         failure = error
       }
     })
+    // Rejects when a newer slide cuts this one short, which is fine
+    transition.ready.catch(() => {})
     await transition.finished.catch(() => {})
   } finally {
     if (mine === latest) delete root.dataset.nav

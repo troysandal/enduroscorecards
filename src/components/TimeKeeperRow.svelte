@@ -1,11 +1,8 @@
 <script lang="ts">
     import { CheckpointTypes, type Checkpoint } from '../models/timekeeper'
     import NumberInput from './NumberInput.svelte';
-    import start from '/src/assets/start.png'
-    import known from '/src/assets/known.png'
-    import secret from '/src/assets/secret.png'
-    import emergency from '/src/assets/emergency.png'
-    import finish from '/src/assets/finish.png'
+    import DqPill from './DqPill.svelte';
+    import { CHECK_FLAGS, CHECK_NAMES, nextCheckType } from '../lib/checkTypes';
     import type { Score } from '../lib/scoring/timekeeper.scoring';
     import { checkEmergencyText, checkPointsText, isStruck } from '../lib/scoreCardText';
 
@@ -26,26 +23,6 @@
         if (score && !score.invalid) {
             onEnter(index);
         }
-    }
-    
-    function flagSource(checkDatum: Checkpoint) {
-        const FLAGS: Record<CheckpointTypes, string> = {
-            [CheckpointTypes.Start]: start,
-            [CheckpointTypes.Known]: known,
-            [CheckpointTypes.Secret]: secret,
-            [CheckpointTypes.Emergency]: emergency,
-            [CheckpointTypes.Finish]: finish,
-        }
-        return FLAGS[checkDatum.type]
-    }
-
-    // What a screen reader calls each flag.
-    const TYPE_NAMES: Record<CheckpointTypes, string> = {
-        [CheckpointTypes.Start]: 'Start',
-        [CheckpointTypes.Known]: 'Known',
-        [CheckpointTypes.Secret]: 'Secret',
-        [CheckpointTypes.Emergency]: 'Emergency',
-        [CheckpointTypes.Finish]: 'Finish',
     }
 
     let minuteRef: HTMLInputElement | undefined = $state();
@@ -96,15 +73,7 @@
     }
 
     function toggleType() {
-        // Order we cycle through check types. New rows start on Secret.
-        const NEXT_TYPE: Record<CheckpointTypes, CheckpointTypes> = {
-            [CheckpointTypes.Secret]: CheckpointTypes.Emergency,
-            [CheckpointTypes.Emergency]: CheckpointTypes.Known,
-            [CheckpointTypes.Known]: CheckpointTypes.Finish,
-            [CheckpointTypes.Finish]: CheckpointTypes.Start,
-            [CheckpointTypes.Start]: CheckpointTypes.Secret,
-        };
-        const next = NEXT_TYPE[check.type];
+        const next = nextCheckType(check.type);
 
         restoreFocus(next);
         check.type = next;
@@ -135,7 +104,6 @@
 
     let points = $derived(checkPointsText(check, score));
     let emergencyPoints = $derived(checkEmergencyText(check, score))
-    let flagSrc = $derived(flagSource(check))
     let struckScore = $derived(isStruck(afterDQ, check.drop) ? 'line-through' : '')
     function strValue(x: number): string {
         return isNaN(x) ? '' : x.toString()
@@ -154,24 +122,21 @@
         <div class="size-touch md:size-12 flex items-center justify-center mx-auto">
             <button
                 data-cy="row-flag"
-                aria-label="Check {index + 1} type: {TYPE_NAMES[check.type]}"
+                aria-label="Check {index + 1} type: {CHECK_NAMES[check.type]}"
                 onpointerdown={rememberFocus}
                 onpointercancel={forgetFocus}
                 onpointerleave={forgetFocus}
                 onmousedown={preventButtonFocus}
                 onclick={toggleType}
                 class="size-full">
-                <img src={flagSrc} alt="" class="h-full w-full object-contain block"/>
+                <img src={CHECK_FLAGS[check.type]} alt="" class="h-full w-full object-contain block"/>
             </button>
         </div>
     </td>
     <td class="{dq ? 'px-0 py-0.5 leading-tight' : 'p-1'} text-center">
         {index + 1}
         {#if dq}
-            <!-- The white border sets the pill off the row's red tint. -->
-            <span data-cy="row-dq" class="mx-auto block w-fit whitespace-nowrap rounded-full border-[1.5px] border-destructive-foreground bg-destructive px-0.5 py-px mono text-xs leading-none font-bold text-destructive-foreground">
-                <span aria-hidden="true">DQ</span><span class="sr-only">Disqualified</span>
-            </span>
+            <DqPill dataCy="row-dq" class="mx-auto block" />
         {/if}
     </td>
     <td class="p-1">
