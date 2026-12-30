@@ -115,7 +115,16 @@ describe('touch targets', () => {
     visitHome([tk])
     expectRows('home-menu', 2)
     visitHome([tk], '#/edit/tk1')
-    expectRows('edit-menu', 5)
+    expectRows('edit-menu', 6)
+  })
+
+  it('help sheet', () => {
+    visitHome([tk], '#/edit/tk1')
+    cy.getBySel('edit-menu-button').click()
+    cy.getBySel('menu-help').click()
+    cy.getBySel('help').should('be.visible')
+    cy.getBySel('edit-menu').should('not.exist') // or its rows are measured as they shrink away
+    cy.document().then((doc) => expectTargets(doc))
   })
 
   it('score card preview', () => {

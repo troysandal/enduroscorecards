@@ -15,6 +15,7 @@
   import { initTips, tips } from './lib/tips.svelte'
   import { transitionPage } from './lib/pageTransition'
   import ConfirmHost from './components/ConfirmHost.svelte'
+  import HelpSheet from './components/HelpSheet.svelte'
   import WelcomeSheet from './components/WelcomeSheet.svelte'
   import { confirmDialog } from './lib/dialogs.svelte'
   import { pruneRaceImages, deleteRaceImages } from './lib/photos'
@@ -29,6 +30,8 @@
   let page = $state<Page>("home")
   let showTypePicker = $state(false)
   let showWelcome = $state(false)
+  /** The help sheet is open, for this type of card. Leaving the card closes it. */
+  let helpFor = $state<RaceType | null>(null)
   let editingItem = $derived(items.find((i) => i.id === editingId))
   let isLoading = $state(true);
   /** Why the database can't be used. Nothing is saved while this is set, or it would be replaced. */
@@ -58,12 +61,14 @@
     page = 'home'
     editingId = null
     editDirty = false
+    helpFor = null
   }
 
   const showEdit = (id: string) => {
     const item = items.find((i) => i.id === id)
     if (!item) return false
     editingId = id
+    helpFor = null
     page = pageForType(item.raceType)
     return true
   }
@@ -300,11 +305,15 @@
       onDelete={handleDelete}
     />
   {:else if (page === "sprint" || page === "timekeeper") && editingItem?.raceType }
-      <EditPage race={editingItem} onSave={handleSave} onBack={handleBack} onDelete={handleDeleteOpen} bind:isDirty={editDirty} />
+      <EditPage race={editingItem} onSave={handleSave} onBack={handleBack} onDelete={handleDeleteOpen} onHelp={() => { helpFor = editingItem.raceType }} bind:isDirty={editDirty} />
   {/if}
 
   {#if showTypePicker}
     <RacePickerModal onSelect={handleSelectType} onClose={() => { showTypePicker = false }} />
+  {/if}
+
+  {#if helpFor}
+    <HelpSheet raceType={helpFor} onClose={() => { helpFor = null }} />
   {/if}
 
   {#if showWelcome}
