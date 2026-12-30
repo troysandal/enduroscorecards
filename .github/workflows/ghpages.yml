@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
 
     steps:
@@ -37,6 +37,26 @@ jobs:
     - name: Unit tests
       run: npm run test
 
+  # The Cypress suite, split into groups of about equal length (scripts/e2e.mjs).
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4, 5, 6]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Use Node.js from .nvmrc
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: '.nvmrc'
+        cache: npm
+
+    - name: Install
+      run: npm install
+
     # vite.config.ts serves https only when cert.key/cert.crt exist, and
     # cypress.config.ts expects https://localhost:5173, so mirror local dev.
     - name: Generate dev certificate
@@ -48,20 +68,20 @@ jobs:
         timeout 60 bash -c 'until curl -sk https://localhost:5173 > /dev/null; do sleep 1; done'
 
     - name: Cypress
-      run: npx cypress run
+      run: npm run test:e2e -- --group ${{ matrix.group }}/${{ strategy.job-total }}
 
     - name: Upload Cypress artifacts
       if: failure()
       uses: actions/upload-artifact@v4
       with:
-        name: cypress-failure
+        name: cypress-failure-${{ matrix.group }}
         path: |
           cypress/screenshots
           vite.log
         if-no-files-found: ignore
 
   build:
-    needs: test
+    needs: [checks, e2e]
     runs-on: ubuntu-latest
 
     steps:

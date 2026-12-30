@@ -32,7 +32,7 @@ npm run test:smoke:android # the same on an emulator; phones are refused
 - `svelte-check` isn't available; verify UI changes with Cypress.
 - Lint rules are in `.oxlintrc.json`. In `.svelte` files Oxlint checks only the `<script>` block, without the rules that need types (such as unawaited promises) and without `no-unused-vars`. `.svelte.ts` files get every rule, and so do `scripts/` and the root config files, which no type check covers in full. Mark a promise that is deliberately not awaited with `void`.
 - `scripts/e2e.mjs` groups the specs by the times in `cypress/timings.json`; a spec without a time still runs. After adding or growing specs, refresh the times with `npm run test:e2e -- --update-timings`. A spec file over 60 seconds gets a warning, locally and in CI: split it by topic.
-- CI (`.github/workflows`) runs the lint, both type checks, the unit tests, Cypress and `npm run build`. A push to main then deploys `dist` to GitHub Pages.
+- CI (`.github/workflows`) runs the lint, both type checks, the unit tests, Cypress (6 groups, one machine each) and `npm run build`. A push to main then deploys `dist` to GitHub Pages.
 
 ## Architecture
 
