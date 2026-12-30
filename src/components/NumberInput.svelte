@@ -90,7 +90,7 @@
     onblur={padValue}
     use:initRow
     use:releaseOnDestroy
-    onkeydown={(e) => {
+    onkeydown={(e: KeyboardEvent) => {
         if (e.key === "Enter") {
             onEnter();
         }

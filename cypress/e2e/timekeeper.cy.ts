@@ -9,6 +9,7 @@ import {
   addKnown,
   addEmergency,
   addStart,
+  addFinish,
   setDropped,
   checkScore,
   newTimeKeeper
@@ -90,7 +91,7 @@ describe('Time Keeper Enduro', () => {
       addSecret(20)          // #15
       checkScore(13, 12, 566, true)
       expectRowScore(12, '0', '0', false)
-      expectRowScore(13, '0', '0', true)
+      expectRowScore(13, '77', '0', true)
       expectRowScore(14, '3', '0', true)
       cy.getBySel('tkr').eq(13).find('input[data-numpad]')
         .should('have.css', 'text-decoration-line', 'none')
@@ -104,6 +105,20 @@ describe('Time Keeper Enduro', () => {
       expectRowScore(13, '0', '0', false)
       expectRowScore(14, '3', '0', false)
       expectRowsAddUp()
+      saveAndExpectClean()
+    })
+
+    it('is free to be early to a Finish, unlike a Known, up to 15 minutes', () => {
+      setSecret(18)   // #1
+      addKnown(2)     // #2, 15 early
+      addFinish(2)    // #3, 15 early
+      expectRowScore(1, '72', '0', false)
+      expectRowScore(2, '0', '0', false)
+      checkScore(3, 73, 0, false)
+
+      addFinish(1)    // #4, 16 early
+      cy.getBySel('tkr').eq(3).should('have.attr', 'data-dq')
+      checkScore(3, 73, 0, true)
       saveAndExpectClean()
     })
 
@@ -334,11 +349,15 @@ describe('Time Keeper Enduro', () => {
         rowInputs().first().should('have.focus')
       })
 
-      it('cycles Secret -> Emergency -> Known -> Start -> Secret', () => {
-        flagSrc().should('include', 'secret')
-        for (const type of ['emergency', 'known', 'start', 'secret']) {
+      it('cycles Secret -> Emergency -> Known -> Finish -> Start -> Secret', () => {
+        const expectFlag = (name: string) => {
+          flagSrc().should('include', name.toLowerCase())
+          flagButton().should('have.attr', 'aria-label', `Check 1 type: ${name}`)
+        }
+        expectFlag('Secret')
+        for (const name of ['Emergency', 'Known', 'Finish', 'Start', 'Secret']) {
           flagButton().click()
-          flagSrc().should('include', type)
+          expectFlag(name)
         }
       })
 

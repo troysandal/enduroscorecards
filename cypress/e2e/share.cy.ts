@@ -18,7 +18,7 @@ const CHECKS = [
   check('emergency', 83, 38),
   check('secret', 97, 0, true),
   check('secret', 140),
-  check('known', 152),
+  check('finish', 152),
 ]
 
 const SPRINT = {

@@ -127,7 +127,7 @@ describe('Example races', () => {
     it('sets the old database aside before saving an empty one', async () => {
       expect(await startFresh()).toEqual({ races: [], hasTipped: false })
 
-      expect(store.save).toHaveBeenCalledExactlyOnceWith({ schemaVersion: 7, data: { races: [], hasTipped: false } })
+      expect(store.save).toHaveBeenCalledExactlyOnceWith({ schemaVersion: 8, data: { races: [], hasTipped: false } })
       expect(vi.mocked(store.setAside).mock.invocationCallOrder[0]!)
         .toBeLessThan(vi.mocked(store.save).mock.invocationCallOrder[0]!)
     })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-    areEqual, TimeKeeperEnduro, Start, Known, Secret, Emergency, ScoreFormat, type Checkpoint
+    areEqual, TimeKeeperEnduro, Start, Known, Secret, Emergency, Finish, ScoreFormat, type Checkpoint
 } from '../../src/models/timekeeper'
 
 const tk = (cps: Checkpoint[] = [], minute = 17): TimeKeeperEnduro => {
@@ -17,8 +17,8 @@ describe('TimeKeeper', () => {
             expect(new TimeKeeperEnduro(5, ScoreFormat.NETRA_BrandX).format).toBe(ScoreFormat.NETRA_BrandX)
         })
 
-        it('checkpoints default to not dropped; Start, Known, and Secret have 0 seconds', () => {
-            for (const C of [Start, Known, Secret]) {
+        it('checkpoints default to not dropped; Start, Known, Secret, and Finish have 0 seconds', () => {
+            for (const C of [Start, Known, Secret, Finish]) {
                 expect(new C(4)).toMatchObject({ minute: 4, seconds: 0, drop: false })
                 expect(new C(4, true).drop).toBe(true)
             }

@@ -35,7 +35,7 @@
     {"startMinute": 126, "points": 127, "epoints": 3061, "scoredChecks": 5, "disqualified": true, "t": "126 134:35 151 169:26 177 197:34 190 202:55", "s": "0 8/485 25 43/2576 51 0 0 0"},
     {"startMinute": 126, "points": 127, "epoints": 3076, "scoredChecks": 5, "disqualified": true, "t": "126 134:41 151 169:35 177 197:41 190 202:54", "s": "0 8/491 25 43/2585 51 0 0 0"},
     {"startMinute": 126, "points": 127, "epoints": 3098, "scoredChecks": 5, "disqualified": true, "t": "126 134:50 151 169:48 177 196:49 190 202:56", "s": "0 8/500 25 43/2598 51 0 0 0"},
-    {"startMinute": 124, "points": 24, "epoints": 754, "scoredChecks": 4, "disqualified": true, "t": "124 129:57 121 131:37 - - - -", "s": "0 5/327 12 7/427 0 0 0 0", "knownIssue": "AMA Known check 3: this early rider was charged 12 points (Secret formula 5d-3) where Known is free early; the column has no second early rider to show a Secret-typed column, so possibly a card-specific moto-tally override"},
+    {"startMinute": 124, "points": 24, "epoints": 754, "scoredChecks": 4, "disqualified": true, "t": "124 129:57 121 131:37 - - - -", "s": "0 5/327 12 7/427 0 0 0 0"},
     {"startMinute": 132, "points": 71, "epoints": 3245, "scoredChecks": 4, "disqualified": true, "t": "132 142:40 149 176:25 - - - -", "s": "0 10/610 17 44/2635 0 0 0 0"},
     {"startMinute": 132, "points": 72, "epoints": 3292, "scoredChecks": 4, "disqualified": true, "t": "132 142:40 149 177:12 - - - -", "s": "0 10/610 17 45/2682 0 0 0 0"},
     {"startMinute": 116, "points": 80, "epoints": 3094, "scoredChecks": 4, "disqualified": true, "t": "116 126:44 145 157:50 - - - -", "s": "0 10/614 29 41/2480 0 0 0 0"},

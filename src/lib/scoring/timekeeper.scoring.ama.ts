@@ -4,6 +4,11 @@
  * Contains the scoring rules for AMA Time Keeping Enduros. Does not mix in other
  * format scoring to avoid cross contamination.
  * 
+ * NOTE - Though the rules might say "not penalized for being early to a Start" we go
+ * by what is written on the score card just like MotoTally.  Its up to the club
+ * to write what they want on your score card.  If they write a minute earlier
+ * than your own at a Start control, this scoring library will penalize you.
+ * 
  * Rules: AMA 2027 §2.5 A-E
  * [AMA National Format](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf)
  * [ECEA Rules](https://ecea.org/ecea/enduro-time-keeping/)
@@ -23,49 +28,13 @@ abstract class CheckScoringAMA extends CheckScoring {
         return tooEarly || tooLate
     }
 }
-/**
- * Start Control 
- * 
- * A known starting checkpoint for an enduro or a section of an enduro. 
- * Marked by a yellow flag with letters ST in black.  Riders’ times are 
- * recorded.  No penalty points are accrued for being early, but points are 
- * awarded for being late.  Riders leave a start control on the minute 
- * corresponding to their number.
-*/
-export class StartScoring extends CheckScoringAMA {
-    constructor(check: Checkpoint) {
-        super(check)
-    }
-
-    scoreImpl(context: ScoreContext): Score {
-        return { 
-            points: this.points(context.startingMinute),
-            emergencyPoints: 0,
-            dropped: this.check.drop,
-            disqualified: this.disqualified(context),
-            invalid: false
-        }
-    }
-
-    points(riderMinute: number): number {
-        let score = 0
-
-        if (this.check.minute >= riderMinute) {
-            // Only late points is 1pt/min
-            score = this.check.minute - riderMinute
-        } 
-        return score
-    }
-}
 
 /**
- * Secret Check
+ * Timed Control 
  * 
- * An unknown checkpoint location on the course.  Marked by a half red, half
- * white flag with the letters S in black.  Riders are penalized for being 
- * early (2pts 1st minute, 5pts/min after) or late (1pt/min).
-*/
-export class SecretScoring extends CheckScoringAMA {
+ * Base class for all timed controls that penalizes for early and late.
+ */
+abstract class TimedScoring extends CheckScoringAMA {
     constructor(check: Checkpoint) {
         super(check)
     }
@@ -96,17 +65,106 @@ export class SecretScoring extends CheckScoringAMA {
     }
 }
 
+
+/**
+ * Start Control 
+ * 
+ * A known starting checkpoint for an enduro or a section of an enduro. 
+ * Marked by a yellow flag with letters ST in black.  Riders’ times are 
+ * recorded.  No penalty points are accrued for arriving early, but points are 
+ * awarded for crossing the line early and arriving late.  Riders leave a start 
+ * control on the minute corresponding to their number.
+*/
+export class StartScoring extends TimedScoring {
+    constructor(check: Checkpoint) {
+        super(check)
+    }
+}
+
+/**
+ * Secret Check
+ * 
+ * An unknown checkpoint location on the course.  Marked by a half red, half
+ * white flag with the letters S in black.  Riders are penalized for being 
+ * early (2pts 1st minute, 5pts/min after) or late (1pt/min).
+*/
+export class SecretScoring extends TimedScoring {
+    constructor(check: Checkpoint) {
+        super(check)
+    }
+}
+
 /**
  * Known Control
  *
  * A known checkpoint on the enduro course, usually at a gas stop, or at the 
- * finish.  Marked by a yellow flag with the letter K in black.  There is no 
- * penalty for being up to 15 minutes early, but late points are accumulated.  
- * Arriving more than 15 minutes early results in disqualification.
-*/
-export class KnownScoring extends StartScoring {
+ * finish.  Marked by a yellow flag with the letter K in black.
+ * 
+ * AMA 2027 2.5 / E.4
+ * At a known control, a rider will be penalized one point for every minute 
+ * they are late in arriving. A rider leaving a known control before their 
+ * scheduled departure time will be penalized two points for each minute they 
+ * are early. There is no penalty for arriving early at a known control, 
+ * unless a rider is more than 15 minutes early.
+ * 
+ * MotoTally Rules
+ * Leaving early, it uses the 2pt/5pt rule like Secrets vs what the AMA rule
+ * above says - 2pt/min.  We assume MotoTally is correct.
+ */
+export class KnownScoring extends TimedScoring {
     constructor(check: Checkpoint) {
         super(check)
+    }
+}
+
+/**
+ * Finish Control
+ *
+ * A Known at the end of an AMA Enduro. Arriving up to 15 minutes early is free;
+ * more than 15 minutes early still ends the card.
+ * This is an optional checkpoint and should only appear as the last one
+ * if used.
+ * 
+ * AMA 2027 2.5 / D.16
+ * The finish point must be a known control, and if the scheduled rest stop or
+ * gas stop is also a checkpoint, it too must be a known control. Final scoring
+ * may be a secret check prior to the finish. Under this option, an organizer
+ * may also have an observed check at the finish point. However, these 
+ * conditions must be explained on the route sheet.
+ * 
+ * AMA 2027 2.5 / E.4
+ * At a known control, a rider will be penalized one point for every minute 
+ * they are late in arriving. A rider leaving a known control before their 
+ * scheduled departure time will be penalized two points for each minute they 
+ * are early. There is no penalty for arriving early at a known control, 
+ * unless a rider is more than 15 minutes early.
+ * 
+ * MotoTally Rules
+ * Has a dedicated Finish Control checkpoint to handle this Known.
+ */
+export class FinishScoring extends CheckScoringAMA {
+    constructor(check: Checkpoint) {
+        super(check)
+    }
+
+    scoreImpl(context: ScoreContext): Score {
+        return { 
+            points: this.points(context.startingMinute),
+            emergencyPoints: 0,
+            dropped: this.check.drop,
+            disqualified: this.disqualified(context),
+            invalid: false
+        }
+    }
+
+    points(riderMinute: number): number {
+        let score = 0
+
+        if (this.check.minute >= riderMinute) {
+            // Only late points is 1pt/min
+            score = this.check.minute - riderMinute
+        } 
+        return score
     }
 }
 
@@ -125,7 +183,7 @@ export class KnownScoring extends StartScoring {
  * a half green, half white flag with a black letter E.  All AMA enduros have 
  * at least 2 emergency checks.
 */
-export class EmergencyScoring extends SecretScoring {
+export class EmergencyScoring extends TimedScoring {
     constructor(check: Checkpoint) {
         super(check)
     }

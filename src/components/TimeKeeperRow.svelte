@@ -5,6 +5,7 @@
     import known from '/src/assets/known.png'
     import secret from '/src/assets/secret.png'
     import emergency from '/src/assets/emergency.png'
+    import finish from '/src/assets/finish.png'
     import type { Score } from '../lib/scoring/timekeeper.scoring';
     import { checkEmergencyText, checkPointsText, isStruck } from '../lib/scoreCardText';
 
@@ -33,8 +34,18 @@
             [CheckpointTypes.Known]: known,
             [CheckpointTypes.Secret]: secret,
             [CheckpointTypes.Emergency]: emergency,
+            [CheckpointTypes.Finish]: finish,
         }
         return FLAGS[checkDatum.type]
+    }
+
+    // What a screen reader calls each flag.
+    const TYPE_NAMES: Record<CheckpointTypes, string> = {
+        [CheckpointTypes.Start]: 'Start',
+        [CheckpointTypes.Known]: 'Known',
+        [CheckpointTypes.Secret]: 'Secret',
+        [CheckpointTypes.Emergency]: 'Emergency',
+        [CheckpointTypes.Finish]: 'Finish',
     }
 
     let minuteRef: HTMLInputElement | undefined = $state();
@@ -86,14 +97,14 @@
 
     function toggleType() {
         // Order we cycle through check types. New rows start on Secret.
-        const flagOrder = [
-            CheckpointTypes.Secret,
-            CheckpointTypes.Emergency,
-            CheckpointTypes.Known,
-            CheckpointTypes.Start
-        ];
-        let currentIndex = flagOrder.indexOf(check.type);
-        const next = flagOrder[(currentIndex + 1) % flagOrder.length]!;
+        const NEXT_TYPE: Record<CheckpointTypes, CheckpointTypes> = {
+            [CheckpointTypes.Secret]: CheckpointTypes.Emergency,
+            [CheckpointTypes.Emergency]: CheckpointTypes.Known,
+            [CheckpointTypes.Known]: CheckpointTypes.Finish,
+            [CheckpointTypes.Finish]: CheckpointTypes.Start,
+            [CheckpointTypes.Start]: CheckpointTypes.Secret,
+        };
+        const next = NEXT_TYPE[check.type];
 
         restoreFocus(next);
         check.type = next;
@@ -143,13 +154,14 @@
         <div class="size-touch md:size-12 flex items-center justify-center mx-auto">
             <button
                 data-cy="row-flag"
+                aria-label="Check {index + 1} type: {TYPE_NAMES[check.type]}"
                 onpointerdown={rememberFocus}
                 onpointercancel={forgetFocus}
                 onpointerleave={forgetFocus}
                 onmousedown={preventButtonFocus}
                 onclick={toggleType}
                 class="size-full">
-                <img src={flagSrc} alt="Flag" class="h-full w-full object-contain block"/>
+                <img src={flagSrc} alt="" class="h-full w-full object-contain block"/>
             </button>
         </div>
     </td>

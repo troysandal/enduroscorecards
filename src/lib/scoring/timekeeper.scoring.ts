@@ -4,9 +4,16 @@
  * Score Keeping logic for both time keeping enduro types.  Scoring is kept
  * generic for each enduro, specific format rules are in separate TS modules.
  * 
+ * NOTE - Though the rules might say "not penalized for being early to a Start" we go
+ * by what is written on the score card just like MotoTally.  Its up to the club
+ * to write what they want on your score card.  If they write a minute earlier
+ * than your due minute at a Start control (your row in AMA, the minute at the
+ * previous check in Brand X), this scoring library will penalize you.
+ * 
+ * Spec for both formats: docs/rules/mototally-scoring.md
+ * 
  * Scoring Formats Supported
  * - [AMA National Format](https://americanmotorcyclist.com/wp-content/uploads/2026/12/2027-AMA-Racing-Rulebook-compressed.pdf)
- * - [ECEA Rules](docs/rules/ecea-2026-timekeeper.md)
  * - [NETRA Brand X](docs/rules/netra-2023-timekeeper.md)
  */
 
@@ -35,19 +42,19 @@ export class ScoreKeeper {
         if (!factory) {
                 throw `Unknown enduro format ${format}`
         }
-
-        switch (check.type) {
-            case CheckpointTypes.Start:
-                return new factory.StartScoring(check)
-            case CheckpointTypes.Secret:
-                return new factory.SecretScoring(check)
-            case CheckpointTypes.Emergency:
-                return new factory.EmergencyScoring(check)
-            case CheckpointTypes.Known:
-                return new factory.KnownScoring(check)
-            default:
-                throw `Unknown checkpoint type ${check.type}`
+        type ScoringConstructor = new (check: Checkpoint) => CheckScoring;
+        const scorers: Record<CheckpointTypes, ScoringConstructor> = {
+            [CheckpointTypes.Start]: factory.StartScoring,
+            [CheckpointTypes.Known]: factory.KnownScoring,
+            [CheckpointTypes.Secret]: factory.SecretScoring,
+            [CheckpointTypes.Emergency]: factory.EmergencyScoring,
+            [CheckpointTypes.Finish]: factory.FinishScoring
         }
+        const Scoring = scorers[check.type]
+        if (!Scoring) {
+            throw `Unknown checkpoint type ${check.type}`
+        }
+        return new Scoring(check)
     }
     
     static scoreEnduro(enduro: TimeKeeperEnduro): ScoreCard {

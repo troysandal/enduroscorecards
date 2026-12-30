@@ -212,7 +212,7 @@ describe('Database', () => {
         }
       }
       const db = unwrapDB(oldDb) as any
-      expect(db.schemaVersion).toBe(7)
+      expect(db.schemaVersion).toBe(8)
       expect(db.data.races.map((r: any) => r.raceDate)).toEqual([null, null])
     })
 
@@ -242,13 +242,31 @@ describe('Database', () => {
     it('v5 -> v6 gives sprints a blank rider minute', () => {
       const sprint = { raceType: 'sprint', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { tests: [] } }
       const db = unwrapDB({ schemaVersion: 5, data: { races: [sprint, sprint] } }) as any
-      expect(db.schemaVersion).toBe(7)
+      expect(db.schemaVersion).toBe(8)
       expect(db.data.races.map((r: any) => r.timeCard.riderMinute)).toEqual(['', ''])
     })
 
     it('v6 -> v7 adds hasTipped, and v7 keeps it', () => {
       expect((unwrapDB({ schemaVersion: 6, data: { races: [] } }) as any).data).toEqual({ races: [], hasTipped: false })
       expect((unwrapDB({ schemaVersion: 7, data: { races: [], hasTipped: true } }) as any).data.hasTipped).toBe(true)
+    })
+
+    it('v7 -> v8 converts nothing: a Known at the end stays a Known', () => {
+      const db = unwrapDB({
+        schemaVersion: 7,
+        data: { races: [{ raceType: 'time_keeper', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { riderMinute: '17', format: 'AMA', checkpoints: [{ type: 'secret', minute: 18, seconds: 0, drop: false }, { type: 'known', minute: 12, seconds: 0, drop: false }] } }] }
+      }) as any
+      expect(db.schemaVersion).toBe(8)
+      expect(db.data.races[0].timeCard.checkpoints.map((c: any) => c.type)).toEqual(['secret', 'known'])
+    })
+
+    it('v8 keeps a Finish', () => {
+      const finish = { type: 'finish', minute: 12, seconds: 0, drop: false }
+      const db = unwrapDB({
+        schemaVersion: 8,
+        data: { races: [{ raceType: 'time_keeper', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { riderMinute: '17', format: 'AMA', checkpoints: [{ ...finish }] } }] }
+      }) as any
+      expect(db.data.races[0].timeCard.checkpoints).toEqual([finish])
     })
 
     it('v6 keeps a sprint rider minute', () => {

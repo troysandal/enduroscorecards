@@ -1,7 +1,7 @@
 // Decoder for the compact race fixture format (test/fixtures/races/*.json), one card per line:
 //
 //   "checkTypes": "SEKB"                    one letter per check (race level, and per card when it differs):
-//                                           S Secret, E Emergency, K Known, B start (decoded as 'ST')
+//                                           S Secret, E Emergency, K Known, F Finish, B start (decoded as 'ST')
 //   "t": "17 22:08 x17 -"                   per check: m or m:ss, x prefix = dropped, - = no time posted
 //                                           (an Emergency must be m:ss)
 //   "s": "0 5/278 0 0"                      per check: points or points/emergencyPoints
@@ -9,9 +9,9 @@
 // A copy of this decoder (and the encoder) lives in the scraper repo, src/fixture.ts.
 // Anything not understood throws, including the old object-per-check format.
 
-import { Emergency, Known, Secret, Start, type Checkpoint } from '../../src/models/timekeeper'
+import { Emergency, Finish, Known, Secret, Start, type Checkpoint } from '../../src/models/timekeeper'
 
-export type CheckType = 'S' | 'E' | 'ST' | 'K'
+export type CheckType = 'S' | 'E' | 'ST' | 'K' | 'F'
 // A null minute/seconds is a check the rider has no time for (missed check).
 export type CheckTime = { minute: number | null; seconds: number | null; drop: boolean }
 export type CheckScore = { points: number; emergencyPoints: number }
@@ -40,7 +40,7 @@ export type RaceSchema = {
     timeCards: TimeCard[]
 }
 
-const LETTER: Record<string, CheckType> = { S: 'S', E: 'E', K: 'K', B: 'ST' }
+const LETTER: Record<string, CheckType> = { S: 'S', E: 'E', K: 'K', F: 'F', B: 'ST' }
 
 function types(letters: unknown, where: string): CheckType[] {
     if (typeof letters !== 'string') throw new Error(`${where}: checkTypes must be a string like "SEK" (old format?)`)
@@ -92,6 +92,8 @@ export function toCheckpoint(type: CheckType, { minute, seconds, drop }: CheckTi
     switch (type) {
         case 'K':
             return new Known(m, drop)
+        case 'F':
+            return new Finish(m, drop)
         case 'S':
             return new Secret(m, drop)
         case 'E':

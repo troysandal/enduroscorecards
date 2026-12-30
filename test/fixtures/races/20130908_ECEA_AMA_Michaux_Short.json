@@ -47,7 +47,7 @@
     {"startMinute": 39, "points": 73, "epoints": 1406, "scoredChecks": 14, "t": "39 55 39 52:55 39 47 x47 x47:00 39 56 39 49:31 39 48", "s": "0 16 0 13/805 0 8 0 0 0 17 0 10/601 0 9"},
     {"startMinute": 32, "points": 73, "epoints": 1563, "scoredChecks": 14, "t": "32 47 32 41:38 32 39 x39 x39:00 32 49 32 49:25 32 40", "s": "0 15 0 9/548 0 7 0 0 0 17 0 17/1015 0 8"},
     {"startMinute": 34, "points": 73, "epoints": 1758, "scoredChecks": 14, "t": "34 45 34 41:01 34 41 34 47:07 34 50 34 44:40 34 43", "s": "0 11 0 7/391 0 7 0 13/757 0 16 0 10/610 0 9"},
-    {"startMinute": 37, "points": 74, "epoints": 1204, "scoredChecks": 14, "t": "36 53 37 48:26 37 46 x46 x46:00 37 55 37 46:38 37 46", "s": "2 16 0 11/656 0 9 0 0 0 18 0 9/548 0 9", "knownIssue": "AMA Known check 1: this early rider was charged 2 points (Secret formula 5d-3) where Known is free early; the column has no second early rider to show a Secret-typed column, so possibly a card-specific moto-tally override"},
+    {"startMinute": 37, "points": 74, "epoints": 1204, "scoredChecks": 14, "t": "36 53 37 48:26 37 46 x46 x46:00 37 55 37 46:38 37 46", "s": "2 16 0 11/656 0 9 0 0 0 18 0 9/548 0 9"},
     {"startMinute": 46, "points": 75, "epoints": 1067, "scoredChecks": 14, "t": "46 64 46 54:49 46 57 x57 x57:00 47 63 46 55:58 46 57", "s": "0 18 0 8/499 0 11 0 0 1 17 0 9/568 0 11"},
     {"startMinute": 3, "points": 79, "epoints": 1152, "scoredChecks": 14, "t": "3 23 3 12:27 3 14 x14 x14:00 3 22 3 13:45 3 13", "s": "0 20 0 9/537 0 11 0 0 0 19 0 10/615 0 10"},
     {"startMinute": 2, "points": 80, "epoints": 1104, "scoredChecks": 14, "t": "2 22 2 11:18 2 11 x11 x11:00 2 24 2 12:06 2 12", "s": "0 20 0 9/528 0 9 0 0 0 22 0 10/576 0 10"},
