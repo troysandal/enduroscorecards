@@ -9,7 +9,7 @@ import { installNumberPad } from './lib/numberPad.svelte'
 
 installTextScale()
 installViewportHeight()
-installKeyboard()
+void installKeyboard()
 installKeyboardState()
 installNumberPad()
 

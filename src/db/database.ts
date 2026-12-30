@@ -40,7 +40,7 @@ function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
 }
 
 const CURRENT_SCHEMA_VERSION = 9;
-type Migration = (data: any) => Object;
+type Migration = (data: any) => object;
 
 const migrations: Record<number, Migration> = {
   // Migrate v1 -> v2
@@ -132,7 +132,7 @@ const migrations: Record<number, Migration> = {
 /** The database was saved by a later version of the app. It is fine, but this version can't read it. */
 export class NewerVersionError extends Error {}
 
-export function unwrapDB(db: any): Object {
+export function unwrapDB(db: any): object {
   let v = db?.schemaVersion;
   if (!Number.isInteger(v) || v < 1) throw new Error("missing or invalid schemaVersion");
   if (v > CURRENT_SCHEMA_VERSION) throw new NewerVersionError(`file is from a newer version (${v})`);

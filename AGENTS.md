@@ -11,6 +11,8 @@ Enduro Score Cards: a Svelte 5 + TypeScript + Vite + Tailwind 4 app that scores 
 ```
 npm run dev              # vite dev server (https://localhost:5173 if cert.key/cert.crt exist, see `npm run cert`)
 npm run dev:cap          # vite dev server http://localhost:5174 for iOS and Android live HMR
+npm run lint             # oxlint; `npm run lint:fix` applies the safe fixes
+npm run compile          # type check (tsc -b); for cypress/ run `npx tsc --noEmit -p cypress/tsconfig.json`
 npm test                 # vitest (watch mode); specs live in test/specs
 npx vitest run test/specs/test.db.ts   # single spec file
 npx vitest run -t "name"               # single test by name
@@ -27,7 +29,8 @@ npm run test:smoke:android # the same on an emulator; phones are refused
 
 - Cypress `baseUrl` is `https://localhost:5173`. Run it against the dev server that's already running; don't start a second one.
 - `svelte-check` isn't available; verify UI changes with Cypress.
-- CI (`.github/workflows`) runs `npm run test` and `npm run build`, then deploys `dist` to GitHub Pages. Cypress is not run in CI.
+- Lint rules are in `.oxlintrc.json`. In `.svelte` files Oxlint checks only the `<script>` block, without the rules that need types (such as unawaited promises) and without `no-unused-vars`. `.svelte.ts` files get every rule, and so do `scripts/` and the root config files, which no type check covers in full. Mark a promise that is deliberately not awaited with `void`.
+- CI (`.github/workflows`) runs the lint, both type checks, the unit tests, Cypress and `npm run build`. A push to main then deploys `dist` to GitHub Pages.
 
 ## Architecture
 

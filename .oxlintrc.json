@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": { "typeAware": true },
+  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "eqeqeq": "error",
+    "no-var": "error",
+    // Unused parameters are allowed, as in tsconfig (noUnusedParameters)
+    "no-unused-vars": ["error", { "args": "none", "ignoreRestSiblings": true }],
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error"
+  },
+  "overrides": [
+    {
+      "files": ["test/**", "cypress/**"],
+      "rules": {
+        // vitest/no-focused-tests misses Cypress, whose it and describe are globals
+        "no-restricted-properties": [
+          "error",
+          { "object": "it", "property": "only", "message": "Remove .only so that every test runs." },
+          { "object": "test", "property": "only", "message": "Remove .only so that every test runs." },
+          { "object": "describe", "property": "only", "message": "Remove .only so that every test runs." },
+          { "object": "context", "property": "only", "message": "Remove .only so that every test runs." }
+        ],
+        // Too strict for mocks (expect(obj.method)), test data and assertion messages
+        "typescript/unbound-method": "off",
+        "typescript/no-misused-spread": "off",
+        "typescript/no-base-to-string": "off",
+        "typescript/restrict-template-expressions": "off"
+      }
+    },
+    {
+      // Chai assertions such as expect(x).to.be.NaN
+      "files": ["test/**"],
+      "rules": { "no-unused-expressions": "off" }
+    },
+    {
+      // Cypress chains look like promises, but are not awaited
+      "files": ["cypress/**"],
+      "rules": {
+        "typescript/no-floating-promises": "off",
+        "typescript/no-misused-promises": "off"
+      }
+    }
+  ],
+  // What .gitignore lists is skipped already
+  "ignorePatterns": ["/ios", "/android", "/.claude"]
+}

@@ -2,7 +2,7 @@
 
 import { saveAndExpectClean } from './app_util'
 
-import { addEmergency, setSecret, checkScore, setRiderMinute, newTimeKeeper } from './timekeeper_util';
+import { addEmergency, setSecret, checkScore, newTimeKeeper } from './timekeeper_util';
 
 describe('Time Keeper Bugs', () => {
     it('negative emergency points', () => {
