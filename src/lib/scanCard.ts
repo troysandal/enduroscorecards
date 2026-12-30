@@ -5,6 +5,7 @@ import type { SprintTestData, SprintTestTimeData } from "../models/race"
 import { PHOTO_DIRECTORY, deleteTempPhoto, scanFolder, toImagePath } from "./photos"
 import { Camera, CameraErrorCode, MediaTypeSelection } from '@capacitor/camera'
 import { config } from "./env"
+import { isLowMemoryAndroid } from "../platform"
 import { Capacitor } from '@capacitor/core';
 
 /******************** Photo Capture (No OCR) *********************/
@@ -36,6 +37,15 @@ function isCameraUnavailable(e: any): boolean {
 }
 
 /**
+ * For Android phones with little memory: the camera plugin loads the whole photo (49 MB on a Nokia C300) to make a
+ * thumbnail we don't use, and holds on to it. Asking for a small size shrinks that copy (issue #49).
+ *
+ * In plugin 9.0.1 the photo file keeps its full size on Android, although the plugin's documentation says otherwise.
+ * After a plugin update, check that again on such a phone. Never pass this on iOS, where it may shrink the photo.
+ */
+const SMALL_THUMBNAIL = { targetWidth: 512, targetHeight: 512 }
+
+/**
  * Shoots a photo with the camera and returns where it is. Throws `UNAVAILABLE` / `CANCELLED` like `takeAndSavePhoto`.
  * The camera library's own editor stays off: on Android it shrinks the photo to its size on screen.
  */
@@ -50,6 +60,7 @@ async function captureFromCamera(): Promise<string | undefined> {
       quality: 100,
       editable: 'no',
       correctOrientation: true,
+      ...(isLowMemoryAndroid() ? SMALL_THUMBNAIL : {}),
     })
     return photo.uri
   } catch (e) {
