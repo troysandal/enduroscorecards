@@ -5,6 +5,7 @@
   import { CHECK_FLAGS, CHECK_NAMES, CHECK_ORDER } from '../lib/checkTypes'
   import DqPill from './DqPill.svelte'
   import HelpItem from './HelpItem.svelte'
+  import PhotoHelp from './PhotoHelp.svelte'
 
   const CHECK_TEXT: Record<CheckpointTypes, string> = {
     [CheckpointTypes.Secret]:
@@ -25,6 +26,7 @@
   title="Set up your card"
   text="Enter the race name, date and your rider minute. Then choose the format: AMA National or Brand X."
 />
+<PhotoHelp />
 <HelpItem
   title="Add your checks"
   text="Tap a row’s minute to open the keypad. Use + to add a check and the trash can to delete one."
