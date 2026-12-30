@@ -96,7 +96,7 @@ describe('Edit menu', () => {
 
   ;[false, true].forEach((dirty) => {
     it(`deletes the card when browser Back comes before the answer (${dirty ? 'unsaved edits' : 'clean'})`, () => {
-      if (dirty) cy.getBySel('race-name-input').type(' 2')
+      if (dirty) { cy.getBySel('race-name-input').type(' 2') }
       openMenu()
       cy.getBySel('menu-delete').click()
       cy.getBySel('confirm-sheet').should('be.visible')

@@ -42,14 +42,19 @@
 
   /** Open the viewer when the card has a photo, otherwise scan one (when this device can). */
   export function showOrTake(): void {
-    if (imagePath) showPhoto = true
-    else if (!scannerAvailable) return
-    else if (config.enableScanner) void onScan()
-    else askSource(false)
+    if (imagePath) {
+      showPhoto = true
+    } else if (!scannerAvailable) {
+      return
+    } else if (config.enableScanner) {
+      void onScan()
+    } else {
+      askSource(false)
+    }
   }
 
   function askSource(fromViewer: boolean): boolean {
-    if (viewModel.scanning) return false // one scan at a time
+    if (viewModel.scanning) { return false } // one scan at a time
     retaking = fromViewer
     pickingSource = true
     return true
@@ -66,7 +71,7 @@
 
   function onSourceClose() {
     pickingSource = false
-    if (retaking) showPhoto = true
+    if (retaking) { showPhoto = true }
     retaking = false
   }
 
@@ -77,7 +82,9 @@
 
   async function onRetake() {
     if (!config.enableScanner) {
-      if (askSource(true)) showPhoto = false // leave the viewer open when a scan is already running
+      if (askSource(true)) {
+        showPhoto = false // leave the viewer open when a scan is already running
+      }
       return
     }
     showPhoto = false
@@ -89,7 +96,7 @@
   // confirmDialog queues, so a second tap while one is pending would stack another confirm.
   let deleting = false
   async function onDelete() {
-    if (deleting) return
+    if (deleting) { return }
     deleting = true
     try {
       if (!(await confirmDialog({
@@ -97,7 +104,7 @@
         message: 'Are you sure you want to delete the photo?',
         confirmLabel: 'Delete',
         destructive: true,
-      }))) return
+      }))) { return }
       viewModel.clearPhoto()
       showPhoto = false
     } finally {

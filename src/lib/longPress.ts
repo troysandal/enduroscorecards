@@ -34,7 +34,7 @@ export function longPress(node: HTMLElement, callback: () => void) {
   }
 
   function onPointerDown(event: PointerEvent) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
+    if (event.pointerType === 'mouse' && event.button !== 0) { return }
     swallowClick = false
     startX = event.clientX
     startY = event.clientY
@@ -43,19 +43,19 @@ export function longPress(node: HTMLElement, callback: () => void) {
   }
 
   function onPointerMove(event: PointerEvent) {
-    if (timer === undefined) return
-    if (Math.hypot(event.clientX - startX, event.clientY - startY) > MOVE_TOLERANCE_PX) cancel()
+    if (timer === undefined) { return }
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > MOVE_TOLERANCE_PX) { cancel() }
   }
 
   function onContextMenu(event: Event) {
     event.preventDefault()
-    if (Date.now() - lastFiredAt < DUPLICATE_WINDOW_MS) return
+    if (Date.now() - lastFiredAt < DUPLICATE_WINDOW_MS) { return }
     swallowClick = false
     fire()
   }
 
   function onClickCapture(event: Event) {
-    if (!swallowClick) return
+    if (!swallowClick) { return }
     swallowClick = false
     event.preventDefault()
     event.stopPropagation()

@@ -45,13 +45,13 @@ export async function transitionPage<T>(direction: NavDirection, update: () => T
     transition.ready.catch(() => {})
     await transition.finished.catch(() => {})
   } finally {
-    if (mine === latest) delete root.dataset.nav
+    if (mine === latest) { delete root.dataset.nav }
   }
   // A browser that skipped the transition outright still runs the callback; this is only a safety net.
   if (!ran) {
     result = update()
     await tick()
   }
-  if (failed) throw failure
+  if (failed) { throw failure }
   return result!
 }

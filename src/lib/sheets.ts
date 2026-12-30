@@ -17,7 +17,7 @@ export function registerSheet(close: () => void): { id: number; unregister: () =
     id: entry.id,
     unregister() {
       const i = stack.indexOf(entry)
-      if (i !== -1) stack.splice(i, 1)
+      if (i !== -1) { stack.splice(i, 1) }
     },
   }
 }
@@ -33,7 +33,7 @@ export function hasOpenSheet(): boolean {
 /** Close the newest open sheet. Returns false when none is open. */
 export function closeTopSheet(): boolean {
   const top = stack[stack.length - 1]
-  if (!top) return false
+  if (!top) { return false }
   top.close()
   return true
 }

@@ -70,13 +70,13 @@ export function expectMenuFades(menu: 'home-menu' | 'edit-menu', event: 'introst
     // Capture: Svelte's transition events don't bubble.
     doc.addEventListener(event, ({ target }) => {
       const panel = target as HTMLElement
-      if (panel.dataset.cy !== menu) return
+      if (panel.dataset.cy !== menu) { return }
       queueMicrotask(() => fades.push({ animating: isAnimating(panel), inert: panel.inert }))
     }, { capture: true, once: true })
   })
   act()
   cy.wrap(fades).should('deep.equal', [{ animating: true, inert: event === 'outrostart' }])
-  if (event === 'outrostart') cy.getBySel(menu).should('not.exist')
+  if (event === 'outrostart') { cy.getBySel(menu).should('not.exist') }
 }
 
 /**
@@ -84,7 +84,7 @@ export function expectMenuFades(menu: 'home-menu' | 'edit-menu', event: 'introst
  * that was started is still there afterwards.
  */
 export async function flushMicrotasks() {
-  for (let i = 0; i < 10; i++) await Promise.resolve()
+  for (let i = 0; i < 10; i++) { await Promise.resolve() }
 }
 
 /** Make the page believe the OS asks for reduced motion: Chrome's emulation doesn't reach the app frame. */
@@ -211,7 +211,7 @@ export function enablePad() {
 export function showBar() {
   enablePad()
   cy.get('body').then(($body) => {
-    if ($body.find('[data-cy=number-pad]').length) return
+    if ($body.find('[data-cy=number-pad]').length) { return }
     cy.wrap($body.find('tbody input[data-numpad]').first()).focus()
   })
   cy.getBySel('number-pad').should('be.visible')

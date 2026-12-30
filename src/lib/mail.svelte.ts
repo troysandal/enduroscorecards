@@ -20,7 +20,7 @@ async function refresh(): Promise<void> {
  * set up, so ask again when the app comes back to the front: the user may have just added one.
  */
 export function initMail(): void {
-  if (!Capacitor.isNativePlatform()) return
+  if (!Capacitor.isNativePlatform()) { return }
   void refresh()
   void CapApp.addListener('resume', () => { void refresh() })
 }

@@ -32,7 +32,7 @@
 
   // Android Back and Escape close the menu before anything else (lib/sheets).
   $effect(() => {
-    if (!open) return
+    if (!open) { return }
     const registration = registerSheet(() => { open = false })
     sheetId = registration.id
     return registration.unregister
@@ -40,7 +40,7 @@
 
   function toggle() {
     // Put the keyboard or number pad away, so it can't cover the menu.
-    if (!open) (document.activeElement as HTMLElement | null)?.blur()
+    if (!open) { (document.activeElement as HTMLElement | null)?.blur() }
     open = !open
   }
 
@@ -49,7 +49,7 @@
   }
 
   function onKeydown(event: KeyboardEvent) {
-    if (!open || event.key !== 'Escape' || !isTopSheet(sheetId)) return
+    if (!open || event.key !== 'Escape' || !isTopSheet(sheetId)) { return }
     event.preventDefault()
     open = false
   }

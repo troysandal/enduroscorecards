@@ -28,7 +28,7 @@ export abstract class RaceViewModelBase<TRace extends Race> {
   abstract get rowCount(): number;
 
   async scan(source?: PhotoSource): Promise<ScanApplyResult> {
-    if (this.currentRun) return 'busy';
+    if (this.currentRun) { return 'busy'; }
     const run = { cancelled: false };
     this.currentRun = run;
     this.scanning = true;
@@ -49,7 +49,7 @@ export abstract class RaceViewModelBase<TRace extends Race> {
    * the photo the plugin saved. A new scan can start straight away.
    */
   cancelScan(): void {
-    if (!this.currentRun) return;
+    if (!this.currentRun) { return; }
     this.currentRun.cancelled = true;
     this.currentRun = undefined;
     this.scanning = false;

@@ -60,7 +60,7 @@ export class SprintViewModel extends RaceViewModelBase<SprintRace> implements Ra
 
   deleteRowAt(index: number) {
     const test = this.race.timeCard.tests[index]
-    if (test) this.deleteTest(test)
+    if (test) { this.deleteTest(test) }
   }
 
   /** Called when Enter is pressed in a row; the last row grows the card. */
@@ -74,7 +74,7 @@ export class SprintViewModel extends RaceViewModelBase<SprintRace> implements Ra
 
   protected applyScanRows(rows: ScanRow[]): boolean {
     const tests = scanToSprintTests(rows)
-    if (tests.length === 0) return false
+    if (tests.length === 0) { return false }
     this.race.timeCard.tests = tests
     return true
   }
@@ -84,7 +84,7 @@ export class SprintViewModel extends RaceViewModelBase<SprintRace> implements Ra
   }
 
   get isDirty(): boolean {
-    if (this.isBaseDirty()) return true;
+    if (this.isBaseDirty()) { return true; }
     return !sprintsAreEqual($state.snapshot(this.race).timeCard, $state.snapshot(this.raceLKG).timeCard)
   }
 }

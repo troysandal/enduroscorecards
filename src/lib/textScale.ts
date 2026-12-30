@@ -28,8 +28,8 @@ export function clampTextScale(scale: number): number {
  * coarse pointer to limit this to iPhone and iPad.
  */
 function osTextScale(): number | null {
-  if (!CSS.supports('font', '-apple-system-body')) return null
-  if (!window.matchMedia('(pointer: coarse)').matches) return null
+  if (!CSS.supports('font', '-apple-system-body')) { return null }
+  if (!window.matchMedia('(pointer: coarse)').matches) { return null }
 
   const probe = document.createElement('span')
   probe.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'
@@ -53,6 +53,6 @@ export function applyTextScale(): void {
 export function installTextScale(): void {
   applyTextScale()
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) applyTextScale()
+    if (!document.hidden) { applyTextScale() }
   })
 }

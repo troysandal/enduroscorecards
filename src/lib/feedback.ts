@@ -31,7 +31,7 @@ export function baseFeedbackInfo(): FeedbackInfo {
 
 export async function getFeedbackInfo(): Promise<FeedbackInfo> {
   const info = baseFeedbackInfo()
-  if (!Capacitor.isNativePlatform()) return info
+  if (!Capacitor.isNativePlatform()) { return info }
   try {
     const { version, build } = await CapApp.getInfo()
     return { ...info, appVersion: `${version} (${build})` }
@@ -72,7 +72,7 @@ export function contactHref(info: FeedbackInfo): string {
 
 function utf8Base64(text: string): string {
   let binary = ''
-  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte)
+  for (const byte of new TextEncoder().encode(text)) { binary += String.fromCharCode(byte) }
   return btoa(binary)
 }
 
@@ -92,7 +92,7 @@ let composing = false
 /** Opens the native composer with an empty body. Throws if it can't. */
 async function compose(attachments: MailAttachment[]): Promise<void> {
   // A double tap must not stack two composers.
-  if (composing) return
+  if (composing) { return }
   composing = true
   try {
     await MailComposer.composeMail({ to: [FEEDBACK_EMAIL], subject: SUBJECT, body: '', attachments })
@@ -132,8 +132,11 @@ export async function sendUnreadableFile(): Promise<void> {
   } catch (error) {
     console.warn('could not copy the database', error)
     await alertDialog({ title: "Couldn't attach the file", message: 'The file could not be copied. You can still email us about the problem.' })
-    if (mail.canCompose) await composeContact(info)
-    else window.location.href = contactHref(info)
+    if (mail.canCompose) {
+      await composeContact(info)
+    } else {
+      window.location.href = contactHref(info)
+    }
     return
   }
   if (mail.canCompose) {

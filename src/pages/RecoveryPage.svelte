@@ -23,7 +23,7 @@
   // One thing at a time: a retry must not finish in the middle of starting fresh.
   let busy = $state(false)
   const run = async (job: () => Promise<void>) => {
-    if (busy) return
+    if (busy) { return }
     busy = true
     try {
       await job()
@@ -46,7 +46,7 @@
       confirmLabel: 'Start fresh',
       destructive: true,
     })
-    if (!confirmed) return
+    if (!confirmed) { return }
     try {
       await onStartFresh()
     } catch (error) {

@@ -5,7 +5,7 @@ import { config } from "./env"
 import type { PhotoSource } from './scanCard'
 
 export async function onScanViewModel(viewModel: RaceViewModelBase<Race>, source?: PhotoSource) : Promise<boolean> {
-  if (viewModel.scanning) return false // one scan at a time
+  if (viewModel.scanning) { return false } // one scan at a time
   if (config.enableScanner) {
     return scan(viewModel)
   } else {

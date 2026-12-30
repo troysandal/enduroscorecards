@@ -38,7 +38,7 @@
     // A touch fires pointerleave right after pointerup, before the click, so only a mouse leaving
     // counts as dragging off; a touch that slides off ends in pointercancel.
     function forgetFocus(e?: PointerEvent) {
-        if (e?.type === 'pointerleave' && e.pointerType !== 'mouse') return
+        if (e?.type === 'pointerleave' && e.pointerType !== 'mouse') { return }
         focusedBeforeTap = null;
     }
 
@@ -58,18 +58,18 @@
     // Call it before the type changes: leaving Emergency removes the seconds input.
     function restoreFocus(next: CheckpointTypes) {
         const prev = inputBeforeTap();
-        if (!prev) return
+        if (!prev) { return }
 
         const leavingSeconds = prev === secondsRef && next !== CheckpointTypes.Emergency;
         const target = leavingSeconds ? minuteRef : prev;
-        if (target && document.activeElement !== target) target.focus();
+        if (target && document.activeElement !== target) { target.focus(); }
     }
 
     // Drop toggles, and the number field being typed in keeps focus (and the keyboard or keypad).
     // Synchronous, inside the tap, like the flag. With no field focused, nothing takes focus.
     function keepFieldOnDrop() {
         const prev = inputBeforeTap();
-        if (prev?.matches('[data-numpad]') && document.activeElement !== prev) prev.focus();
+        if (prev?.matches('[data-numpad]') && document.activeElement !== prev) { prev.focus(); }
     }
 
     function toggleType() {
@@ -80,7 +80,7 @@
     }
 
     function initRow(row: HTMLElement) {
-        if (autoFocus) row.focus()
+        if (autoFocus) { row.focus() }
     }
 
     function validMinute(value: any) {

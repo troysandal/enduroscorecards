@@ -64,7 +64,7 @@ export function pinchZoom(node: HTMLElement) {
     const { container, content } = sizes()
     view = clampView(next, container, content)
     const img = image()
-    if (!img) return
+    if (!img) { return }
     img.style.transition = animate ? 'transform 150ms ease-out' : 'none'
     img.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`
     node.dataset.scale = view.scale.toFixed(2)
@@ -80,21 +80,26 @@ export function pinchZoom(node: HTMLElement) {
   const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
   function onDown(event: PointerEvent) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    if (pointers.size >= 2 && !pointers.has(event.pointerId)) return // a third finger is ignored
+    if (event.pointerType === 'mouse' && event.button !== 0) { return }
+    if (pointers.size >= 2 && !pointers.has(event.pointerId)) {
+      return // a third finger is ignored
+    }
     try {
       node.setPointerCapture(event.pointerId)
     } catch {
       // The pointer already ended; the gesture still works from the events we get.
     }
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    if (pointers.size === 1) moved = false
-    else moved = true // a second finger is a pinch, never a tap
+    if (pointers.size === 1) {
+      moved = false
+    } else {
+      moved = true // a second finger is a pinch, never a tap
+    }
   }
 
   function onMove(event: PointerEvent) {
     const prev = pointers.get(event.pointerId)
-    if (!prev) return
+    if (!prev) { return }
     const next = { x: event.clientX, y: event.clientY }
 
     if (pointers.size === 2) {
@@ -117,8 +122,10 @@ export function pinchZoom(node: HTMLElement) {
     }
 
     pointers.set(event.pointerId, next)
-    if (dist(prev, next) > 1) moved = true
-    if (view.scale > MIN_SCALE) apply({ ...view, x: view.x + next.x - prev.x, y: view.y + next.y - prev.y })
+    if (dist(prev, next) > 1) { moved = true }
+    if (view.scale > MIN_SCALE) {
+      apply({ ...view, x: view.x + next.x - prev.x, y: view.y + next.y - prev.y })
+    }
   }
 
   function onUp(event: PointerEvent) {

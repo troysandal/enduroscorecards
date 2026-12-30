@@ -30,7 +30,7 @@ export default defineConfig(({ command, mode }) => {
         name: 'native-viewport-lock',
         /** @param {string} html */
         transformIndexHtml: (html) => {
-          if (!isCapacitor) return html
+          if (!isCapacitor) { return html }
           if (!html.includes('viewport-fit=cover')) {
             // Fail the build rather than ship native apps that can be zoomed by accident.
             throw new Error('native-viewport-lock: index.html viewport meta must contain viewport-fit=cover')

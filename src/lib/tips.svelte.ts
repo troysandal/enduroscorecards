@@ -56,7 +56,7 @@ const isPaid = (transaction: Transaction) => !isAndroid() || transaction.purchas
 export function initTips(hasTipped: boolean, saveDatabase: () => Promise<void>): void {
   tips.hasTipped = hasTipped
   save = saveDatabase
-  if (!Capacitor.isNativePlatform()) return
+  if (!Capacitor.isNativePlatform()) { return }
   const refresh = () => {
     void cleanUp()
     void loadTips()
@@ -68,7 +68,9 @@ export function initTips(hasTipped: boolean, saveDatabase: () => Promise<void>):
 let loading: Promise<void> | null = null
 /** Gets the tips and their prices. Does nothing once it has them all, so call it whenever they may be needed. */
 export function loadTips(): Promise<void> {
-  if (!Capacitor.isNativePlatform() || tips.products.length === TIPS.length) return Promise.resolve()
+  if (!Capacitor.isNativePlatform() || tips.products.length === TIPS.length) {
+    return Promise.resolve()
+  }
   loading ??= enqueue(fetchTips)
     .catch((error) => console.warn('could not load the tips', error))
     .finally(() => { loading = null })
@@ -85,7 +87,7 @@ async function fetchTips(): Promise<void> {
     const product = products.find((p) => p.identifier === tip.id)
     return product ? [{ id: tip.id, label: product.title || tip.label, price: product.priceString }] : []
   })
-  if (found.length) tips.products = found
+  if (found.length) { tips.products = found }
 }
 
 let cleaning: Promise<void> | null = null
@@ -93,8 +95,8 @@ let cleaning: Promise<void> | null = null
 let foundByCleanUp: Set<string> | null = null
 /** Records and closes tips the store still holds open: approved later (Ask to Buy, slow cards) or cut off by a crash. */
 export function cleanUp(): Promise<void> {
-  if (!Capacitor.isNativePlatform() || tips.buying) return Promise.resolve()
-  if (cleaning) return cleaning
+  if (!Capacitor.isNativePlatform() || tips.buying) { return Promise.resolve() }
+  if (cleaning) { return cleaning }
   const found = new Set<string>()
   foundByCleanUp = found
   cleaning = enqueue(() => settleOpenTips(found))
@@ -107,19 +109,19 @@ export function cleanUp(): Promise<void> {
 async function settleOpenTips(found = new Set<string>()): Promise<boolean> {
   for (const transaction of await getOpenTips()) {
     await settle(transaction)
-    if (!isRefunded(transaction)) found.add(transaction.productIdentifier)
+    if (!isRefunded(transaction)) { found.add(transaction.productIdentifier) }
   }
   return found.size > 0
 }
 
 async function getOpenTips(): Promise<Transaction[]> {
-  if (isAndroid()) return (await getTips()).filter((tip) => isPaid(tip) && !tip.isAcknowledged)
+  if (isAndroid()) { return (await getTips()).filter((tip) => isPaid(tip) && !tip.isAcknowledged) }
   return (await NativePurchases.getUnfinishedTransactions()).transactions.filter(isOurs)
 }
 
 /** Records a tip, then closes it. Left open if it can't be saved. Never throws: the tip is already paid. */
 async function settle(transaction: Transaction): Promise<void> {
-  if (!isRefunded(transaction) && !(await recordTip())) return
+  if (!isRefunded(transaction) && !(await recordTip())) { return }
   try {
     // Android: this acknowledges the tip. It isn't consumed, or Google would forget it and there would
     // be nothing to restore. closeEarlierTip() consumes it when the same tip is bought again.
@@ -143,7 +145,7 @@ async function recordTip(): Promise<boolean> {
 
 /** Never rejects. Null: ignored, because something else is in progress. */
 export async function buyTip(id: string): Promise<BuyResult | null> {
-  if (tips.buying || tips.restoring) return null
+  if (tips.buying || tips.restoring) { return null }
   tips.buying = id
   const found = foundByCleanUp
   try {
@@ -161,7 +163,7 @@ export async function buyTip(id: string): Promise<BuyResult | null> {
 async function buy(id: string, isRetry = false): Promise<BuyResult> {
   if (isAndroid()) {
     const result = await closeEarlierTip(id)
-    if (result) return result
+    if (result) { return result }
   }
   let transaction: Transaction
   try {
@@ -173,9 +175,9 @@ async function buy(id: string, isRetry = false): Promise<BuyResult> {
   } catch (error) {
     // Android rejects with a code, iOS only with a message
     const { code, message } = error as { code?: string; message?: string }
-    if (code === 'USER_CANCELED' || message === 'User cancelled') return 'cancelled'
-    if (code === 'PURCHASE_PENDING' || message === 'Transaction pending') return 'pending'
-    if (code === 'ITEM_ALREADY_OWNED' && !isRetry) return buy(id, true)
+    if (code === 'USER_CANCELED' || message === 'User cancelled') { return 'cancelled' }
+    if (code === 'PURCHASE_PENDING' || message === 'Transaction pending') { return 'pending' }
+    if (code === 'ITEM_ALREADY_OWNED' && !isRetry) { return buy(id, true) }
     throw error
   }
   await settle(transaction)
@@ -185,15 +187,15 @@ async function buy(id: string, isRetry = false): Promise<BuyResult> {
 /** Android sells a tip again only once the earlier one is consumed. Returns a result when there is nothing to buy. */
 async function closeEarlierTip(id: string): Promise<BuyResult | null> {
   for (const earlier of await getTips()) {
-    if (earlier.productIdentifier !== id) continue
-    if (!isPaid(earlier)) return 'pending'
+    if (earlier.productIdentifier !== id) { continue }
+    if (!isPaid(earlier)) { return 'pending' }
     if (!earlier.isAcknowledged) {
       // Paid, but never recorded: this is the tip, so don't charge again
       await settle(earlier)
       return 'thanks'
     }
     // Consuming it erases Google's record. On a new phone that is the only one, so save ours first.
-    if (!(await recordTip())) return 'failed'
+    if (!(await recordTip())) { return 'failed' }
     await NativePurchases.consumePurchase({ purchaseToken: earlier.purchaseToken ?? earlier.transactionId })
   }
   return null
@@ -209,7 +211,7 @@ async function getTips(): Promise<Transaction[]> {
 
 /** Never rejects. Null: ignored, because something else is in progress. */
 export async function restoreTips(): Promise<RestoreResult | null> {
-  if (tips.buying || tips.restoring) return null
+  if (tips.buying || tips.restoring) { return null }
   tips.restoring = true
   try {
     return await enqueue(restore)
@@ -222,8 +224,8 @@ export async function restoreTips(): Promise<RestoreResult | null> {
 }
 
 async function restore(): Promise<RestoreResult> {
-  if (await findTip()) return 'restored'
-  if (isAndroid()) return 'none'
+  if (await findTip()) { return 'restored' }
+  if (isAndroid()) { return 'none' }
   // Syncs with the App Store, which may ask for the Apple ID password, so only when it is needed
   await NativePurchases.restorePurchases()
   return (await findTip()) ? 'restored' : 'none'
@@ -231,8 +233,8 @@ async function restore(): Promise<RestoreResult> {
 
 /** Looks for a paid tip, open or in the history, and records it. */
 async function findTip(): Promise<boolean> {
-  if (await settleOpenTips()) return true
+  if (await settleOpenTips()) { return true }
   const found = (await getTips()).some((tip) => isPaid(tip) && !isRefunded(tip))
-  if (found) await recordTip()
+  if (found) { await recordTip() }
   return found
 }

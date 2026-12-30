@@ -108,7 +108,9 @@ describe('race picker sheet', () => {
           // Style rules also have cssRules (CSS nesting), so test for them first.
           if (rule instanceof win.CSSStyleRule) {
             // Chrome serializes the animation shorthand in full, so look for `none` rather than `animation: none`.
-            if (inReduce && /animation(-name)?:[^;]*\bnone\b/.test(rule.cssText)) found.push(rule.selectorText)
+            if (inReduce && /animation(-name)?:[^;]*\bnone\b/.test(rule.cssText)) {
+              found.push(rule.selectorText)
+            }
           } else if ('cssRules' in rule) {
             const reduce =
               inReduce || (rule instanceof win.CSSMediaRule && /prefers-reduced-motion:\s*reduce/.test(rule.conditionText))
@@ -117,7 +119,7 @@ describe('race picker sheet', () => {
         }
       }
       const found: string[] = []
-      for (const sheet of Array.from(doc.styleSheets)) walk(sheet.cssRules, false, found)
+      for (const sheet of Array.from(doc.styleSheets)) { walk(sheet.cssRules, false, found) }
       expect(found.join(' ')).to.contain('.sheet-panel')
       expect(found.join(' ')).to.contain('.sheet-backdrop')
     })

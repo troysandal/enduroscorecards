@@ -21,7 +21,7 @@
 
 
     function initRow(row: HTMLElement) {
-        if (autoFocus) row.focus()
+        if (autoFocus) { row.focus() }
     }
 
     function onEnterAny() {

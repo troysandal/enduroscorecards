@@ -38,13 +38,15 @@ function expectTargets(doc: Document, exempt: (el: Element) => { minW: number; m
   const bad: string[] = []
   doc.querySelectorAll(TAPPABLE).forEach((el) => {
     const r = el.getBoundingClientRect()
-    if (r.width === 0 || r.height === 0) return // not displayed
+    if (r.width === 0 || r.height === 0) { return } // not displayed
     const rule = exempt(el)
-    if (rule === 'skip') return
+    if (rule === 'skip') { return }
     const minW = rule?.minW ?? MIN
     const minH = rule?.minH ?? MIN
     // 0.5px of slack for sub-pixel layout.
-    if (r.width < minW - 0.5 || r.height < minH - 0.5) bad.push(`${describeEl(el)} (needs ${minW}x${minH})`)
+    if (r.width < minW - 0.5 || r.height < minH - 0.5) {
+      bad.push(`${describeEl(el)} (needs ${minW}x${minH})`)
+    }
   })
   expect(bad, `tappable elements below the minimum:\n  ${bad.join('\n  ')}`).to.deep.equal([])
 }
@@ -151,7 +153,7 @@ describe('touch targets', () => {
       expectTargets(doc, (el) => {
         // Known exception, replaced by the new time picker (spec step 10d): the three hh/mm/ss
         // fields of a time share a row with its label, so they can be 44 tall but only ~36 wide.
-        if (el.closest('tbody') && el.tagName === 'INPUT') return { minW: 32, minH: MIN }
+        if (el.closest('tbody') && el.tagName === 'INPUT') { return { minW: 32, minH: MIN } }
         return null
       })
     )

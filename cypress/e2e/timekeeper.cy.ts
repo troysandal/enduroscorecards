@@ -368,7 +368,7 @@ describe('Time Keeper Enduro', () => {
     })
 
     it('keeps the column headers pinned while the rows scroll', () => {
-      for (let i = 0; i < 20; i++) bar('add-check').click()
+      for (let i = 0; i < 20; i++) { bar('add-check').click() }
       cy.get('thead').closest('div.overflow-y-auto').as('scroller').scrollTo('bottom')
       cy.get('@scroller').then(($box) => {
         const box = $box[0]!.getBoundingClientRect()

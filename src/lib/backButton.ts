@@ -8,7 +8,7 @@ import { closeTopSheet } from './sheets'
 //     unsaved-changes guard) as the in-app Back button;
 //  3. on the first screen there is no history, so the app exits.
 export function handleBackButton(canGoBack: boolean): void {
-  if (closeTopSheet()) return
+  if (closeTopSheet()) { return }
   // canGoBack leaves out entries made before any touch, like a card reopened at launch with its unsaved edits
   if (canGoBack || history.state?.page === 'edit') {
     history.back()
@@ -18,6 +18,6 @@ export function handleBackButton(canGoBack: boolean): void {
 }
 
 export function installAndroidBackButton() {
-  if (Capacitor.getPlatform() !== 'android') return
+  if (Capacitor.getPlatform() !== 'android') { return }
   void CapApp.addListener('backButton', ({ canGoBack }) => handleBackButton(canGoBack))
 }

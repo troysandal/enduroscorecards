@@ -27,7 +27,7 @@ describe('TimeKeeper', () => {
         })
 
         it('Emergency accepts seconds 0-59 and NaN (not entered)', () => {
-            for (const sec of [0, 1, 30, 59]) expect(new Emergency(4, sec).seconds).toBe(sec)
+            for (const sec of [0, 1, 30, 59]) { expect(new Emergency(4, sec).seconds).toBe(sec) }
             expect(new Emergency(4, NaN).seconds).toBeNaN()
         })
 

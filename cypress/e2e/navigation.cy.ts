@@ -104,7 +104,9 @@ describe('page transitions', () => {
       const walk = (rules: CSSRuleList, inReduce: boolean) => {
         for (const rule of Array.from(rules)) {
           if (rule instanceof win.CSSStyleRule) {
-            if (inReduce && /animation(-name)?:[^;]*\bnone\b/.test(rule.cssText)) found.push(rule.selectorText)
+            if (inReduce && /animation(-name)?:[^;]*\bnone\b/.test(rule.cssText)) {
+              found.push(rule.selectorText)
+            }
           } else if ('cssRules' in rule) {
             const reduce =
               inReduce || (rule instanceof win.CSSMediaRule && /prefers-reduced-motion:\s*reduce/.test(rule.conditionText))
@@ -112,7 +114,7 @@ describe('page transitions', () => {
           }
         }
       }
-      for (const sheet of Array.from(doc.styleSheets)) walk(sheet.cssRules, false)
+      for (const sheet of Array.from(doc.styleSheets)) { walk(sheet.cssRules, false) }
       expect(found.join(' ')).to.contain('view-transition-old')
       expect(found.join(' ')).to.contain('view-transition-new')
     })

@@ -76,7 +76,7 @@
 
   const showEdit = (id: string, edited: Race | null = null) => {
     const item = items.find((i) => i.id === id)
-    if (!item) return false
+    if (!item) { return false }
     editingId = id
     restored = edited
     helpFor = null
@@ -101,7 +101,7 @@
     const id: string | undefined = event.state?.id
     if (!id) {
       // Navigated to Home
-      if (page === 'home') return
+      if (page === 'home') { return }
       // The dialog is asynchronous, and by the time it is answered a second popstate may
       // already have taken us Home, so check again afterwards.
       if (await confirmLeave()) {
@@ -234,7 +234,7 @@
   }
 
   const handleSelectType = async (type: RaceType) => {
-    if (opening) return
+    if (opening) { return }
     opening = true
     try {
       await createAndOpen(type)
@@ -267,7 +267,7 @@
   /** Opens the help by itself on the first new card of a type, if that card is still open. */
   const showFirstHelp = ({ id, raceType }: Race) => {
     // Back during the slide changes the history entry at once, but editingId only when Home shows.
-    if (helpShown[raceType] || editingId !== id || history.state?.id !== id) return
+    if (helpShown[raceType] || editingId !== id || history.state?.id !== id) { return }
     helpFor = raceType
     helpShown[raceType] = true
     // If this fails, the worst is that the help opens once more.
@@ -285,7 +285,7 @@
   // so without this a double tap would push two history entries.
   let opening = false
   const handleEdit = (id: string) => {
-    if (opening || !items.some((i) => i.id === id)) return
+    if (opening || !items.some((i) => i.id === id)) { return }
     opening = true
     pushEdit(id)
     transitionPage('push', () => showEdit(id))
@@ -305,7 +305,7 @@
   // after the answer: once the card is gone there is nothing left to ask "Discard changes?" about.
   let deleteAsked = false // a second tap would queue a second confirm
   const handleDeleteOpen = (id: string, name: string) => {
-    if (deleteAsked) return
+    if (deleteAsked) { return }
     deleteAsked = true
     popQueue = popQueue
       .then(() => confirmAndDelete(id, name))
@@ -320,7 +320,7 @@
       confirmLabel: 'Delete',
       destructive: true,
     })
-    if (!confirmed) return
+    if (!confirmed) { return }
     if (history.state?.id === id) {
       deletingOpenId = id
       history.back()

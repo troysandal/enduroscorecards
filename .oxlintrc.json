@@ -4,6 +4,7 @@
   "plugins": ["eslint", "typescript", "unicorn", "oxc"],
   "categories": { "correctness": "error" },
   "rules": {
+    "curly": ["error", "all"],
     "eqeqeq": "error",
     "no-var": "error",
     // Unused parameters are allowed, as in tsconfig (noUnusedParameters)

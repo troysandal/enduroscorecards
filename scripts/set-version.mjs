@@ -21,7 +21,9 @@ const read = (path) => files.get(path) ?? readFileSync(new URL(`../${path}`, imp
 function edit(path, pattern, value, count) {
   const text = read(path)
   const found = [...text.matchAll(pattern)].length
-  if (found !== count) fail(`${path}: expected ${count} of ${pattern}, found ${found}. Nothing was changed.`)
+  if (found !== count) {
+    fail(`${path}: expected ${count} of ${pattern}, found ${found}. Nothing was changed.`)
+  }
   files.set(path, text.replace(pattern, (_, before, _old, after) => before + value + after))
 }
 
@@ -40,7 +42,7 @@ const CODE = /(\bversionCode )(\d+)()/g
 const XCODE_BUILD = /(\bCURRENT_PROJECT_VERSION = )(\d+)(;)/g
 
 const current = Math.max(...[...read(GRADLE).matchAll(CODE), ...read(XCODE).matchAll(XCODE_BUILD)].map((m) => Number(m[2])))
-if (build <= current) fail(`Build ${build} must be higher than the current build, ${current}.`)
+if (build <= current) { fail(`Build ${build} must be higher than the current build, ${current}.`) }
 if (!read(PLIST).includes('<string>$(CURRENT_PROJECT_VERSION)</string>')) {
   fail(`${PLIST}: CFBundleVersion must be $(CURRENT_PROJECT_VERSION), or iOS ignores the build number. Nothing was changed.`)
 }
@@ -56,5 +58,5 @@ const npmVersion = version.split('.').length === 2 ? `${version}.0` : version
 editJson('package.json', (json) => { json.version = npmVersion })
 editJson('package-lock.json', (json) => { json.version = json.packages[''].version = npmVersion })
 
-for (const [path, text] of files) writeFileSync(new URL(`../${path}`, import.meta.url), text)
+for (const [path, text] of files) { writeFileSync(new URL(`../${path}`, import.meta.url), text) }
 console.log(`iOS and Android are now ${version} (${build}):\n  ${[...files.keys()].join('\n  ')}`)

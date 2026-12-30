@@ -130,7 +130,7 @@ class LocalStorageStore implements ScoreCardStore {
   async setAside(): Promise<void> {
     const key = LocalStorageStore.LOCAL_DB_KEY;
     const savedData = localStorage.getItem(key);
-    if (savedData === null) return;
+    if (savedData === null) { return; }
     localStorage.setItem(`${key}.unreadable-${timestamp()}`, savedData);
     localStorage.removeItem(key);
   }

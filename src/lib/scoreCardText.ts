@@ -16,12 +16,12 @@ export function formatLabel(format: ScoreFormat): string {
 
 // A dropped check counts nothing, so it reads 0 even with no time entered.
 export function checkPointsText(check: Checkpoint, score: Score | undefined): number | '' {
-  if (check.drop) return 0
+  if (check.drop) { return 0 }
   return score && !score.invalid ? score.points : ''
 }
 
 export function checkEmergencyText(check: Checkpoint, score: Score | undefined): number | '' {
-  if (check.drop) return 0
+  if (check.drop) { return 0 }
   return score && !score.invalid ? score.emergencyPoints : ''
 }
 

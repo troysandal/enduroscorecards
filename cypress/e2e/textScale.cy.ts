@@ -184,7 +184,7 @@ describe('text scaling (home)', () => {
       })
       cy.getBySel('race-score').should(shown ? 'be.visible' : 'not.be.visible')
       cy.getBySel('race-name').each(($name) => {
-        if (shown) expect($name[0]!.clientWidth, 'name width').to.be.at.least(8 * 16 * scale)
+        if (shown) { expect($name[0]!.clientWidth, 'name width').to.be.at.least(8 * 16 * scale) }
       })
       cy.get('main').then(($main) => {
         expect($main[0]!.scrollWidth, 'main scrollWidth').to.be.at.most($main[0]!.clientWidth)

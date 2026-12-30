@@ -208,7 +208,7 @@ describe('on-screen keyboard after viewing the photo', () => {
         win.addEventListener(
           'focusout',
           (e) => {
-            if ((e.target as HTMLElement).dataset.cy === 'close-photo') e.stopPropagation()
+            if ((e.target as HTMLElement).dataset.cy === 'close-photo') { e.stopPropagation() }
           },
           true,
         ),

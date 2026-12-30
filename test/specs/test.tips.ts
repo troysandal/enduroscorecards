@@ -86,7 +86,7 @@ describe('on the web', () => {
     await cleanUp()
     expect(tips.hasTipped).toBe(true)
     expect(tips.products).toEqual([])
-    for (const call of Object.values(plugin)) expect(call).not.toHaveBeenCalled()
+    for (const call of Object.values(plugin)) { expect(call).not.toHaveBeenCalled() }
     expect(addListener).not.toHaveBeenCalled()
   })
 })
@@ -284,7 +284,9 @@ describe('clean-up', () => {
     await launch('android')
     expect(plugin.finishTransaction.mock.calls).toEqual([[{ transactionId: 'paid' }]])
     expect(plugin.getUnfinishedTransactions).not.toHaveBeenCalled()
-    for (const [options] of plugin.getPurchases.mock.calls) expect(options).toEqual({ productType: 'inapp' })
+    for (const [options] of plugin.getPurchases.mock.calls) {
+      expect(options).toEqual({ productType: 'inapp' })
+    }
   })
 
   it('closes a refunded tip without counting it', async () => {
@@ -346,7 +348,7 @@ describe.each(['ios', 'android'] as const)('tapping a tip during a clean-up on %
     plugin.finishTransaction.mockImplementation(async ({ transactionId }: { transactionId: string }) => {
       log.push('close')
       const closed = list.find((t) => t.transactionId === transactionId)
-      if (closed) closed.isAcknowledged = true
+      if (closed) { closed.isAcknowledged = true }
     })
   }
 
@@ -356,7 +358,7 @@ describe.each(['ios', 'android'] as const)('tapping a tip during a clean-up on %
     let saves = 0
     save.mockImplementation(async () => {
       log.push('save')
-      if (++saves === nth) await saving.promise
+      if (++saves === nth) { await saving.promise }
     })
     const cleaning = module.cleanUp()
     await vi.waitFor(() => expect(saves).toBe(nth))

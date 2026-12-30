@@ -48,19 +48,19 @@
 
     return () => {
       registration.unregister()
-      if (!hasOpenSheet()) document.documentElement.classList.remove('sheet-open')
-      if (returnFocusTo?.isConnected) returnFocusTo.focus()
+      if (!hasOpenSheet()) { document.documentElement.classList.remove('sheet-open') }
+      if (returnFocusTo?.isConnected) { returnFocusTo.focus() }
     }
   })
 
   function onKeydown(event: KeyboardEvent) {
-    if (!isTopSheet(sheetId)) return
+    if (!isTopSheet(sheetId)) { return }
     if (event.key === 'Escape') {
       event.preventDefault()
       onClose()
       return
     }
-    if (event.key !== 'Tab') return
+    if (event.key !== 'Tab') { return }
     const items = focusables()
     if (items.length === 0) {
       event.preventDefault()
