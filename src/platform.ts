@@ -12,7 +12,7 @@ function detectStandalone(): boolean {
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(display-mode: standalone)').matches
       : false;
-  return mq || (typeof navigator !== 'undefined' && (navigator as any).standalone === true); // iOS Safari's non-standard flag
+  return mq || (typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone === true); // iOS Safari's non-standard flag
 }
 
 export const isInstalledPwa = detectStandalone();

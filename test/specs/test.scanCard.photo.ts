@@ -119,6 +119,20 @@ describe('scanCard (photo only, scanner disabled)', () => {
     expect(deleteTemp).toHaveBeenCalledExactlyOnceWith('file:///tmp/x.jpeg')
   })
 
+  it.each([
+    ['its photo', { image: { path: '/data/files/r1/scans/card-2.jpg' } }, 'r1/scans/card-2.jpg'],
+    ['no photo', {}, undefined],
+    ['no data', undefined, undefined],
+  ])('reports a card without a table, with %s', async (_, data, imagePath) => {
+    cropCard.mockRejectedValue({ code: 'NO_TABLE', data })
+    expect(await scanCard('r1')).toStrictEqual({ status: 'no-table', imagePath })
+  })
+
+  it('reports a failure without a message as text', async () => {
+    cropCard.mockRejectedValue('crop broke')
+    expect(await scanCard('r1')).toEqual({ status: 'error', message: 'crop broke' })
+  })
+
   it('asks for permission when it is still undecided', async () => {
     camera.checkPermissions.mockResolvedValue({ camera: 'prompt' } as any)
     camera.requestPermissions.mockResolvedValue({ camera: 'granted' } as any)

@@ -24,16 +24,21 @@ async function ensurePermissions() {
   }
 }
 
+/** What the camera and scanner plugins reject with. Nothing guarantees it, so every field is optional. */
+type PluginError = { code?: string; message?: string; data?: { image?: { path?: string } } }
+
 /** True when the camera or the library picker rejected because the user backed out (not because something broke). */
-function isCameraCancel(e: any): boolean {
-  return e?.code === CameraErrorCode.TakePhotoCancelled ||
-    e?.code === CameraErrorCode.ChooseMediaCancelled ||
-    /cancel/i.test(e?.message ?? '') // older iOS rejects with only "User cancelled photos app"
+function isCameraCancel(e: unknown): boolean {
+  const error = e as PluginError | null | undefined
+  return error?.code === CameraErrorCode.TakePhotoCancelled ||
+    error?.code === CameraErrorCode.ChooseMediaCancelled ||
+    /cancel/i.test(error?.message ?? '') // older iOS rejects with only "User cancelled photos app"
 }
 
 /** True when the camera can't be used at all (access withdrawn, or no camera hardware). */
-function isCameraUnavailable(e: any): boolean {
-  return e?.code === CameraErrorCode.CameraPermissionDenied || e?.code === CameraErrorCode.NoCameraAvailable
+function isCameraUnavailable(e: unknown): boolean {
+  const error = e as PluginError | null | undefined
+  return error?.code === CameraErrorCode.CameraPermissionDenied || error?.code === CameraErrorCode.NoCameraAvailable
 }
 
 /**
@@ -144,8 +149,9 @@ export async function scanCard(id:string, source: PhotoSource = 'camera'): Promi
     }
     const result = await TimeCardScanner.captureCard({ directory: PHOTO_DIRECTORY, folder: scanFolder(id) });
     return { status: 'ok', result, imagePath: toImagePath(id, result.image.path) };
-  } catch (e: any) {
-    switch (e.code) {
+  } catch (e) {
+    const error = e as PluginError;
+    switch (error.code) {
       case 'CANCELLED':
         return { status: 'cancelled' }; // user backed out; not an error
       case 'UNAVAILABLE':
@@ -153,11 +159,11 @@ export async function scanCard(id:string, source: PhotoSource = 'camera'): Promi
       case 'BUSY':
         return { status: 'busy' };
       case 'NO_TABLE':
-        // The photo was saved; e.data.image.path / webPath point at it.
-        const path: string | undefined = e.data?.image?.path;
+        // The photo was saved; error.data.image.path / webPath point at it.
+        const path: string | undefined = error.data?.image?.path;
         return { status: 'no-table', imagePath: path ? toImagePath(id, path) : undefined };
       default:
-        return { status: 'error', message: e.message ?? String(e) };
+        return { status: 'error', message: error.message ?? String(e) };
     }
   }
 }
