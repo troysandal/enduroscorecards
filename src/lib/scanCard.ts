@@ -77,7 +77,7 @@ async function captureFromLibrary(): Promise<string | undefined> {
 
 /**
  * Gets a photo from the camera or the library, has the user crop it to the card, and saves the crop with the race's
- * scans. `cropCard` cuts from the photo file, so the crop keeps the photo's resolution up to the plugin's size limit.
+ * scans. `cropCard` cuts from the photo file, so the crop keeps the photo's resolution.
  * Nothing is read from it (no OCR) until we figure out if and how we can get table scanning working.
  *
  * Throws `{ code: 'UNAVAILABLE' }` when the camera can't be used (access denied or no camera),

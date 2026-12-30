@@ -61,12 +61,12 @@
     "@capgo/native-purchases": "^9.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
-    "timecard-scanner": "github:troysandal/timecard-scanner#v9.0.2"
+    "timecard-scanner": "github:troysandal/timecard-scanner#v9.1.0"
   },
   "allowScripts": {
     "cypress@16.4.0": true,
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
-    "github:troysandal/timecard-scanner#9591bc03084fb87f1293c4dea6fcf13fb5b12cee": true
+    "github:troysandal/timecard-scanner#a09986b600de55a9c09357c121745f89ab5e7a7e": true
   }
 }
