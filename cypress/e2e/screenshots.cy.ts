@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-// Visual-verification captures for the mobile UI restyle (docs/mobile-ui-spec.md).
+// Visual-verification captures for the mobile UI.
 // Opt-in so normal `cypress run` stays fast:
 //   npm run test:screenshots
 // Output: cypress/screenshots/screenshots.cy.ts/<name>.png (git-ignored)

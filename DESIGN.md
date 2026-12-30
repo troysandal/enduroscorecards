@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Rules for the mobile UI. Values (colors, sizes, radii) live in `src/app.css` and are never repeated here; this file names tokens and states when to use them. Background and plan: `docs/mobile-ui-spec.md`.
+Rules for the mobile UI. Values (colors, sizes, radii) live in `src/app.css` and are never repeated here; this file names tokens and states when to use them.
 
 ## Principles
 - Phones first (95% of use); tablets must work and render fine.

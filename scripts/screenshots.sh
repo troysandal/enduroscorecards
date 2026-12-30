@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Visual-verification harness for the mobile UI restyle (docs/mobile-ui-spec.md, step 0).
+# Visual-verification harness for the mobile UI.
 # Builds the Capacitor app, installs it on a simulator/emulator, and captures PNGs
 # for each {theme} x {text size} combination.
 #
