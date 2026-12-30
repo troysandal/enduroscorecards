@@ -23,3 +23,15 @@ export function getRunMode(): RunMode {
   if (Capacitor.isNativePlatform()) { return 'native'; }
   return detectStandalone() ? 'pwa' : 'browser';
 }
+
+/**
+ * True in the Android app on a phone with 3 GB of memory or less. The web view reports memory rounded to a power of
+ * two, so those phones report 2 or less and 4 GB phones report 4. False when it reports nothing.
+ */
+export function isLowMemoryAndroid(): boolean {
+  if (Capacitor.getPlatform() !== 'android') {
+    return false;
+  }
+  const memory = (navigator as { deviceMemory?: unknown }).deviceMemory;
+  return typeof memory === 'number' && memory > 0 && memory <= 2;
+}

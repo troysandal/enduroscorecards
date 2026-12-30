@@ -26,6 +26,7 @@ npm run test:e2e -- --groups 3 --config baseUrl=https://localhost:5175  # 3 grou
 npx cypress run --spec cypress/e2e/home.cy.ts
 npm run test:smoke:ios     # Maestro smoke tests on a simulator (erases the app's data there)
 npm run test:smoke:android # the same on an emulator; phones are refused
+scripts/android-memory.py record NAME   # memory use of the app on a connected Android phone; leaves its data alone. See --help
 ```
 
 - Cypress `baseUrl` is `https://localhost:5173`. Run it against the dev server that's already running; don't start a second one.
@@ -43,7 +44,7 @@ npm run test:smoke:android # the same on an emulator; phones are refused
 - **Persistence (`src/db`)**: `store.ts` is the raw load/save interface, with a Capacitor `Filesystem` store (`races.json`) on native and `localStorage` on web. `database.ts` owns the schema. The file is wrapped as `{schemaVersion, data: {races, hasTipped, helpShown}}`, with `CURRENT_SCHEMA_VERSION` and a `migrations` map (v→v+1). On load, `unwrapDB` runs the migrations and revives `Date`s. `loadDB` never throws: it returns `ok`, `unreadable` (damaged, or one race in it is) or `newer` (saved by a later version), and for the last two `App.svelte` shows `RecoveryPage` and saves nothing, because a save would replace the file. `startFresh` renames the file (`races.unreadable-<time>.json`) before saving an empty one. JSON can't store `NaN`, so it is saved as `null`, and the `revive*` functions turn `null` back into `NaN` for blank number inputs. Saves run one at a time and always write everything in `Database`. When you change the stored shape, bump the version and add a migration.
 - **Unsaved edits (`src/db/draft.ts`)**: the phone can close the app without a warning while another app is in front, so `App.svelte`'s `keepDraft()` writes the open card's unsaved edits to `draft.json` whenever the app leaves the front, and before the camera opens. At launch `takeDraft` reopens the card with them, still unsaved. The draft holds the card as edited and as saved, in the database's format; it is dropped if the saved card has changed since. Save and leaving the card delete it.
 - **Tips (`src/lib/tips.svelte.ts`)**: iOS and Android only, and the only file that uses the purchase plugin. A tip is saved (`hasTipped`) before it is closed with the store.
-- **Platform (`src/platform.ts`)**: `getRunMode()` returns `native`, `pwa` or `browser`.
+- **Platform (`src/platform.ts`)**: `getRunMode()` returns `native`, `pwa` or `browser`. `isLowMemoryAndroid()` is true on Android phones with 3 GB of memory or less; only there, the camera is asked for a small thumbnail (issue #49).
 
 ## Tests
 

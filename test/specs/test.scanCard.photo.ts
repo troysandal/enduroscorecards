@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Scanner flag off: scanCard takes a photo and has the user crop it instead of running OCR.
 vi.mock('../../src/lib/env', () => ({ config: { enableScanner: false } }))
@@ -17,6 +19,7 @@ vi.mock('../../src/lib/photos', async (orig) => ({
   deleteTempPhoto: vi.fn(),
 }))
 
+import { Capacitor } from '@capacitor/core'
 import { Camera, CameraErrorCode, MediaTypeSelection } from '@capacitor/camera'
 import { TimeCardScanner } from 'timecard-scanner'
 import { PHOTO_DIRECTORY, deleteTempPhoto } from '../../src/lib/photos'
@@ -46,6 +49,50 @@ describe('scanCard (photo only, scanner disabled)', () => {
   it('takes the photo at full quality without the camera library editor, which shrinks it', async () => {
     await scanCard('r1')
     expect(camera.takePhoto).toHaveBeenCalledWith({ quality: 100, editable: 'no', correctOrientation: true })
+  })
+
+  describe('on a phone with little memory (issue #49)', () => {
+    const usualOptions = { quality: 100, editable: 'no', correctOrientation: true }
+
+    function phone(platform: string, reported: { deviceMemory?: unknown }) {
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform)
+      vi.stubGlobal('navigator', reported)
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+    })
+
+    it.each([0.5, 1, 2])('asks Android for a small thumbnail when it reports %s GB', async (memory) => {
+      phone('android', { deviceMemory: memory })
+      await scanCard('r1')
+      expect(camera.takePhoto).toHaveBeenCalledExactlyOnceWith({ ...usualOptions, targetWidth: 512, targetHeight: 512 })
+    })
+
+    it.each([
+      ['android', { deviceMemory: 4 }],
+      ['android', { deviceMemory: 8 }],
+      ['android', { deviceMemory: null }],
+      ['android', { deviceMemory: 0 }],
+      ['android', { deviceMemory: NaN }],
+      ['android', {}],
+      ['ios', { deviceMemory: 2 }],
+      ['ios', {}],
+      ['web', { deviceMemory: 2 }],
+    ])('changes nothing on %s reporting %o', async (platform, reported) => {
+      phone(platform, reported)
+      await scanCard('r1')
+      // Strict: an extra option fails even when it is undefined.
+      expect(camera.takePhoto.mock.calls).toStrictEqual([[usualOptions]])
+    })
+
+    it('uses the camera plugin version whose size option was checked to leave the photo alone', () => {
+      const plugin = resolve(import.meta.dirname, '../../node_modules/@capacitor/camera/package.json')
+      const { version } = JSON.parse(readFileSync(plugin, 'utf8'))
+      expect(version, 'The camera plugin changed. On an Android phone with 3 GB of memory or less, check that a new photo '
+        + 'still has the full size of the camera, then update the version here and in the comment on SMALL_THUMBNAIL.').toBe('9.0.1')
+    })
   })
 
   it('keeps the full-size photo until the crop is finished, then deletes it', async () => {
