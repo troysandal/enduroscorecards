@@ -9,7 +9,7 @@
   import { CheckpointTypes, riderMinuteNumber } from './models/timekeeper'
   import { TimeKeeperEnduro as EnduroTK, SprintEnduro as EnduroSP } from './models/race'
   import { onMount } from 'svelte'
-  import { loadDB, saveDB, startFresh, type Database, type LoadProblem } from './db/database'
+  import { loadDB, readHelpShown, saveDB, startFresh, type Database, type LoadProblem } from './db/database'
   import { installAndroidBackButton } from './lib/backButton'
   import { initMail } from './lib/mail.svelte'
   import { initTips, tips } from './lib/tips.svelte'
@@ -32,6 +32,8 @@
   let showWelcome = $state(false)
   /** The help sheet is open, for this type of card. Leaving the card closes it. */
   let helpFor = $state<RaceType | null>(null)
+  /** The card types whose help has opened by itself. Set once the database is read. */
+  let helpShown = readHelpShown()
   let editingItem = $derived(items.find((i) => i.id === editingId))
   let isLoading = $state(true);
   /** Why the database can't be used. Nothing is saved while this is set, or it would be replaced. */
@@ -152,6 +154,7 @@
   /** Shows the app. Runs once: from here on there is a database that may be saved. */
   const openDatabase = (db: Database, firstLaunch: boolean) => {
     items = db.races
+    helpShown = db.helpShown
     initTips(db.hasTipped, save)
     const hashId = location.hash.match(/^#\/edit\/(.+)$/)?.[1]
     history.replaceState({ page: 'home' }, '', '#/')
@@ -168,7 +171,7 @@
   }
 
   const save = async () => {
-    await saveDB({races: items, hasTipped: tips.hasTipped})
+    await saveDB({races: items, hasTipped: tips.hasTipped, helpShown})
   }
   const newTimeKeeper = (): EnduroTK => {
     const result = new EnduroTK(1)
@@ -218,6 +221,17 @@
       showEdit(newItem.id)
       showTypePicker = false
     })
+    showFirstHelp(newItem)
+  }
+
+  /** Opens the help by itself on the first new card of a type, if that card is still open. */
+  const showFirstHelp = ({ id, raceType }: Race) => {
+    // Back during the slide changes the history entry at once, but editingId only when Home shows.
+    if (helpShown[raceType] || editingId !== id || history.state?.id !== id) return
+    helpFor = raceType
+    helpShown[raceType] = true
+    // If this fails, the worst is that the help opens once more.
+    save().catch((error) => console.warn('could not save that the help was shown', error))
   }
 
   const pageForType = (type: RaceType) => {

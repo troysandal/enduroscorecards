@@ -57,6 +57,7 @@ describe('Example races', () => {
 
       expect(firstLaunch).toBe(true)
       expect(db.hasTipped).toBe(false)
+      expect(db.helpShown).toEqual({ time_keeper: false, sprint: false })
       expect(races).toHaveLength(3)
       expect(races[0]!.createdAt).toBeInstanceOf(Date)
       expect(store.save).toHaveBeenCalledOnce()
@@ -125,9 +126,9 @@ describe('Example races', () => {
     })
 
     it('sets the old database aside before saving an empty one', async () => {
-      expect(await startFresh()).toEqual({ races: [], hasTipped: false })
+      expect(await startFresh()).toEqual({ races: [], hasTipped: false, helpShown: { time_keeper: false, sprint: false } })
 
-      expect(store.save).toHaveBeenCalledExactlyOnceWith({ schemaVersion: 8, data: { races: [], hasTipped: false } })
+      expect(store.save).toHaveBeenCalledExactlyOnceWith({ schemaVersion: 9, data: { races: [], hasTipped: false, helpShown: { time_keeper: false, sprint: false } } })
       expect(vi.mocked(store.setAside).mock.invocationCallOrder[0]!)
         .toBeLessThan(vi.mocked(store.save).mock.invocationCallOrder[0]!)
     })
@@ -143,7 +144,7 @@ describe('Example races', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
       vi.mocked(store.save).mockRejectedValue(new Error('disk full'))
 
-      expect(await startFresh()).toEqual({ races: [], hasTipped: false })
+      expect(await startFresh()).toEqual({ races: [], hasTipped: false, helpShown: { time_keeper: false, sprint: false } })
     })
   })
 })

@@ -1,8 +1,8 @@
 /// <reference types="cypress" />
 
-// Help for the open score card, from the Edit page's ≡ menu.
+// Help for the open score card: from the Edit page's ≡ menu, and by itself on the first new card of a type.
 
-import { expectClean, expectDirty, openHeaderMenu, rows, seedRace, visitHome } from './app_util'
+import { addRace, DB_KEY, expectClean, expectDirty, openHeaderMenu, rows, seedRace, visitHome } from './app_util'
 
 const TK = seedRace('tk', 'Cowbell', 'time_keeper', '2026-11-06T17:00:00.000Z')
 const SPRINT = seedRace('sp', 'Sprinter', 'sprint', '2026-11-05T17:00:00.000Z')
@@ -102,5 +102,103 @@ describe('Help', () => {
     })
     cy.getBySel('race-name-input').should('have.value', 'Sprinter')
     cy.getBySel('help').should('not.exist')
+  })
+})
+
+describe('Help on the first card', () => {
+  const NOT_SHOWN = { time_keeper: false, sprint: false }
+  const visitNew = () => visitHome([], '#', false, NOT_SHOWN)
+
+  const expectHelp = (title: string) => {
+    cy.getBySel('help').should('be.visible')
+    cy.get('#help-title').should('have.text', title)
+  }
+  /** Add a card and check that the help stays closed. It would open when the slide ends. */
+  const addWithoutHelp = (type: 'time_keeper' | 'sprint') => {
+    addRace(type)
+    cy.getBySel('race-name-input').should('be.visible')
+    cy.get('html').should('not.have.attr', 'data-nav')
+    cy.wait(100)
+    cy.getBySel('help').should('not.exist')
+  }
+  const goHome = () => {
+    cy.getBySel('back-button').click()
+    cy.getBySel('add-enduro').should('be.visible')
+    cy.get('html').should('not.have.attr', 'data-nav')
+  }
+
+  it('opens once for each type, also after a reload', () => {
+    visitNew()
+    addRace('time_keeper')
+    expectHelp('Time Keeper Help')
+    cy.getBySel('help-done').click()
+    cy.getBySel('help').should('not.exist')
+    expectClean()
+    goHome()
+    addWithoutHelp('time_keeper')
+    goHome()
+
+    addRace('sprint')
+    expectHelp('Sprint Help')
+    cy.getBySel('help-done').click()
+    goHome()
+    cy.reload()
+    addWithoutHelp('sprint')
+    goHome()
+    addWithoutHelp('time_keeper')
+  })
+
+  it('opens when the only cards are the examples', () => {
+    cy.visit('about:blank')
+    cy.visit('/#', { onBeforeLoad: (win) => win.localStorage.clear() })
+    cy.getBySel('welcome-continue').click()
+    rows().should('have.length', 3)
+    addRace('time_keeper')
+    expectHelp('Time Keeper Help')
+  })
+
+  it('opens for someone who updates and has cards already', () => {
+    cy.visit('about:blank')
+    cy.visit('/#', {
+      onBeforeLoad: (win) =>
+        win.localStorage.setItem(DB_KEY, JSON.stringify({ schemaVersion: 8, data: { races: [TK, SPRINT], hasTipped: false } })),
+    })
+    addRace('sprint')
+    expectHelp('Sprint Help')
+  })
+
+  it('still opens by itself after it was opened from the menu', () => {
+    visitHome([TK], '#', false, NOT_SHOWN)
+    rows().first().find('[data-cy=race-edit]').click()
+    openHelp()
+    cy.getBySel('help-done').click()
+    goHome()
+    addRace('time_keeper')
+    expectHelp('Time Keeper Help')
+  })
+
+  it('does not flash when Back is pressed during the slide, and opens on the next card', () => {
+    visitNew()
+    cy.getBySel('add-enduro').click()
+    cy.getBySel('add-time-keeper').then(async ($add) => {
+      const doc = $add[0]!.ownerDocument
+      const win = doc.defaultView!
+      let flashed = false
+      const observer = new win.MutationObserver(() => { flashed ||= !!doc.querySelector('[data-cy=help]') })
+      const appears = async (sel: string) => {
+        while (!doc.querySelector(`[data-cy=${sel}]`)) await new Promise((next) => setTimeout(next, 5))
+      }
+      observer.observe(doc.body, { childList: true, subtree: true })
+      $add[0]!.click()
+      await appears('race-name-input')
+      expect(doc.documentElement.dataset.nav, 'still sliding').to.eq('push')
+      win.history.back()
+      await appears('race-list')
+      await new Promise((next) => setTimeout(next, 500))
+      observer.disconnect()
+      expect(flashed, 'the help showed').to.eq(false)
+    })
+    addRace('time_keeper')
+    expectHelp('Time Keeper Help')
   })
 })

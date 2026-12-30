@@ -3,6 +3,8 @@ import { saveDB, serializeForExport, unwrapDB } from '../../src/db/database'
 import { store } from '../../src/db/store'
 import type { Race } from '../../src/models/race'
 
+const NO_HELP_SHOWN = { time_keeper: false, sprint: false }
+
 describe('Database', () => {
   it('throws error for missing schemaVersion', () => {
     const db = {
@@ -83,10 +85,10 @@ describe('Database', () => {
     expect(loaded.data.races[0].timeCard.checkpoints[0].minute).to.be.NaN
   })
 
-  it('exports only the races, and loads them back as not tipped', () => {
+  it('exports only the races, and loads them back as not tipped, with no help shown', () => {
     const exported = JSON.parse(serializeForExport([]))
     expect(exported.data).toEqual({ races: [] })
-    expect((unwrapDB(exported) as any).data.hasTipped).toBe(false)
+    expect((unwrapDB(exported) as any).data).toEqual({ races: [], hasTipped: false, helpShown: NO_HELP_SHOWN })
   })
 
   describe('saving', () => {
@@ -99,8 +101,8 @@ describe('Database', () => {
         .mockImplementationOnce(() => { log.push('first'); return new Promise((_, reject) => { failFirst = reject }) })
         .mockImplementationOnce(async (db: any) => { log.push(`second ${db.data.hasTipped}`) })
 
-      const first = saveDB({ races: [], hasTipped: false })
-      const second = saveDB({ races: [], hasTipped: true })
+      const first = saveDB({ races: [], hasTipped: false, helpShown: NO_HELP_SHOWN })
+      const second = saveDB({ races: [], hasTipped: true, helpShown: NO_HELP_SHOWN })
       await vi.waitFor(() => expect(log).toEqual(['first']))
       failFirst(new Error('disk full'))
 
@@ -133,6 +135,7 @@ describe('Database', () => {
       };
       const expectedDb = {
         hasTipped: false,
+        helpShown: NO_HELP_SHOWN,
         races: [
           {
             raceType: 'time_keeper',
@@ -178,6 +181,7 @@ describe('Database', () => {
 
       const expectedDb = {
         hasTipped: false,
+        helpShown: NO_HELP_SHOWN,
         races: [
           {
             raceType: 'time_keeper',
@@ -212,7 +216,7 @@ describe('Database', () => {
         }
       }
       const db = unwrapDB(oldDb) as any
-      expect(db.schemaVersion).toBe(8)
+      expect(db.schemaVersion).toBe(9)
       expect(db.data.races.map((r: any) => r.raceDate)).toEqual([null, null])
     })
 
@@ -242,13 +246,32 @@ describe('Database', () => {
     it('v5 -> v6 gives sprints a blank rider minute', () => {
       const sprint = { raceType: 'sprint', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { tests: [] } }
       const db = unwrapDB({ schemaVersion: 5, data: { races: [sprint, sprint] } }) as any
-      expect(db.schemaVersion).toBe(8)
+      expect(db.schemaVersion).toBe(9)
       expect(db.data.races.map((r: any) => r.timeCard.riderMinute)).toEqual(['', ''])
     })
 
     it('v6 -> v7 adds hasTipped, and v7 keeps it', () => {
-      expect((unwrapDB({ schemaVersion: 6, data: { races: [] } }) as any).data).toEqual({ races: [], hasTipped: false })
+      expect((unwrapDB({ schemaVersion: 6, data: { races: [] } }) as any).data).toEqual({ races: [], hasTipped: false, helpShown: NO_HELP_SHOWN })
       expect((unwrapDB({ schemaVersion: 7, data: { races: [], hasTipped: true } }) as any).data.hasTipped).toBe(true)
+    })
+
+    it('v8 -> v9 adds helpShown, and v9 keeps it', () => {
+      const v8 = unwrapDB({ schemaVersion: 8, data: { races: [], hasTipped: true } }) as any
+      expect(v8.schemaVersion).toBe(9)
+      expect(v8.data).toEqual({ races: [], hasTipped: true, helpShown: NO_HELP_SHOWN })
+
+      const helpShown = { time_keeper: true, sprint: false }
+      expect((unwrapDB({ schemaVersion: 9, data: { races: [], hasTipped: false, helpShown } }) as any).data.helpShown).toEqual(helpShown)
+    })
+
+    it.each([
+      ['missing', undefined, NO_HELP_SHOWN],
+      ['null', null, NO_HELP_SHOWN],
+      ['partial', { sprint: true }, { time_keeper: false, sprint: true }],
+      ['not a boolean', { time_keeper: 'yes', sprint: 1 }, NO_HELP_SHOWN],
+    ])('v9 repairs a helpShown that is %s', (_, helpShown, expected) => {
+      const db = unwrapDB({ schemaVersion: 9, data: { races: [], hasTipped: false, helpShown } }) as any
+      expect(db.data.helpShown).toEqual(expected)
     })
 
     it('v7 -> v8 converts nothing: a Known at the end stays a Known', () => {
@@ -256,7 +279,7 @@ describe('Database', () => {
         schemaVersion: 7,
         data: { races: [{ raceType: 'time_keeper', name: 'A', createdAt: '2026-11-06T17:12:57.128Z', raceDate: null, timeCard: { riderMinute: '17', format: 'AMA', checkpoints: [{ type: 'secret', minute: 18, seconds: 0, drop: false }, { type: 'known', minute: 12, seconds: 0, drop: false }] } }] }
       }) as any
-      expect(db.schemaVersion).toBe(8)
+      expect(db.schemaVersion).toBe(9)
       expect(db.data.races[0].timeCard.checkpoints.map((c: any) => c.type)).toEqual(['secret', 'known'])
     })
 

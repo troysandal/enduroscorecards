@@ -1,4 +1,4 @@
-import type { Race, SprintEnduroData, TimeKeeperEnduro } from '../models/race';
+import type { Race, RaceType, SprintEnduroData, TimeKeeperEnduro } from '../models/race';
 import { CheckpointTypes } from '../models/timekeeper';
 import { store } from './store';
 import { attachExamplePhotos, exampleRaces } from './examples';
@@ -9,7 +9,15 @@ export interface Database {
   races: Race[];
   /** True once a tip was paid or restored on this phone. Never goes back to false. */
   hasTipped: boolean;
+  /** The card types whose help has opened by itself, which it does once, on the first new card. */
+  helpShown: Record<RaceType, boolean>;
 }
+
+/** `helpShown` from what was saved: anything missing or damaged counts as not shown. */
+export const readHelpShown = (saved?: any): Database['helpShown'] => ({
+  time_keeper: saved?.time_keeper === true,
+  sprint: saved?.sprint === true,
+});
 
 function reviveSprintEnduroData(sprint: SprintEnduroData) {
   sprint.riderMinute ??= ''; // also covers hand-edited or imported files, like the time keeper revive
@@ -31,7 +39,7 @@ function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
   });
 }
 
-const CURRENT_SCHEMA_VERSION = 8;
+const CURRENT_SCHEMA_VERSION = 9;
 type Migration = (data: any) => Object;
 
 const migrations: Record<number, Migration> = {
@@ -112,6 +120,12 @@ const migrations: Record<number, Migration> = {
     // Added the Finish check type. Nothing to convert: a saved Known stays a Known. The version went up
     // because older apps can't score a Finish, so they must not load a card that may have one.
     return db;
+  },
+  // Migrate v8 -> v9
+  8: (db: any) => {
+    // Added helpShown, beside races. False for everyone: people who update see the help once too.
+    if (db.data) db.data.helpShown ??= readHelpShown();
+    return db;
   }
 };
 
@@ -132,8 +146,11 @@ export function unwrapDB(db: any): Object {
 
   db.schemaVersion = CURRENT_SCHEMA_VERSION;
 
-  // A current-version export has no hasTipped (see serializeForExport), and no migration to add it
-  if (db.data) db.data.hasTipped = db.data.hasTipped === true;
+  // A current-version export has neither of these (see serializeForExport), and no migration to add them
+  if (db.data) {
+    db.data.hasTipped = db.data.hasTipped === true;
+    db.data.helpShown = readHelpShown(db.data.helpShown);
+  }
 
   // Revive races (Dates, NaN)
   const races = db?.data?.races;
@@ -160,7 +177,7 @@ function wrapDB(db: Database) {
 
 /**
  * `races` as the text the database file would hold, so it can be pasted back in through `unwrapDB`.
- * Only the races: whether someone has tipped is not ours to mail around.
+ * Only the races: whether someone has tipped is not ours to mail around, and the rest is no use to anyone.
  */
 export function serializeForExport(races: Race[]): string {
   return JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, data: { races } });
@@ -201,7 +218,7 @@ export async function loadDB(): Promise<LoadedDB> {
  */
 export async function startFresh(): Promise<Database> {
   await store.setAside();
-  const db: Database = { races: [], hasTipped: false };
+  const db: Database = { races: [], hasTipped: false, helpShown: readHelpShown() };
   try {
     // So that the next launch is not taken for a first one
     await saveDB(db);
@@ -215,7 +232,7 @@ export async function startFresh(): Promise<Database> {
 async function seedDB(): Promise<Database> {
   const races = exampleRaces();
   await attachExamplePhotos(races);
-  const db: Database = { races, hasTipped: false };
+  const db: Database = { races, hasTipped: false, helpShown: readHelpShown() };
   try {
     await saveDB(db);
   } catch (e) {
