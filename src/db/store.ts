@@ -7,7 +7,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { copyToCache } from '../lib/share/cacheFile';
 
-type ScoreCardDb = Object
+type ScoreCardDb = object
 
 export interface ScoreCardStore {
   /** False only when we know nothing has been saved. load() also returns null for an unreadable database. */

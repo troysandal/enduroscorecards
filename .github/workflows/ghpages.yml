@@ -25,6 +25,15 @@ jobs:
     - name: Install
       run: npm install
 
+    - name: Lint
+      run: npm run lint
+
+    # compile doesn't cover cypress/, which has its own tsconfig
+    - name: Type check
+      run: |
+        npm run compile
+        npx tsc --noEmit -p cypress/tsconfig.json
+
     - name: Unit tests
       run: npm run test
 

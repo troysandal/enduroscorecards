@@ -183,8 +183,8 @@
   // which can leave the tapped input out of view: put it back. Again on each resize while
   // the keyboard is up, because the web view settles in steps.
   $effect(() => {
-    keyboardState.open
-    tick().then(() => keepFocusedVisible())
+    void keyboardState.open // read so that the effect runs again when it changes
+    void tick().then(() => keepFocusedVisible())
   })
   $effect(() => {
     if (!keyboardState.open) return

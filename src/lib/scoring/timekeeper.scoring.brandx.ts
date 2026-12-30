@@ -244,7 +244,7 @@ export class EmergencyScoring extends TimedScoring {
     }
 
     emergencyPoints(riderMinute: number): number {
-        if (this.check.minute == riderMinute) {
+        if (this.check.minute === riderMinute) {
             return Math.abs(this.check.seconds - 30)
         } else if (this.check.minute > riderMinute) {
             return 30 + this.check.seconds + 60 * (this.check.minute - riderMinute - 1)

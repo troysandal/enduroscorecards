@@ -13,11 +13,11 @@ export function handleBackButton(canGoBack: boolean): void {
   if (canGoBack || history.state?.page === 'edit') {
     history.back()
   } else {
-    CapApp.exitApp()
+    void CapApp.exitApp()
   }
 }
 
 export function installAndroidBackButton() {
   if (Capacitor.getPlatform() !== 'android') return
-  CapApp.addListener('backButton', ({ canGoBack }) => handleBackButton(canGoBack))
+  void CapApp.addListener('backButton', ({ canGoBack }) => handleBackButton(canGoBack))
 }

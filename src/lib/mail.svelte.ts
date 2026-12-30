@@ -22,5 +22,5 @@ async function refresh(): Promise<void> {
 export function initMail(): void {
   if (!Capacitor.isNativePlatform()) return
   void refresh()
-  void CapApp.addListener('resume', refresh)
+  void CapApp.addListener('resume', () => { void refresh() })
 }

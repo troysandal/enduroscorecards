@@ -43,7 +43,7 @@
     // Advance only while the person is typing in that field. Leaving it with one digit pads it to two
     // ('7' -> '07' on blur); that must not pull focus to the next field, or Done would reopen the keyboard.
     function nextInput(field: number, strValue: string, ref: HTMLInputElement | undefined, onNext: () => void) {
-        if (ref && document.activeElement === ref && !isNaN(field) && (strValue.length == 2)) {
+        if (ref && document.activeElement === ref && !isNaN(field) && (strValue.length === 2)) {
             onNext();
         }
     }
