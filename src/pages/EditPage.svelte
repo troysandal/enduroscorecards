@@ -34,10 +34,11 @@
     onBack: () => void;
     /** Delete this card: confirms, then leaves the page. */
     onDelete: (id: string, name: string) => void;
+    onHelp: () => void;
     isDirty?: boolean;
   }
 
-  let { race: initialRace, onSave, onBack, onDelete, isDirty = $bindable(false) }: Props = $props();
+  let { race: initialRace, onSave, onBack, onDelete, onHelp, isDirty = $bindable(false) }: Props = $props();
   let viewModel = $derived(createViewModel(initialRace));
   // The photo viewer and scan flow live here, not in the keypad's bar: opening the viewer closes the
   // keypad, and the viewer must outlive it. The bar's Photo button and the header menu call it.
@@ -200,6 +201,7 @@
     onPhoto={() => photo?.showOrTake()}
     onShare={() => withCardImage(share)}
     onPreview={() => withCardImage((card) => { preview = card })}
+    {onHelp}
     onFeedback={sendFeedback}
     onReset={() => resetCard(viewModel)}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}

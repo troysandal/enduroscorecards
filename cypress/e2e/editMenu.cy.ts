@@ -24,7 +24,7 @@ describe('Edit menu', () => {
     openMenu()
     cy.get('[data-cy=edit-menu] > *')
       .then(($els) => [...$els].map((el) => (el.getAttribute('role') === 'separator' ? '---' : el.textContent!.trim())))
-      .should('deep.equal', ['Share', 'Preview', '---', 'Reset Card', 'Delete Card', '---', 'Feedback'])
+      .should('deep.equal', ['Share', 'Preview', '---', 'Reset Card', 'Delete Card', '---', 'Help', 'Feedback'])
     cy.focused().should('not.exist')
   })
 

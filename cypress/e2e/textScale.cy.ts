@@ -206,7 +206,7 @@ describe('text scaling (header menus)', () => {
 
   const cases = [
     ['home-menu', '#', 2],
-    ['edit-menu', '#/edit/tk1', 6], // Photo too: the tallest this menu gets
+    ['edit-menu', '#/edit/tk1', 7], // Photo too: the tallest this menu gets
   ] as const
   for (const [menu, hash, count] of cases) {
     for (const scale of [MIN_SCALE, 1, MAX_SCALE]) {

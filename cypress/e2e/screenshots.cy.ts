@@ -110,6 +110,24 @@ const enabled = Boolean(Cypress.expose('SCREENSHOTS'))
         })
 
         for (const [name, scale] of [['', 1], ['-maxtext', MAX_TEXT_SCALE]] as const) {
+          for (const race of races) {
+            it(`help, ${race.raceType}${name}`, () => {
+              visitHome(races, `#/edit/${race.id}`)
+              cy.document().then((doc) => {
+                doc.documentElement.style.fontSize = `${16 * scale}px`
+              })
+              openHeaderMenu('edit-menu')
+              cy.getBySel('menu-help').click()
+              cy.getBySel('edit-menu').should('not.exist')
+              cy.getBySel('help').should('be.visible')
+              cy.screenshot(`help-${race.id}${name}-${vp.name}-${scheme}`, { capture: 'viewport' })
+              cy.getBySel('help-item').last().scrollIntoView()
+              cy.screenshot(`help-${race.id}-end${name}-${vp.name}-${scheme}`, { capture: 'viewport' })
+            })
+          }
+        }
+
+        for (const [name, scale] of [['', 1], ['-maxtext', MAX_TEXT_SCALE]] as const) {
           it(`header menus${name}`, () => {
             const setScale = () =>
               cy.document().then((doc) => {
