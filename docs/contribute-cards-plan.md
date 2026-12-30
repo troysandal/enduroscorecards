@@ -46,7 +46,7 @@ over the old Android limit.
       95, and decode only the cropped area on Android to save memory. Card reading keeps its limits.
       *Test:* crop a photo over 4096 pixels on Android and over 6000 on iOS, and compare pixel sizes. Watch memory on an
       older Android phone.
-- [ ] **3. Release.** Photos take more space on the phone; check that the viewer and sharing still feel quick.
+- [ ] **3. Release.** Photos take more space on the phone; check that the photo viewer still feels quick.
 
 **Rotate and Flip are gone.** The camera library's crop screens had Rotate (Android also Flip); `cropCard` has neither.
 Troy decided on 2026-12-30 to ship without them. A sideways photo must be retaken or fixed in the phone's photo app.
