@@ -5,6 +5,7 @@
   import TimeKeeperEnduro from "../components/TimeKeeperEnduro.svelte"
   import SprintEnduro from "../components/SprintEnduro.svelte"
   import ScoreCardPhoto from "../components/ScoreCardPhoto.svelte"
+  import SidePhoto from "../components/SidePhoto.svelte"
   import NumberPad from "../components/NumberPad.svelte"
   import KeypadBar from "../components/KeypadBar.svelte"
   import TimeKeeperFooter from "../components/TimeKeeperFooter.svelte"
@@ -24,6 +25,8 @@
   import { type Race } from "../models/race"
   import { createViewModel } from "../viewModels/viewModels.svelte"
   import { keyboardState } from "../lib/keyboardState.svelte"
+  import { MediaQuery } from "svelte/reactivity"
+  import { numberPadShowing, WIDE_QUERY } from "../lib/numberPad.svelte"
   import { keepFocusedVisible } from "../lib/keepFocusedVisible"
   import { onDestroy, tick } from "svelte"
   import { config } from "../lib/env"
@@ -50,6 +53,8 @@
   $effect(() => {
     isDirty = viewModel.isDirty
   })
+
+  const wide = new MediaQuery(WIDE_QUERY)
 
   function handleSave() {
     viewModel.save(onSave)
@@ -191,7 +196,9 @@
 
 <svelte:document onfocusin={(e) => (listFocused = !!listSection?.contains(e.target as Node))} />
 
-<div class="h-app flex flex-col bg-background max-w-2xl w-full mx-auto overflow-hidden short:overflow-y-auto safe-x">
+<div class="h-app flex flex-col bg-background max-w-[max(42rem,672px)] wide:max-w-none w-full mx-auto overflow-hidden short:overflow-y-auto safe-x
+    wide:grid wide:overflow-hidden wide:grid-cols-[calc(50vw-var(--safe-left))_minmax(0,1fr)] wide:grid-rows-[auto_auto_auto_minmax(0,1fr)]">
+  <div class="shrink-0 wide:col-span-2 wide:row-start-1">
   <SafeAreaTop color="var(--header)" />
   <EditHeader
     {viewModel}
@@ -206,13 +213,15 @@
     onReset={() => resetCard(viewModel)}
     onDelete={() => onDelete(viewModel.race.id, viewModel.race.name)}
   />
-  <div class="shrink-0" class:hidden={hideDetails} data-cy="race-details-wrap">
+  </div>
+  <div class="shrink-0 wide:col-start-2 wide:row-start-3" class:hidden={hideDetails} data-cy="race-details-wrap">
     <RaceDetails bind:race={viewModel.race} />
   </div>
 
   <section
     bind:this={listSection}
-    class="flex-1 overflow-hidden border-b border-border bg-card short:flex-none short:h-96"
+    class="flex-1 overflow-hidden border-b border-border bg-card short:flex-none short:h-96
+      wide:h-auto wide:col-start-1 wide:row-start-2 wide:row-span-3 wide:border-b-0 wide:border-r wide:pb-(--safe-bottom)"
   >
     {#if viewModel.kind === "time_keeper"}
       <TimeKeeperEnduro bind:viewModel={viewModel} />
@@ -222,17 +231,31 @@
   </section>
 
   <section
-    class="safe-bottom shrink-0 bg-card border-t-2 border-foreground/10 px-4 pt-4"
+    class="{wide.current ? '' : 'safe-bottom'} shrink-0 bg-card border-t-2 border-foreground/10 px-4 pt-4
+      wide:col-start-2 wide:row-start-2 wide:border-t-0 wide:border-b wide:pt-2 wide:pb-2"
     class:hidden={hideSummary}
     data-cy="summary"
   >
-    <p class="hidden md:block text-xs text-muted-foreground uppercase tracking-wider mb-3 font-600">Summary</p>
+    <p class="hidden md:block wide:hidden text-xs text-muted-foreground uppercase tracking-wider mb-3 font-600">Summary</p>
     {#if viewModel.kind === "time_keeper"}
       <TimeKeeperFooter {viewModel} />
     {:else if viewModel.kind === "sprint"}
       <SprintFooter {viewModel} />
     {/if}
   </section>
+
+  <!-- Two panes only: the card's photo fills the keypad's place, to check the rows against. Hidden, not
+       removed, while a keyboard is up, so the photo doesn't load again. -->
+  {#if wide.current}
+    <div class="col-start-2 row-start-4 min-h-0" class:hidden={numberPadShowing() || keyboardState.open}>
+      <SidePhoto
+        imagePath={viewModel.race.imagePath}
+        canAdd={!!photo?.canScan()}
+        onView={() => photo?.showOrTake()}
+        onAdd={() => photo?.add()}
+      />
+    </div>
+  {/if}
 </div>
 
 <ScoreCardPhoto bind:this={photo} {viewModel} />

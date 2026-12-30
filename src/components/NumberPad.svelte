@@ -16,7 +16,7 @@
     // or shrink with the OS text size (DESIGN.md "Text scaling" lists this exception). 52px keys
     // stay above the 44pt tap target at every text size.
     import type { Snippet } from 'svelte'
-    import { numberPad, numberPadShowing, press, reportKeypadHeight, type PadKey } from '../lib/numberPad.svelte'
+    import { numberPad, numberPadShowing, press, reportKeypadHeight, WIDE_QUERY, type PadKey } from '../lib/numberPad.svelte'
     import { setCustomKeyboardHeight } from '../lib/keyboardState.svelte'
     import upSvg from '../assets/keypad-up.svg?raw'
     import downSvg from '../assets/keypad-down.svg?raw'
@@ -71,7 +71,9 @@
 
     // Report our height so the page lays out above the keypad, as it does for the OS keyboard.
     function measure(el: HTMLElement) {
-        const report = () => reportKeypadHeight(Math.round(el.getBoundingClientRect().height))
+        // In two panes the keypad sits beside the rows and covers nothing.
+        const beside = window.matchMedia?.(WIDE_QUERY)
+        const report = () => reportKeypadHeight(beside?.matches ? 0 : Math.round(el.getBoundingClientRect().height))
         const ro = new ResizeObserver(report)
         ro.observe(el)
         report()
@@ -95,7 +97,7 @@
         aria-label="Number keypad"
         onpointerdown={keepFocus}
         onmousedown={keepFocus}
-        class="fixed inset-x-0 bottom-0 z-40 bg-keypad-tray safe-x pb-(--safe-bottom)">
+        class="fixed inset-x-0 bottom-0 z-40 wide:left-1/2 wide:[--safe-left:0px] bg-keypad-tray safe-x pb-(--safe-bottom)">
         <div class="mx-auto flex max-w-[560px] flex-col gap-[6px] p-[6px]">
         {@render children?.()}
         <div class="grid grid-cols-4 gap-[6px]">

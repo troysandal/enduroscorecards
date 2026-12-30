@@ -118,6 +118,8 @@ export type ScanOutcome =
   | { status: 'error'; message: string };
 
 export async function canScan(): Promise<boolean> {
+  // The browser can't add photos, so Cypress sets this before the page loads. Dev server only.
+  if (import.meta.env.DEV && (globalThis as { __canAddPhoto?: boolean }).__canAddPhoto) return true
   if (config.enableScanner) {
     return (await TimeCardScanner.isAvailable()).available;
   } else {

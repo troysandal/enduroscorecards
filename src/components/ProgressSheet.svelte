@@ -18,7 +18,7 @@
 </script>
 
 <Sheet {title} labelledBy={titleId} {dataCy} onClose={onCancel}>
-  <div class="px-4 pt-4 pb-1 md:px-6 flex items-center gap-3">
+  <div class="px-4 pt-4 pb-1 dialog:px-6 flex items-center gap-3">
     <div
       class="h-6 w-6 shrink-0 animate-spin rounded-full border-2 border-border border-t-primary motion-reduce:animate-none"
       aria-hidden="true"
@@ -28,7 +28,7 @@
       <p class="mt-1 text-sm text-muted-foreground">{message}</p>
     </div>
   </div>
-  <div class="flex flex-col-reverse gap-2 px-4 pt-4 pb-4 md:flex-row md:justify-end md:px-6">
+  <div class="flex flex-col-reverse gap-2 px-4 pt-4 pb-4 dialog:flex-row dialog:justify-end dialog:px-6">
     <button
       type="button"
       data-cy={cancelCy}

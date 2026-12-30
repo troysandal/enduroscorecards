@@ -119,7 +119,7 @@
     data-cy="tkr"
     data-dq={dq ? '' : undefined}>
     <td class="p-0 align-middle">
-        <div class="size-touch md:size-12 flex items-center justify-center mx-auto">
+        <div class="size-touch @2xl:size-12 flex items-center justify-center mx-auto">
             <button
                 data-cy="row-flag"
                 aria-label="Check {index + 1} type: {CHECK_NAMES[check.type]}"

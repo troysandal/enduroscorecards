@@ -5,4 +5,4 @@
   let { color = 'var(--background)' } = $props()
 </script>
 
-<div data-cy="safe-area-top" class="shrink-0" style="height: var(--safe-top); background: {color}"></div>
+<div data-cy="safe-area-top" class="shrink-0 corner:hidden" style="height: var(--safe-top); background: {color}"></div>

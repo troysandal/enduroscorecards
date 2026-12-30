@@ -40,7 +40,7 @@
     data-row={index}
     data-cy="sprint-row"
     class="border-b border-border focus-within:bg-muted">
-    <td class="w-[min(6rem,calc(100vw-15.5rem))] min-w-[min(6rem,calc(100vw-15.5rem))] text-center align-middle">
+    <td class="w-[min(6rem,calc(100cqw-15.5rem))] min-w-[min(6rem,calc(100cqw-15.5rem))] text-center align-middle">
         <span class="font-display text-6xl leading-none tabular-nums">{index + 1}</span>
     </td>
     <td class="w-px py-1">

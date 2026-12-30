@@ -86,7 +86,7 @@
 
 <div
   data-cy={dataCy}
-  class="fixed inset-0 z-50 flex items-end justify-center md:items-center safe-x"
+  class="fixed inset-0 z-50 flex items-end justify-center dialog:items-center dialog:pb-(--safe-bottom) safe-x"
   style="padding-top: var(--safe-top)"
 >
   <!-- Tap outside to close. Not a tab stop: Escape and the sheet's own buttons cover the keyboard. -->
@@ -107,14 +107,14 @@
     aria-label={labelledBy ? undefined : title}
     tabindex="-1"
     class="sheet-panel relative flex w-full max-w-lg flex-col overscroll-contain outline-none shadow-xl
-           pb-(--safe-bottom) md:pb-0
-           rounded-t-xl md:w-md md:max-w-[90%] md:rounded-xl
-           {size === 'full' ? 'h-[92%] md:h-[85%] md:w-3xl md:max-w-[95%]'
-             : size === 'tall' ? 'h-[92%] md:h-auto md:max-h-[90%]' : 'max-h-[90%]'}
+           pb-(--safe-bottom) dialog:pb-0
+           rounded-t-xl dialog:w-md dialog:max-w-[90%] dialog:rounded-xl
+           {size === 'full' ? 'h-[92%] dialog:h-[85%] dialog:w-3xl dialog:max-w-[95%]'
+             : size === 'tall' ? 'h-[92%] dialog:h-auto dialog:max-h-[90%]' : 'max-h-[90%]'}
            {tone === 'dark' ? 'bg-black text-white' : 'bg-card text-card-foreground'}"
   >
     {#if size !== 'full' && tone === 'light'}
-      <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border md:hidden" aria-hidden="true"></div>
+      <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border dialog:hidden" aria-hidden="true"></div>
     {/if}
     {@render children()}
   </div>

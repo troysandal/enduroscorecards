@@ -5,7 +5,7 @@
   const totals = $derived(sprintTotals(viewModel.score.score))
 </script>
 
-<div class="flex items-center justify-end gap-2 md:gap-6 flex-wrap">
+<div class="flex items-center justify-end gap-2 md:gap-6 wide:gap-3 flex-wrap">
   <div class="mx-3 w-0px h-10 bg-border"></div>
   <div class="text-right">
     <p data-cy="score-hour" class="mono text-4xl font-500 text-foreground">{totals.hour.value}</p>

@@ -25,10 +25,10 @@
   let showTips = $state(false);
 </script>
 
-<div class="h-app flex flex-col bg-background max-w-2xl w-full mx-auto overflow-hidden safe-x">
+<div class="h-app flex flex-col bg-background max-w-[max(42rem,672px)] wide:max-w-none w-full mx-auto overflow-hidden safe-x">
   <SafeAreaTop color="var(--header)" />
 
-  <header class="shrink-0 border-b border-border bg-header px-4 pt-3 pb-5">
+  <header class="shrink-0 border-b border-border bg-header px-4 pt-3 pb-5 wide:pb-3 corner:px-[max(var(--bar-left),var(--bar-right))] corner:min-h-(--safe-top) corner:pt-(--bar-top) corner:pb-3">
     <!-- The icon is centered on the title's row; the title keeps clear of it on both sides. -->
     <div class="relative flex min-h-touch items-center justify-center">
       <!-- The container lives here, not on the header: containment would trap the menu's z-index and its fixed backdrop. -->
