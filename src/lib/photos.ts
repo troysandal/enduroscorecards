@@ -27,6 +27,32 @@ export async function deleteImage(imagePath: string | undefined): Promise<void> 
   }
 }
 
+/** A `file://` URI or a plain path as a plain path. iOS spells its folders both `/var/...` and `/private/var/...`. */
+function plainPath(pathOrUri: string): string {
+  const path = pathOrUri.startsWith('file://') ? decodeURIComponent(pathOrUri.slice('file://'.length)) : pathOrUri;
+  return path.replace(/^\/private\/var\//, '/var/');
+}
+
+/**
+ * Deletes the full-size photo the camera library handed over, once it has been cropped. A photo picked from the
+ * library can be the user's original, on both platforms, so this deletes only a file sitting directly in the folder
+ * where the camera library puts its own copies. Takes a plain path (Android) or a `file://` URI (iOS). Never throws:
+ * a photo left behind must not fail the crop.
+ */
+export async function deleteTempPhoto(pathOrUri: string): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    const directory = Capacitor.getPlatform() === 'ios' ? Directory.Temporary : Directory.Cache;
+    const path = plainPath(pathOrUri);
+    const name = path.slice(path.lastIndexOf('/') + 1);
+    if (!name || name === '.' || name === '..') return;
+    const { uri } = await Filesystem.getUri({ path: name, directory });
+    if (plainPath(uri) === path) await Filesystem.deleteFile({ path: name, directory });
+  } catch (e) {
+    console.warn('deleteTempPhoto failed', e);
+  }
+}
+
 /** Deletes every scan photo for the race except `keep`. */
 export async function pruneRaceImages(raceId: string, keep?: string): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;

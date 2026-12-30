@@ -1,6 +1,6 @@
 # Plan: contributing score cards
 
-Status: agreed 2026-12-29, on hold. Nothing is built.
+Status: Release 1 started 2026-12-30. Release 2 is agreed and on hold.
 
 Riders can give us their score card photos, with the times they typed in, so we can build and test a card reader that
 handles carbon copies. Words are defined in [`GLOSSARY.md`](../GLOSSARY.md). Why uploads have no server in between:
@@ -17,11 +17,12 @@ handles carbon copies. Words are defined in [`GLOSSARY.md`](../GLOSSARY.md). Why
 Read from source on 2026-12-29: `@capacitor/camera` 9 with `ioncamera-android` 1.0.5, `ion-ios-camera`, and
 `timecard-scanner` 9.0.2.
 
-- **Android throws resolution away.** Tapping Done on the camera library's crop screen (`editable: 'in-app'` in
-  `src/lib/scanCard.ts`) scales the photo to its size on screen, then crops that. The full-size photo is not kept.
-- **iOS keeps the resolution** when it crops, but saves at JPEG quality 90.
+- **Android threw resolution away until Release 1.** Tapping Done on the camera library's crop screen (`editable: 'in-app'`)
+  scales the photo to its size on screen, then crops that. The full-size photo is not kept.
+- **iOS keeps the resolution** when the camera library crops, but saves at JPEG quality 90.
 - **`cropCard` in `timecard-scanner`** crops the photo itself. It saves at quality 90, and on Android it halves a photo
-  until its long side is at most 4096 pixels (`ImageScanner.MAX_SIDE`).
+  until its long side is at most 4096 pixels (`ImageScanner.MAX_SIDE`). On iOS it shrinks photos to 6000 pixels
+  (`ImageLoading.maxPixelSize`), so a 48 MP photo loses detail there too.
 - **The privacy policy rules uploads out today.** It says photos stay on the device and no cloud API receives data. It is
   `src/enduroscorecards/privacy.html` in the `planettroy` repo.
 - **Card photos are not anonymous.** Riders' names and numbers are written on them.
@@ -34,12 +35,20 @@ Read from source on 2026-12-29: `@capacitor/camera` 9 with `ioncamera-android` 1
 Ship this first and on its own: every Android card cropped before it is low resolution for good. It needs no Firebase,
 privacy policy or store form changes.
 
-- [ ] **1. `timecard-scanner`: better `cropCard`.** Stop halving large photos, save at about quality 95, tag a new version.
-      *Test:* crop a photo over 4096 pixels on both platforms and compare pixel sizes. Watch memory on an older Android phone.
-- [ ] **2. App: crop with `cropCard`.** Use it for the camera and the photo library, with the camera library's editor off
-      and quality at 100. Cancelling the crop screen must behave like cancelling the camera, and temporary photos are deleted.
+The app goes first, because the installed plugin (9.0.2) already keeps a typical 12 MP photo at full size.
+
+- [ ] **1. App: crop with `cropCard`.** Use it for the camera and the photo library, with the camera library's editor off
+      and quality at 100. Cancelling the crop screen behaves like cancelling the camera. The temporary full-size photo is
+      deleted, but never the rider's original, whose path the library picker can return.
       *Test:* unit tests for each outcome; on real phones, the saved photo has the camera's resolution inside the crop.
+- [ ] **2. `timecard-scanner` 9.1.0: better `cropCard`.** Stop shrinking large photos on both platforms, save at quality
+      95, and decode only the cropped area on Android to save memory. Card reading keeps its limits.
+      *Test:* crop a photo over 4096 pixels on Android and over 6000 on iOS, and compare pixel sizes. Watch memory on an
+      older Android phone.
 - [ ] **3. Release.** Photos take more space on the phone; check that the viewer and sharing still feel quick.
+
+**Rotate and Flip are gone.** The camera library's crop screens had Rotate (Android also Flip); `cropCard` has neither.
+Troy decided on 2026-12-30 to ship without them. A sideways photo must be retaken or fixed in the phone's photo app.
 
 ## Release 2: contributing
 
