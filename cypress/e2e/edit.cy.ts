@@ -51,7 +51,7 @@ describe('Edit Page', () => {
       // Capacitor.isNativePlatform), so the browser and PWA must not offer a button that can't work.
       // With it on, canScan asks the plugin instead, so this assertion doesn't apply.
       it('is not offered in the browser', function () {
-        if (Cypress.expose('ENABLE_CARD_SCANNER')) this.skip()
+        if (Cypress.expose('ENABLE_CARD_SCANNER')) { this.skip() }
         openRace([race])
         // Reset renders right beside Scan; once it is there, canScan() (resolved in onMount) has had its turn.
         bar('reset-card').should('be.visible')

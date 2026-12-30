@@ -26,7 +26,7 @@ import { numberPad, setOsKeyboardUp } from './numberPad.svelte'
 let barVisible: boolean | null = null
 
 async function showAccessoryBar(isVisible: boolean): Promise<void> {
-  if (isVisible === barVisible) return
+  if (isVisible === barVisible) { return }
   barVisible = isVisible
   try {
     await Keyboard.setAccessoryBarVisible({ isVisible })
@@ -48,8 +48,8 @@ async function installAndroidKeyboard(): Promise<void> {
 }
 
 export async function installKeyboard(): Promise<void> {
-  if (Capacitor.getPlatform() === 'android') return installAndroidKeyboard()
-  if (Capacitor.getPlatform() !== 'ios') return
+  if (Capacitor.getPlatform() === 'android') { return installAndroidKeyboard() }
+  if (Capacitor.getPlatform() !== 'ios') { return }
   // Decided on each focus, before the OS shows anything for the new field.
   const update = () => {
     const el = document.activeElement

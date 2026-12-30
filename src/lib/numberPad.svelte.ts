@@ -66,7 +66,7 @@ let lastKeypadHeight = 0
 /** Android only (lib/keyboard.ts): the OS keyboard started to show, or finished hiding. */
 export function setOsKeyboardUp(up: boolean): void {
   osKeyboardUp = up
-  if (!up) stopWaiting()
+  if (!up) { stopWaiting() }
 }
 
 /** The keypad on screen measured itself (components/NumberPad.svelte). */
@@ -82,7 +82,7 @@ function waitForOsKeyboard(): void {
   osKeyboardTimer = setTimeout(() => setOsKeyboardUp(false), OS_KEYBOARD_TIMEOUT)
   // Lay the page out for the keypad now, so the rows don't move again when it appears. Unknown
   // until the keypad has been up once.
-  if (lastKeypadHeight > 0) setCustomKeyboardHeight(lastKeypadHeight)
+  if (lastKeypadHeight > 0) { setCustomKeyboardHeight(lastKeypadHeight) }
 }
 
 function stopWaiting(): void {
@@ -106,9 +106,12 @@ function focusField(input: HTMLInputElement): void {
  * the same way as Next: selected, and its row in view. Otherwise a plain focus, as before.
  */
 export function advanceTo(input: HTMLInputElement | undefined): void {
-  if (!input) return
-  if (numberPadShowing()) focusField(input)
-  else input.focus()
+  if (!input) { return }
+  if (numberPadShowing()) {
+    focusField(input)
+  } else {
+    input.focus()
+  }
 }
 
 /** The score card row (<tr data-row>) the keypad's field is in, or null. */
@@ -129,7 +132,7 @@ export function focusedRowIndex(): number | undefined {
 /** Focus and select the first number field of row `index` in a score card body. */
 export function focusRowField(body: Element | null, index: number): void {
   const input = body?.querySelector<HTMLInputElement>(`tr[data-row="${index}"] input[data-numpad]`)
-  if (input) focusField(input)
+  if (input) { focusField(input) }
 }
 
 /** The <tbody> of the score card rows the keypad's field is in, or null (a menu action, say). */
@@ -164,7 +167,7 @@ export async function confirmThenFocusRow(ask: () => Promise<boolean>, act: () =
   const previous = numberPad.target // read now: the dialog blurs it
   const body = focusedRows()
   if (!(await ask())) {
-    if (body && previous?.isConnected) previous.focus()
+    if (body && previous?.isConnected) { previous.focus() }
     return false
   }
   await actThenFocusRow(body, act)
@@ -177,29 +180,29 @@ export async function confirmThenFocusRow(ask: () => Promise<boolean>, act: () =
  * under our keypad, and one that is down would not come back. A tap brings up the right keyboard.
  */
 export function setNumberPadEnabled(enabled: boolean): void {
-  if (enabled === numberPad.enabled) return
+  if (enabled === numberPad.enabled) { return }
   numberPad.enabled = enabled
   const focused = document.activeElement
-  if (focused instanceof HTMLInputElement && focused.matches('[data-numpad]')) focused.blur()
+  if (focused instanceof HTMLInputElement && focused.matches('[data-numpad]')) { focused.blur() }
 }
 
 let installed = false
 
 export function installNumberPad(): void {
-  if (installed) return
+  if (installed) { return }
   installed = true
   // Svelte's `on`, not addEventListener: Chromium fires focusout while Svelte removes a focused row,
   // inside its effect, where setting state is an error. `on` runs the handler outside that context,
   // as it does for onblur.
   on(document, 'focusin', (e) => {
     const input = numberField(e.target)
-    if (input) attach(input)
+    if (input) { attach(input) }
   })
   on(document, 'focusout', (e) => {
     const input = numberField(e.target)
-    if (input) detach(input)
+    if (input) { detach(input) }
   })
-  if (typeof window.matchMedia !== 'function') return
+  if (typeof window.matchMedia !== 'function') { return }
   const mq = window.matchMedia(NUMBER_PAD_QUERY)
   setNumberPadEnabled(mq.matches)
   mq.addEventListener('change', () => setNumberPadEnabled(mq.matches))
@@ -232,7 +235,7 @@ function attach(input: HTMLInputElement): void {
   numberPad.target = input
   numberPad.allowMinus = input.hasAttribute('data-allow-minus')
   updateNeighbours(input)
-  if (numberPad.enabled && osKeyboardUp) waitForOsKeyboard()
+  if (numberPad.enabled && osKeyboardUp) { waitForOsKeyboard() }
 }
 
 /**
@@ -240,7 +243,7 @@ function attach(input: HTMLInputElement): void {
  * never flickers.
  */
 function detach(input: HTMLInputElement): void {
-  if (numberPad.target !== input) return
+  if (numberPad.target !== input) { return }
   numberPad.target = null
   if (numberPad.waitingForOsKeyboard) {
     stopWaiting()
@@ -262,7 +265,7 @@ export function releaseOnDestroy(input: HTMLInputElement): { destroy(): void } {
 function edit(input: HTMLInputElement, text: string, start: number, end: number): boolean {
   const max = input.maxLength
   const length = input.value.length - (end - start) + text.length
-  if (max >= 0 && length > max && text !== '') return false
+  if (max >= 0 && length > max && text !== '') { return false }
   input.setRangeText(text, start, end, 'end')
   input.dispatchEvent(new Event('input', { bubbles: true }))
   return true
@@ -293,36 +296,39 @@ function toggleMinus(input: HTMLInputElement): void {
 
 function backspace(input: HTMLInputElement): void {
   const [start, end] = selection(input)
-  if (start !== end) edit(input, '', start, end)
-  else if (start > 0) edit(input, '', start - 1, start)
+  if (start !== end) {
+    edit(input, '', start, end)
+  } else if (start > 0) {
+    edit(input, '', start - 1, start)
+  }
 }
 
 /** Move to another row field and select all of it, so the next key replaces the value. */
 function move(input: HTMLInputElement, step: 1 | -1): void {
   const fields = rowFields(input)
   const i = fields.indexOf(input)
-  if (i < 0) return
+  if (i < 0) { return }
   const to = fields[i + step]
-  if (to) focusField(to)
+  if (to) { focusField(to) }
 }
 
 /** A key was pressed. Every press ticks, even on a disabled key, as a system keyboard does. */
 export function press(key: PadKey): void {
   keyTap()
   const input = numberPad.target
-  if (!input) return
+  if (!input) { return }
   switch (key) {
     case 'minus':
-      if (numberPad.allowMinus) toggleMinus(input)
+      if (numberPad.allowMinus) { toggleMinus(input) }
       break
     case 'del':
       backspace(input)
       break
     case 'prev':
-      if (numberPad.canPrev) move(input, -1)
+      if (numberPad.canPrev) { move(input, -1) }
       break
     case 'next':
-      if (numberPad.canNext) move(input, 1)
+      if (numberPad.canNext) { move(input, 1) }
       break
     case 'done':
       input.blur()
@@ -333,5 +339,5 @@ export function press(key: PadKey): void {
     }
   }
   // Rows can change type (an emergency's seconds appear or go): recount.
-  if (numberPad.target) updateNeighbours(numberPad.target)
+  if (numberPad.target) { updateNeighbours(numberPad.target) }
 }

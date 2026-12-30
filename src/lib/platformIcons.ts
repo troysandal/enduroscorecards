@@ -19,7 +19,7 @@ export function iconPlatform(
   platform: string = Capacitor.getPlatform(),
   userAgent: string = typeof navigator === 'undefined' ? '' : navigator.userAgent
 ): IconPlatform {
-  if (platform === 'ios' || platform === 'android') return platform
+  if (platform === 'ios' || platform === 'android') { return platform }
   return /Android/i.test(userAgent) ? 'android' : 'ios'
 }
 

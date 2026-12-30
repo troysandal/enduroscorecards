@@ -17,7 +17,7 @@ export const ROW_NOUN = { time_keeper: 'check', sprint: 'test' } as const satisf
 let confirming = false
 
 async function unlessConfirming(action: () => Promise<unknown>): Promise<void> {
-  if (confirming) return
+  if (confirming) { return }
   confirming = true
   try {
     await action()
@@ -39,7 +39,7 @@ export function addRow(viewModel: AnyRaceViewModel): Promise<void> {
 /** Delete the row that has focus, after confirming. */
 export async function deleteFocusedRow(viewModel: AnyRaceViewModel): Promise<void> {
   const index = focusedRowIndex()
-  if (index === undefined || !canDeleteRow(viewModel)) return
+  if (index === undefined || !canDeleteRow(viewModel)) { return }
   const noun = ROW_NOUN[viewModel.kind]
   await unlessConfirming(() => confirmThenFocusRow(
     () => confirmDialog({

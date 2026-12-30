@@ -12,7 +12,7 @@ vi.mock('../../src/lib/numberPad.svelte', () => ({
   focusedRowIndex: vi.fn(),
   focusRowAfter: vi.fn(async (act: () => number) => { landedOn = act() }),
   confirmThenFocusRow: vi.fn(async (ask: () => Promise<boolean>, act: () => number) => {
-    if (await ask()) landedOn = act()
+    if (await ask()) { landedOn = act() }
   }),
 }))
 

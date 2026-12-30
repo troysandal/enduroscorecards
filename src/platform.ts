@@ -20,6 +20,6 @@ export const isInstalledPwa = detectStandalone();
 export type RunMode = 'native' | 'pwa' | 'browser';
 
 export function getRunMode(): RunMode {
-  if (Capacitor.isNativePlatform()) return 'native';
+  if (Capacitor.isNativePlatform()) { return 'native'; }
   return detectStandalone() ? 'pwa' : 'browser';
 }

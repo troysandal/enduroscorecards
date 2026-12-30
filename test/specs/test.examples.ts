@@ -10,7 +10,7 @@ vi.mock('../../src/db/store', () => ({ store: { exists: vi.fn(), load: vi.fn(), 
 /** Loads a database that is expected to be fine. */
 async function loadOk() {
   const loaded: LoadedDB = await loadDB()
-  if (loaded.status !== 'ok') throw new Error(`the database is ${loaded.status}`)
+  if (loaded.status !== 'ok') { throw new Error(`the database is ${loaded.status}`) }
   return loaded
 }
 

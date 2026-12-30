@@ -46,7 +46,7 @@ function showSheet(dialog: Omit<PendingDialog, 'resolve'>): Promise<boolean> {
 /** Called by the sheet's buttons, Escape, a tap outside, and Android Back (all mean "no"). */
 export function answerDialog(accepted: boolean): void {
   const current = dialogState.current
-  if (!current) return
+  if (!current) { return }
   dialogState.current = null
   current.resolve(accepted)
 }

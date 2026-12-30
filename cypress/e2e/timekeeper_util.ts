@@ -103,6 +103,6 @@ export function newTimeKeeper(riderMinute:number = 0, format: "AMA" | "BrandX" =
   visitHome()
   addRace('time_keeper')
   expectClean() // a brand new race starts clean
-  if (riderMinute) setRiderMinute(riderMinute)
+  if (riderMinute) { setRiderMinute(riderMinute) }
   selectFormat(format)
 }

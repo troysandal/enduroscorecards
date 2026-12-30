@@ -86,19 +86,19 @@ function wrap(ctx: Ctx, value: string, maxWidth: number, maxLines: number): stri
   while (rest && lines.length < maxLines) {
     const chars = Array.from(rest)
     let count = chars.length
-    while (count > 1 && !fits(chars.slice(0, count).join(''))) count--
+    while (count > 1 && !fits(chars.slice(0, count).join(''))) { count-- }
     let line = chars.slice(0, count).join('')
     // Break at the last space, unless the cut already falls on one.
     if (count < chars.length && chars[count] !== ' ') {
       const space = line.lastIndexOf(' ')
-      if (space > 0) line = line.slice(0, space)
+      if (space > 0) { line = line.slice(0, space) }
     }
     rest = rest.slice(line.length).trim()
     lines.push(line.trim())
   }
   if (rest) {
     let last = Array.from(lines.pop()!)
-    while (last.length > 1 && !fits(last.join('') + '…')) last = last.slice(0, -1)
+    while (last.length > 1 && !fits(last.join('') + '…')) { last = last.slice(0, -1) }
     lines.push(last.join('').trim() + '…')
   }
   return lines
@@ -128,7 +128,9 @@ function titleBand(ctx: Ctx, race: Race): Block {
 
   const chips: string[] = []
   const minute = race.timeCard.riderMinute.trim()
-  if (minute) chips.push(`Rider ${isValidRiderMinute(minute) ? normalizeRiderMinute(minute) : minute}`)
+  if (minute) {
+    chips.push(`Rider ${isValidRiderMinute(minute) ? normalizeRiderMinute(minute) : minute}`)
+  }
   if (race.raceType === 'time_keeper') {
     chips.push(formatLabel(race.timeCard.format))
   }
@@ -190,7 +192,7 @@ function checkbox(ctx: Ctx, cx: number, cy: number, checked: boolean) {
   ctx.strokeStyle = checked ? LIGHT.primary : LIGHT.mutedForeground
   ctx.lineWidth = 1.25
   ctx.stroke()
-  if (!checked) return
+  if (!checked) { return }
   ctx.beginPath()
   ctx.moveTo(cx - 5, cy)
   ctx.lineTo(cx - 1.5, cy + 3.5)
@@ -213,9 +215,9 @@ function dqPill(ctx: Ctx, cx: number, cy: number) {
 
 /** Points, struck through from the DQ row on. */
 function pointsCell(ctx: Ctx, value: number | '', x: number, y: number, color: string, struck: boolean) {
-  if (value === '') return
+  if (value === '') { return }
   text(ctx, String(value), x, y, mono(700, 17), color)
-  if (!struck) return
+  if (!struck) { return }
   const width = ctx.measureText(String(value)).width
   ctx.fillStyle = color
   ctx.fillRect(x - width / 2 - 1, y - 0.75, width + 2, 1.5)
@@ -243,7 +245,7 @@ function timeKeeperTable(race: TimeKeeperRace, flags: Map<CheckpointTypes, HTMLI
         ctx.drawImage(flags.get(check.type)!, centers[0]! - 18, middle - 18, 36, 36)
         const dq = index === card.dqIndex
         text(ctx, String(index + 1), centers[1]!, dq ? middle - 9 : middle, sans(400, 16))
-        if (dq) dqPill(ctx, centers[1]!, middle + 9)
+        if (dq) { dqPill(ctx, centers[1]!, middle + 9) }
         text(ctx, numberText(check.minute), centers[2]!, middle, mono(400, 17))
         if (check.type === CheckpointTypes.Emergency) {
           text(ctx, numberText(check.seconds), centers[3]!, middle, mono(400, 17))
@@ -252,7 +254,7 @@ function timeKeeperTable(race: TimeKeeperRace, flags: Map<CheckpointTypes, HTMLI
         pointsCell(ctx, checkPointsText(check, score), centers[4]!, middle, LIGHT.foreground, struck)
         pointsCell(ctx, checkEmergencyText(check, score), centers[5]!, middle, LIGHT.emergency, struck)
         checkbox(ctx, centers[6]!, middle, check.drop)
-        if (index < checkpoints.length - 1) hairline(ctx, top + ROW_HEIGHT, LIGHT.muted)
+        if (index < checkpoints.length - 1) { hairline(ctx, top + ROW_HEIGHT, LIGHT.muted) }
       })
     },
   }
@@ -280,7 +282,7 @@ function sprintTable(race: SprintRace): Block {
         if (scored && !isNaN(scored.score)) {
           text(ctx, scoreString(scored.score), WIDTH - PAD, outLine, mono(700, 16), LIGHT.foreground, 'right')
         }
-        if (index < tests.length - 1) hairline(ctx, top + SPRINT_ROW_HEIGHT)
+        if (index < tests.length - 1) { hairline(ctx, top + SPRINT_ROW_HEIGHT) }
       })
     },
   }
@@ -345,7 +347,7 @@ const appName: Block = {
 
 /** Canvas doesn't wait for web fonts: load each face and weight drawn here first. */
 async function loadFonts(): Promise<void> {
-  if (!document.fonts) return
+  if (!document.fonts) { return }
   const faces = [sans(400, 16), sans(500, 16), sans(700, 16), mono(400, 16), mono(500, 16), mono(700, 16)]
   await Promise.all(faces.map((face) => document.fonts.load(face)))
 }
@@ -368,7 +370,7 @@ export async function renderScoreCard(race: Race): Promise<Blob> {
 
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('No 2D canvas')
+  if (!ctx) { throw new Error('No 2D canvas') }
 
   const blocks = [
     titleBand(ctx, race),
@@ -399,9 +401,9 @@ export async function renderScoreCard(race: Race): Promise<Blob> {
 
 function dataUrlToBlob(dataUrl: string): Blob {
   const [head, base64] = dataUrl.split(',')
-  if (head !== 'data:image/png;base64' || !base64) throw new Error('Could not encode the image')
+  if (head !== 'data:image/png;base64' || !base64) { throw new Error('Could not encode the image') }
   const binary = atob(base64)
   const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  for (let i = 0; i < binary.length; i++) { bytes[i] = binary.charCodeAt(i) }
   return new Blob([bytes], { type: 'image/png' })
 }

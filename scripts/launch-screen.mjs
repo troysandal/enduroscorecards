@@ -48,7 +48,7 @@ for (const [mode, m] of Object.entries(modes)) {
     execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',
       '--virtual-time-budget=5000', `--force-device-scale-factor=${scale}`, `--window-size=${W},${H}`,
       `--screenshot=${shot}`, `file://${page}`], { stdio: 'ignore' });
-    if (!fs.existsSync(shot)) throw new Error(`Chrome did not write ${shot}`);
+    if (!fs.existsSync(shot)) { throw new Error(`Chrome did not write ${shot}`); }
     images.push({ idiom: 'universal', filename: name, scale: `${scale}x`, ...(mode === 'dark' && { appearances: [{ appearance: 'luminosity', value: 'dark' }] }) });
   }
 }

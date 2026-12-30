@@ -18,7 +18,9 @@ async function ensurePermissions() {
     cam = await Camera.requestPermissions({ permissions: ['camera'] })
   }
   // A prompt the user dismissed without answering leaves the state at 'prompt', so require a positive grant.
-  if (cam.camera !== 'granted' && cam.camera !== 'limited') throw new Error('Enable camera access in Settings')
+  if (cam.camera !== 'granted' && cam.camera !== 'limited') {
+    throw new Error('Enable camera access in Settings')
+  }
 }
 
 /** True when the camera or the library picker rejected because the user backed out (not because something broke). */
@@ -51,8 +53,8 @@ async function captureFromCamera(): Promise<string | undefined> {
     })
     return photo.uri
   } catch (e) {
-    if (isCameraCancel(e)) throw { code: 'CANCELLED' }
-    if (isCameraUnavailable(e)) throw { code: 'UNAVAILABLE' }
+    if (isCameraCancel(e)) { throw { code: 'CANCELLED' } }
+    if (isCameraUnavailable(e)) { throw { code: 'UNAVAILABLE' } }
     throw e
   }
 }
@@ -67,10 +69,10 @@ async function captureFromLibrary(): Promise<string | undefined> {
       quality: 100,
     })
     const picked = results?.[0]
-    if (!picked) throw { code: 'CANCELLED' }
+    if (!picked) { throw { code: 'CANCELLED' } }
     return picked.uri
   } catch (e) {
-    if (isCameraCancel(e)) throw { code: 'CANCELLED' }
+    if (isCameraCancel(e)) { throw { code: 'CANCELLED' } }
     throw e
   }
 }
@@ -88,7 +90,9 @@ async function captureFromLibrary(): Promise<string | undefined> {
  */
 async function takeAndSavePhoto(raceId: string, source: PhotoSource): Promise<string> {
   const uri = source === 'library' ? await captureFromLibrary() : await captureFromCamera()
-  if (!uri) throw new Error(source === 'library' ? 'Library returned no photo' : 'Camera returned no photo')
+  if (!uri) {
+    throw new Error(source === 'library' ? 'Library returned no photo' : 'Camera returned no photo')
+  }
 
   try {
     const { image } = await TimeCardScanner.cropCard({
@@ -162,10 +166,10 @@ export function parseRow(c1: string, c2: string): Checkpoint {
     seconds > 59 ? fallback : { type: CheckpointTypes.Emergency, minute, seconds, drop: false }
 
   let m = /^(\d+):(\d{1,2})$/.exec(text)
-  if (m) return emergency(parseInt(m[1]!), parseInt(m[2]!))
+  if (m) { return emergency(parseInt(m[1]!), parseInt(m[2]!)) }
 
   m = /^(\d{2,})(\d{2})$/.exec(text) // mmss with no separator, 4+ digits (3 digits is a Secret)
-  if (m) return emergency(parseInt(m[1]!), parseInt(m[2]!))
+  if (m) { return emergency(parseInt(m[1]!), parseInt(m[2]!)) }
 
   if (/^\d{1,3}$/.test(text)) { // minutes can exceed 99
     return { type: CheckpointTypes.Secret, minute: parseInt(text), seconds: SECRET_SECONDS, drop: false }
@@ -180,7 +184,7 @@ const isEmptyRow = (r: ScanRow) => !r.c1 && !r.c2 && !r.c3
 // Trailing blank rows are dropped; blank rows in the middle are kept to preserve positions.
 function trimTrailingEmptyRows(rows: ScanRow[]): ScanRow[] {
   let end = rows.length
-  while (end > 0 && isEmptyRow(rows[end - 1]!)) end--
+  while (end > 0 && isEmptyRow(rows[end - 1]!)) { end-- }
   return rows.slice(0, end)
 }
 
@@ -201,13 +205,13 @@ const isTimeOfDay = ({ hour, minute, second }: SprintTestTimeData) =>
 function joinIntoDigits(parts: string[]): string | undefined {
   const [leading = '', ...pairs] = parts.join(':').split(':').filter(Boolean);
   const fusedMinuteSecond = pairs.length === 1 && pairs[0]?.length === 4;
-  if (!fusedMinuteSecond && pairs.some(pair => pair.length > 2)) return undefined;
+  if (!fusedMinuteSecond && pairs.some(pair => pair.length > 2)) { return undefined; }
   return leading + pairs.map(pair => pair.padStart(2, '0')).join('');
 }
 
 export function parseSprintTime(...parts: string[]): SprintTestTimeData {
   const groups = HMM_OR_HHMM_OPTIONAL_SS.exec(joinIntoDigits(parts) ?? '')?.groups
-  if (!groups) return unreadableTime()
+  if (!groups) { return unreadableTime() }
 
   const time = {
     hour: Number(groups.hour),

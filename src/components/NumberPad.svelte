@@ -65,7 +65,7 @@
     }
     // One text color per key, so two utilities never compete.
     function ink(k: Key) {
-        if (k.kind === 'done') return 'text-white'
+        if (k.kind === 'done') { return 'text-white' }
         return k.disabled ? 'text-muted-foreground' : 'text-foreground'
     }
 

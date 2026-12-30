@@ -13,11 +13,11 @@
   // Dismissing the picker resolves to null: keep the current date.
   let picking = false
   async function pickDate() {
-    if (picking) return
+    if (picking) { return }
     picking = true
     try {
       const picked = await pickRaceDate(race.raceDate)
-      if (picked) race.raceDate = picked
+      if (picked) { race.raceDate = picked }
     } finally {
       picking = false
     }
@@ -33,8 +33,11 @@
   // Tidy "12 b" to "12B" once typing is done; invalid text stays as typed.
   function tidyRiderMinute() {
     const text = race.timeCard.riderMinute
-    if (text.trim() === "") race.timeCard.riderMinute = ""
-    else if (isValidRiderMinute(text)) race.timeCard.riderMinute = normalizeRiderMinute(text)
+    if (text.trim() === "") {
+      race.timeCard.riderMinute = ""
+    } else if (isValidRiderMinute(text)) {
+      race.timeCard.riderMinute = normalizeRiderMinute(text)
+    }
   }
 </script>
 

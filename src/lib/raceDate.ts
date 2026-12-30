@@ -15,7 +15,7 @@ const UNDATED = '0000-00-00'
 export function compareRaces(a: Race, b: Race): number {
   const da = a.raceDate ?? UNDATED
   const db = b.raceDate ?? UNDATED
-  if (da !== db) return da < db ? 1 : -1
+  if (da !== db) { return da < db ? 1 : -1 }
   return b.createdAt.getTime() - a.createdAt.getTime()
 }
 

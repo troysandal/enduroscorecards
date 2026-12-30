@@ -11,7 +11,7 @@ export async function shareFile(uri: string, title: string): Promise<void> {
     await Share.share({ title, files: [uri] })
   } catch (error) {
     // Closing the share sheet rejects too.
-    if (!/cancel/i.test(String((error as Error)?.message ?? error))) throw error
+    if (!/cancel/i.test(String((error as Error)?.message ?? error))) { throw error }
   }
 }
 
@@ -31,7 +31,7 @@ async function shareWeb(blob: Blob, fileName: string, title: string): Promise<vo
       await navigator.share({ title, files })
       return
     } catch (error) {
-      if ((error as Error).name === 'AbortError') return
+      if ((error as Error).name === 'AbortError') { return }
       console.warn('Web share failed, downloading instead', error)
     }
   }
@@ -41,8 +41,11 @@ async function shareWeb(blob: Blob, fileName: string, title: string): Promise<vo
 /** Never throws: a failure is reported in a dialog. */
 export async function shareImage(blob: Blob, fileName: string, title: string): Promise<void> {
   try {
-    if (getRunMode() === 'native') await shareFile(await writeCacheFile(blob, `share/${fileName}`), title)
-    else await shareWeb(blob, fileName, title)
+    if (getRunMode() === 'native') {
+      await shareFile(await writeCacheFile(blob, `share/${fileName}`), title)
+    } else {
+      await shareWeb(blob, fileName, title)
+    }
   } catch (error) {
     console.warn('Share failed', error)
     await alertDialog({ title: 'Share failed', message: 'The score card could not be shared.' })

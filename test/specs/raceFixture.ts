@@ -43,10 +43,12 @@ export type RaceSchema = {
 const LETTER: Record<string, CheckType> = { S: 'S', E: 'E', K: 'K', F: 'F', B: 'ST' }
 
 function types(letters: unknown, where: string): CheckType[] {
-    if (typeof letters !== 'string') throw new Error(`${where}: checkTypes must be a string like "SEK" (old format?)`)
+    if (typeof letters !== 'string') {
+        throw new Error(`${where}: checkTypes must be a string like "SEK" (old format?)`)
+    }
     return [...letters].map((c) => {
         const t = LETTER[c]
-        if (!t) throw new Error(`${where}: unknown check type ${c}`)
+        if (!t) { throw new Error(`${where}: unknown check type ${c}`) }
         return t
     })
 }
@@ -54,32 +56,40 @@ function types(letters: unknown, where: string): CheckType[] {
 function time(tok: string, type: CheckType | undefined, where: string): CheckTime {
     const drop = tok.startsWith('x')
     const body = drop ? tok.slice(1) : tok
-    if (body === '-') return { minute: null, seconds: null, drop }
+    if (body === '-') { return { minute: null, seconds: null, drop } }
     const m = body.match(/^(-?\d+)(?::(\d{2,}))?$/)
-    if (!m) throw new Error(`${where}: bad time token "${tok}"`)
+    if (!m) { throw new Error(`${where}: bad time token "${tok}"`) }
     // A bare minute would silently become :00 and score emergency points nobody recorded
-    if (type === 'E' && m[2] === undefined) throw new Error(`${where}: Emergency time "${tok}" needs seconds`)
+    if (type === 'E' && m[2] === undefined) {
+        throw new Error(`${where}: Emergency time "${tok}" needs seconds`)
+    }
     return { minute: Number(m[1]), seconds: m[2] === undefined ? 0 : Number(m[2]), drop }
 }
 
 function score(tok: string, where: string): CheckScore {
     const m = tok.match(/^(-?\d+)(?:\/(-?\d+))?$/)
-    if (!m) throw new Error(`${where}: bad score token "${tok}"`)
+    if (!m) { throw new Error(`${where}: bad score token "${tok}"`) }
     return { points: Number(m[1]), emergencyPoints: m[2] === undefined ? 0 : Number(m[2]) }
 }
 
 export function decodeRace(raw: any, file: string): RaceSchema {
-    if (raw.format !== 'AMA' && raw.format !== 'BrandX') throw new Error(`${file}: unknown format ${raw.format}`)
+    if (raw.format !== 'AMA' && raw.format !== 'BrandX') {
+        throw new Error(`${file}: unknown format ${raw.format}`)
+    }
     const checkTypes = types(raw.checkTypes, file)
     const timeCards = raw.timeCards.map((c: any, ix: number): TimeCard => {
         const where = `${file} card ${ix + 1}`
-        if (typeof c.t !== 'string' || typeof c.s !== 'string') throw new Error(`${where}: t and s must be strings (old format?)`)
+        if (typeof c.t !== 'string' || typeof c.s !== 'string') {
+            throw new Error(`${where}: t and s must be strings (old format?)`)
+        }
         const own = c.checkTypes === undefined ? undefined : types(c.checkTypes, where)
         const cardTypes = own ?? checkTypes
         const checkTimes = c.t.split(' ').map((t: string, i: number) => time(t, cardTypes[i], where))
         const checkScores = c.s.split(' ').map((s: string) => score(s, where))
         const n = cardTypes.length
-        if (checkTimes.length !== n || checkScores.length !== n) throw new Error(`${where}: expected ${n} checks`)
+        if (checkTimes.length !== n || checkScores.length !== n) {
+            throw new Error(`${where}: expected ${n} checks`)
+        }
         const { t: _t, s: _s, checkTypes: _c, ...rest } = c
         return { ...rest, ...(own ? { checkTypes: own } : {}), checkTimes, checkScores }
     })

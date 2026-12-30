@@ -57,7 +57,7 @@ function timeKeeperSummary(race: TimeKeeperRace): ScoreSummary {
 
 function sprintSummary(race: SprintRace): ScoreSummary {
   const seconds = toSprint(race.timeCard).score
-  if (isNaN(seconds)) return noScore('--:--:--')
+  if (isNaN(seconds)) { return noScore('--:--:--') }
   const spoken = [
     plural(Math.floor(seconds / 3600), 'hour'),
     plural(Math.floor((seconds % 3600) / 60), 'minute'),

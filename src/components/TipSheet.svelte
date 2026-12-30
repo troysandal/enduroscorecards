@@ -28,12 +28,12 @@
   // Shown even if the sheet was closed meanwhile: money may have been spent.
   async function buy(id: string) {
     const result = await buyTip(id)
-    if (result && result !== 'cancelled') await alertDialog(MESSAGES[result])
+    if (result && result !== 'cancelled') { await alertDialog(MESSAGES[result]) }
   }
 
   async function restore() {
     const result = await restoreTips()
-    if (result) await alertDialog(RESTORE_MESSAGES[result])
+    if (result) { await alertDialog(RESTORE_MESSAGES[result]) }
   }
 
   const busy = $derived(tips.buying !== null || tips.restoring)

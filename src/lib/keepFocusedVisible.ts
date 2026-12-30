@@ -24,7 +24,7 @@ function scrollParents(el: HTMLElement): HTMLElement[] {
 
 export function keepFocusedVisible(margin = 8): void {
   const el = document.activeElement
-  if (!(el instanceof HTMLElement) || el === document.body) return
+  if (!(el instanceof HTMLElement) || el === document.body) { return }
   keepVisible(el, margin)
 }
 
@@ -42,7 +42,7 @@ export function keepVisible(el: HTMLElement, margin = 8, fallback?: HTMLElement)
     const target = fallback && el.getBoundingClientRect().height > room ? fallback : el
     // Measured fresh each time: scrolling an inner box moves the element.
     const inner = target.getBoundingClientRect()
-    if (inner.top >= top + margin && inner.bottom <= outer.bottom - margin) continue
+    if (inner.top >= top + margin && inner.bottom <= outer.bottom - margin) { continue }
 
     // Center it in the part below the header, so rows above and below stay visible for context.
     const shift = inner.top + inner.height / 2 - (top + (outer.bottom - top) / 2)

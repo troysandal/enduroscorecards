@@ -18,7 +18,7 @@
 
   let open = $state(false)
   // Untracked: loadTips reads the tips it changes, and would run again each time the store answered.
-  $effect(() => { if (open) untrack(() => void loadTips()) })
+  $effect(() => { if (open) { untrack(() => void loadTips()) } })
 </script>
 
 <HeaderMenu dataCy="home-menu" buttonLabel="App menu" menuLabel="App menu" buttonClass="" bind:open>

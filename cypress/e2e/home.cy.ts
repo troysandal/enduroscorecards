@@ -84,7 +84,9 @@ describe('Home Page', () => {
     it('uses the mono font, right-aligned in one column, red when disqualified', () => {
       cy.getBySel('race-score').then(($scores) => {
         const els = $scores.toArray()
-        for (const el of els) expect(getComputedStyle(el).fontFamily).to.contain('JetBrains Mono')
+        for (const el of els) {
+          expect(getComputedStyle(el).fontFamily).to.contain('JetBrains Mono')
+        }
         const rights = els.map((el) => Math.round(el.getBoundingClientRect().right))
         expect(new Set(rights).size, `right edges ${rights}`).to.eq(1)
         expect(getComputedStyle(els[1]!).color).not.to.eq(getComputedStyle(els[0]!).color)

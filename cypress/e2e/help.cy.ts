@@ -188,7 +188,9 @@ describe('Help on the first card', () => {
       let flashed = false
       const observer = new win.MutationObserver(() => { flashed ||= !!doc.querySelector('[data-cy=help]') })
       const appears = async (sel: string) => {
-        while (!doc.querySelector(`[data-cy=${sel}]`)) await new Promise((next) => setTimeout(next, 5))
+        while (!doc.querySelector(`[data-cy=${sel}]`)) {
+          await new Promise((next) => setTimeout(next, 5))
+        }
       }
       observer.observe(doc.body, { childList: true, subtree: true })
       $add[0]!.click()

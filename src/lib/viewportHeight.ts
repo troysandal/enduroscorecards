@@ -31,7 +31,7 @@ export function installViewportHeight(): void {
     // browser toolbar), so use it rather than take both keyboards off. Browsers: trust the
     // browser, whose toolbars change the height.
     const full = getFullHeight()
-    if (custom > 0 && full > 0 && getRunMode() === 'native') return full - custom
+    if (custom > 0 && full > 0 && getRunMode() === 'native') { return full - custom }
     return measured() - custom
   }
 
@@ -40,7 +40,7 @@ export function installViewportHeight(): void {
   // iOS: the keyboard plugin reports early, with an exact height. Lay out for it right away
   // instead of waiting for the resize event that follows ~470ms later and moves the rows twice.
   const onKeyboard = () => {
-    if (getCustomKeyboardHeight() > 0) return apply(visible())
+    if (getCustomKeyboardHeight() > 0) { return apply(visible()) }
     const native = getNativeKeyboardHeight()
     const full = getFullHeight()
     apply(native === null || full <= 0 ? measured() : full - native)

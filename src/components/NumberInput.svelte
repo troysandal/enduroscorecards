@@ -39,8 +39,8 @@
     // Capacitor WebView has no window.chrome, so don't gate Android on it.
     function defaultInputMode() {
         const ua = navigator.userAgent;
-        if (/Android/i.test(ua)) return "numeric";
-        if ("chrome" in window && /iPhone/i.test(ua)) return "numeric";
+        if (/Android/i.test(ua)) { return "numeric"; }
+        if ("chrome" in window && /iPhone/i.test(ua)) { return "numeric"; }
         return undefined;
     }
 
@@ -66,7 +66,7 @@
     $effect(() => {
         const v = value;
         const parsed = untrack(() => isValid() ? parseInt(strValue) : NaN);
-        if (Object.is(v, parsed)) return;      // text already represents v, so do nothing
+        if (Object.is(v, parsed)) { return; }      // text already represents v, so do nothing
         strValue = Number.isFinite(v) ? String(v) : '';   // external change, so overwrite the text
     });
 </script>

@@ -60,7 +60,9 @@ const adaptive = `<?xml version="1.0" encoding="utf-8"?>
     <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
 </adaptive-icon>
 `;
-for (const f of ['ic_launcher', 'ic_launcher_round']) fs.writeFileSync(out(`${res_}/mipmap-anydpi-v26/${f}.xml`), adaptive);
+for (const f of ['ic_launcher', 'ic_launcher_round']) {
+  fs.writeFileSync(out(`${res_}/mipmap-anydpi-v26/${f}.xml`), adaptive);
+}
 
 // Web / PWA
 const opaque = (size) => svg('icon-only.svg', size).flatten({ background: '#fff' });

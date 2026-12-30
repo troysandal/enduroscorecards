@@ -74,7 +74,7 @@
   onDestroy(() => { left = true })
 
   async function withCardImage(use: (card: CardImage) => unknown) {
-    if (busy) return
+    if (busy) { return }
     busy = true
     try {
       const race = viewModel.race
@@ -85,10 +85,12 @@
         image = await renderScoreCard(race)
       } catch (error) {
         console.warn("Could not draw the score card", error)
-        if (!left) await alertDialog({ title: "Share failed", message: "The score card image could not be made." })
+        if (!left) {
+          await alertDialog({ title: "Share failed", message: "The score card image could not be made." })
+        }
         return
       }
-      if (!left) await use({ image, fileName, title })
+      if (!left) { await use({ image, fileName, title }) }
     } finally {
       busy = false
     }
@@ -104,7 +106,7 @@
   let mailRun: { cancelled: boolean } | undefined
 
   function cancelFeedback() {
-    if (mailRun) mailRun.cancelled = true
+    if (mailRun) { mailRun.cancelled = true }
     mailProgress = false
   }
 
@@ -119,11 +121,13 @@
   }
 
   async function sendFeedback() {
-    if (busy) return
+    if (busy) { return }
     busy = true
     const run = { cancelled: false }
     mailRun = run
-    const timer = setTimeout(() => { if (!run.cancelled && !left) mailProgress = true }, SPINNER_DELAY)
+    const timer = setTimeout(() => {
+      if (!run.cancelled && !left) { mailProgress = true }
+    }, SPINNER_DELAY)
     const race = viewModel.race
     const info = await getFeedbackInfo()
     try {
@@ -143,13 +147,13 @@
             : Promise.resolve([]),
         ])).flat(),
       ]
-      if (run.cancelled || left) return
+      if (run.cancelled || left) { return }
       mailProgress = false
       await composeFeedback(attachments, feedbackHref(info, race))
     } catch (error) {
       // Whatever went wrong, the feedback still goes out, as the plain mailto: link.
       console.warn("could not prepare the feedback mail", error)
-      if (!run.cancelled && !left) window.location.href = feedbackHref(info, race)
+      if (!run.cancelled && !left) { window.location.href = feedbackHref(info, race) }
     } finally {
       clearTimeout(timer)
       mailProgress = false
@@ -159,7 +163,7 @@
   }
 
   async function sharePreview() {
-    if (busy || !preview) return
+    if (busy || !preview) { return }
     busy = true
     try {
       await share(preview)
@@ -187,7 +191,7 @@
     void tick().then(() => keepFocusedVisible())
   })
   $effect(() => {
-    if (!keyboardState.open) return
+    if (!keyboardState.open) { return }
     const settle = () => keepFocusedVisible()
     window.addEventListener("resize", settle)
     window.visualViewport?.addEventListener("resize", settle)

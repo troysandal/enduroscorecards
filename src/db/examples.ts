@@ -66,18 +66,20 @@ export function exampleRaces(): Race[] {
 
 async function toBase64(url: string): Promise<string> {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  if (!response.ok) { throw new Error(`${url}: ${response.status}`); }
   let binary = '';
-  for (const byte of new Uint8Array(await response.arrayBuffer())) binary += String.fromCharCode(byte);
+  for (const byte of new Uint8Array(await response.arrayBuffer())) {
+    binary += String.fromCharCode(byte);
+  }
   return btoa(binary);
 }
 
 /** Native only: stores each example's card photo where a photo taken by the user would go. */
 export async function attachExamplePhotos(races: Race[]): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!Capacitor.isNativePlatform()) { return; }
   for (const race of races) {
     const card = CARDS[race.name];
-    if (!card) continue;
+    if (!card) { continue; }
     const path = `${scanFolder(race.id)}/scoreCard-example.jpeg`;
     try {
       await Filesystem.writeFile({ path, directory: PHOTO_DIRECTORY, data: await toBase64(card), recursive: true });

@@ -68,7 +68,7 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
 
   deleteRowAt(index: number) {
     const check = this.race.timeCard.checkpoints[index]
-    if (check) this.deleteCheck(check)
+    if (check) { this.deleteCheck(check) }
   }
 
   /** Called when Enter is pressed in a row; the last row grows the card. */
@@ -82,7 +82,7 @@ export class TimeKeeperViewModel extends RaceViewModelBase<TimeKeeperRace> imple
 
   protected applyScanRows(rows: ScanRow[]): boolean {
     const checks = scanToCheckpoints(rows)
-    if (checks.length === 0) return false
+    if (checks.length === 0) { return false }
     this.race.timeCard.checkpoints = checks
     return true
   }

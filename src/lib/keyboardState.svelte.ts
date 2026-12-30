@@ -44,7 +44,7 @@ export function getCustomKeyboardHeight(): number {
 
 /** The in-app keypad appeared, resized or went away (0). Layout follows at once, like the native report. */
 export function setCustomKeyboardHeight(height: number): void {
-  if (height === customHeight) return
+  if (height === customHeight) { return }
   customHeight = height
   updateKeyboardState()
   window.dispatchEvent(new Event(KEYBOARD_EVENT))
