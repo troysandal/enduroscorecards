@@ -26,6 +26,7 @@ npm run test:e2e -- --groups 3 --config baseUrl=https://localhost:5175  # 3 grou
 npx cypress run --spec cypress/e2e/home.cy.ts
 npm run test:smoke:ios     # Maestro smoke tests on a simulator (erases the app's data there)
 npm run test:smoke:android # the same on an emulator; phones are refused
+scripts/android-memory.py record NAME   # memory use of the app on a connected Android phone; leaves its data alone. See --help
 ```
 
 - Cypress `baseUrl` is `https://localhost:5173`. Run it against the dev server that's already running; don't start a second one.
