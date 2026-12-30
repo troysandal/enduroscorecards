@@ -83,17 +83,19 @@
         if (autoFocus) { row.focus() }
     }
 
-    function validMinute(value: any) {
+    function validMinute(value: string | null | undefined) {
         if (value === undefined || value === null || value.trim() === '') {
             return false
         }
         return !isNaN(parseInt(value))
     }
-    function validSeconds(value: any) {
+    function validSeconds(value: string | null | undefined) {
         if (value === undefined || value === null || value.trim() === '') {
             return false
         }
-        return !isNaN(parseInt(value)) && (value >= 0) && (value <= 59)
+        // Both conversions are needed: parseInt takes "5x", and Number takes ".5", which NumberInput would store as NaN
+        const seconds = Number(value)
+        return !isNaN(parseInt(value)) && (seconds >= 0) && (seconds <= 59)
     }
 
     // WebKit on iOS (Safari, and every iOS browser) gets the full alphanumeric keyboard

@@ -14,10 +14,13 @@ export interface Database {
 }
 
 /** `helpShown` from what was saved: anything missing or damaged counts as not shown. */
-export const readHelpShown = (saved?: any): Database['helpShown'] => ({
-  time_keeper: saved?.time_keeper === true,
-  sprint: saved?.sprint === true,
-});
+export function readHelpShown(saved?: unknown): Database['helpShown'] {
+  const shown = saved as Partial<Record<RaceType, unknown>> | null | undefined;
+  return {
+    time_keeper: shown?.time_keeper === true,
+    sprint: shown?.sprint === true,
+  };
+}
 
 function reviveSprintEnduroData(sprint: SprintEnduroData) {
   sprint.riderMinute ??= ''; // also covers hand-edited or imported files, like the time keeper revive
@@ -40,11 +43,15 @@ function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
 }
 
 const CURRENT_SCHEMA_VERSION = 9;
-type Migration = (data: any) => object;
+
+/** Saved data from any version of the app, or damaged: its shape is unknown, so nothing about it is type-checked. */
+// oxlint-disable-next-line typescript/no-explicit-any
+type SavedData = any;
+type Migration = (data: SavedData) => object;
 
 const migrations: Record<number, Migration> = {
   // Migrate v1 -> v2
-  1: (db: any) => {
+  1: (db: SavedData) => {
     const races = db.races;
     // 2026-10-06 - timekeeper.ts:CheckpointTypes number -> string
     if (races && Array.isArray(races)) {
@@ -54,9 +61,9 @@ const migrations: Record<number, Migration> = {
         CheckpointTypes.Secret,
         CheckpointTypes.Emergency
       ]
-      races.forEach((race: any) => { 
+      races.forEach((race: SavedData) => { 
         if (race.raceType === 'time_keeper' && race.timeCard && Array.isArray(race.timeCard.checkpoints)) {
-          race.timeCard.checkpoints.forEach((checkpoint: any) => {
+          race.timeCard.checkpoints.forEach((checkpoint: SavedData) => {
             checkpoint.type = CHECKPOINT_REMAP[checkpoint.type];
           })
         }
@@ -65,29 +72,29 @@ const migrations: Record<number, Migration> = {
     return db;
   },
   // Migrate v2 -> v3
-  2: (db: any) => {
+  2: (db: SavedData) => {
     // Moved database into data field to avoid root conflicts
     db.data = { races: db.races };
     delete db.races;
     return db;
   },
   // Migrate v3 -> v4
-  3: (db: any) => {
+  3: (db: SavedData) => {
     // Added raceDate; races that predate it have no known date
     const races = db.data?.races;
     if (Array.isArray(races)) {
-      races.forEach((race: any) => {
+      races.forEach((race: SavedData) => {
         race.raceDate ??= null;
       });
     }
     return db;
   },
   // Migrate v4 -> v5
-  4: (db: any) => {
+  4: (db: SavedData) => {
     // riderMinute number -> string, to hold the row letter ("1B")
     const races = db.data?.races;
     if (Array.isArray(races)) {
-      races.forEach((race: any) => {
+      races.forEach((race: SavedData) => {
         if (race.raceType === 'time_keeper' && race.timeCard) {
           const minute = race.timeCard.riderMinute;
           race.timeCard.riderMinute = Number.isFinite(minute) ? String(minute) : '';
@@ -97,11 +104,11 @@ const migrations: Record<number, Migration> = {
     return db;
   },
   // Migrate v5 -> v6
-  5: (db: any) => {
+  5: (db: SavedData) => {
     // Sprints gained a riderMinute, like time keepers
     const races = db.data?.races;
     if (Array.isArray(races)) {
-      races.forEach((race: any) => {
+      races.forEach((race: SavedData) => {
         if (race.raceType === 'sprint' && race.timeCard) {
           race.timeCard.riderMinute = '';
         }
@@ -110,19 +117,19 @@ const migrations: Record<number, Migration> = {
     return db;
   },
   // Migrate v6 -> v7
-  6: (db: any) => {
+  6: (db: SavedData) => {
     // Added hasTipped, beside races
     if (db.data) { db.data.hasTipped ??= false; }
     return db;
   },
   // Migrate v7 -> v8
-  7: (db: any) => {
+  7: (db: SavedData) => {
     // Added the Finish check type. Nothing to convert: a saved Known stays a Known. The version went up
     // because older apps can't score a Finish, so they must not load a card that may have one.
     return db;
   },
   // Migrate v8 -> v9
-  8: (db: any) => {
+  8: (db: SavedData) => {
     // Added helpShown, beside races. False for everyone: people who update see the help once too.
     if (db.data) { db.data.helpShown ??= readHelpShown(); }
     return db;
@@ -132,7 +139,8 @@ const migrations: Record<number, Migration> = {
 /** The database was saved by a later version of the app. It is fine, but this version can't read it. */
 export class NewerVersionError extends Error {}
 
-export function unwrapDB(db: any): object {
+export function unwrapDB(saved: unknown): object {
+  let db: SavedData = saved;
   let v = db?.schemaVersion;
   if (!Number.isInteger(v) || v < 1) { throw new Error("missing or invalid schemaVersion"); }
   if (v > CURRENT_SCHEMA_VERSION) {
@@ -157,7 +165,7 @@ export function unwrapDB(db: any): object {
   // Revive races (Dates, NaN)
   const races = db?.data?.races;
   if (races && Array.isArray(races)) {
-    races.forEach((race: any) => {
+    races.forEach((race: SavedData) => {
       race.createdAt = new Date(race.createdAt); 
 
       if (race.raceType === 'sprint') {
@@ -240,7 +248,7 @@ async function seedDB(): Promise<Database> {
   } catch (e) {
     console.warn('could not save the example races', e);
   }
-  return (unwrapDB(JSON.parse(JSON.stringify(wrapDB(db)))) as any).data;
+  return (unwrapDB(JSON.parse(JSON.stringify(wrapDB(db)))) as { data: Database }).data;
 }
 
 // One save at a time: a tip can be recorded while a card is being saved, and the later save must win.
