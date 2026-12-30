@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Scanner flag off: scanCard takes a plain camera photo instead of running OCR.
+// Scanner flag off: scanCard takes a photo and has the user crop it instead of running OCR.
 vi.mock('../../src/lib/env', () => ({ config: { enableScanner: false } }))
 vi.mock('@capacitor/camera', async (orig) => ({
   ...(await orig<typeof import('@capacitor/camera')>()),
@@ -11,33 +11,65 @@ vi.mock('@capacitor/camera', async (orig) => ({
     chooseFromGallery: vi.fn(),
   },
 }))
-vi.mock('@capacitor/filesystem', async (orig) => ({
-  ...(await orig<typeof import('@capacitor/filesystem')>()),
-  Filesystem: { mkdir: vi.fn(), copy: vi.fn() },
+vi.mock('timecard-scanner', () => ({ TimeCardScanner: { cropCard: vi.fn() } }))
+vi.mock('../../src/lib/photos', async (orig) => ({
+  ...(await orig<typeof import('../../src/lib/photos')>()),
+  deleteTempPhoto: vi.fn(),
 }))
 
-import { Camera, CameraErrorCode } from '@capacitor/camera'
-import { Filesystem } from '@capacitor/filesystem'
+import { Camera, CameraErrorCode, MediaTypeSelection } from '@capacitor/camera'
+import { TimeCardScanner } from 'timecard-scanner'
+import { PHOTO_DIRECTORY, deleteTempPhoto } from '../../src/lib/photos'
 import { scanCard } from '../../src/lib/scanCard'
 
 const camera = vi.mocked(Camera)
-const fs = vi.mocked(Filesystem)
+const cropCard = vi.mocked(TimeCardScanner.cropCard)
+const deleteTemp = vi.mocked(deleteTempPhoto)
 
 describe('scanCard (photo only, scanner disabled)', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     camera.checkPermissions.mockResolvedValue({ camera: 'granted' } as any)
-    camera.takePhoto.mockResolvedValue({ uri: 'file:///tmp/x.jpeg', metadata: { format: 'jpeg' } } as any)
-    fs.mkdir.mockResolvedValue(undefined as any)
-    fs.copy.mockResolvedValue({ uri: 'file:///data/r1/scans/x.jpeg' } as any)
+    camera.takePhoto.mockResolvedValue({ uri: 'file:///tmp/x.jpeg' } as any)
+    cropCard.mockResolvedValue({ image: { path: '/data/files/r1/scans/card-1.jpg', webPath: '' } })
   })
 
-  it('saves the photo under the race folder and returns its relative path', async () => {
-    const outcome = await scanCard('r1')
-    expect(outcome.status).toBe('photo')
-    const path = (outcome as { imagePath: string }).imagePath
-    expect(path).toMatch(/^r1\/scans\/scoreCard-\d+\.jpeg$/)
-    expect(fs.copy).toHaveBeenCalledWith(expect.objectContaining({ from: 'file:///tmp/x.jpeg', to: path }))
+  it('crops the photo into the race folder and returns its relative path', async () => {
+    expect(await scanCard('r1')).toEqual({ status: 'photo', imagePath: 'r1/scans/card-1.jpg' })
+    expect(cropCard).toHaveBeenCalledExactlyOnceWith({
+      path: 'file:///tmp/x.jpeg',
+      directory: PHOTO_DIRECTORY,
+      folder: 'r1/scans',
+    })
+  })
+
+  it('takes the photo at full quality without the camera library editor, which shrinks it', async () => {
+    await scanCard('r1')
+    expect(camera.takePhoto).toHaveBeenCalledWith({ quality: 100, editable: 'no', correctOrientation: true })
+  })
+
+  it('keeps the full-size photo until the crop is finished, then deletes it', async () => {
+    let finishCrop!: () => void
+    cropCard.mockReturnValue(new Promise((resolve) => {
+      finishCrop = () => resolve({ image: { path: '/data/files/r1/scans/card-1.jpg', webPath: '' } })
+    }))
+    const done = scanCard('r1')
+    await vi.waitFor(() => expect(cropCard).toHaveBeenCalledOnce())
+    expect(deleteTemp).not.toHaveBeenCalled()
+    finishCrop()
+    await done
+    expect(deleteTemp).toHaveBeenCalledExactlyOnceWith('file:///tmp/x.jpeg')
+  })
+
+  it.each([
+    ['CANCELLED', { status: 'cancelled' }],
+    ['BUSY', { status: 'busy' }],
+    ['INVALID_ARGUMENT', { status: 'error', message: 'crop said no' }],
+    ['SCAN_FAILED', { status: 'error', message: 'crop said no' }],
+  ])('reports a crop that ends in %s and still deletes the full-size photo', async (code, outcome) => {
+    cropCard.mockRejectedValue({ code, message: 'crop said no' })
+    expect(await scanCard('r1')).toEqual(outcome)
+    expect(deleteTemp).toHaveBeenCalledExactlyOnceWith('file:///tmp/x.jpeg')
   })
 
   it('asks for permission when it is still undecided', async () => {
@@ -56,12 +88,12 @@ describe('scanCard (photo only, scanner disabled)', () => {
 
   it.each([
     [{ code: CameraErrorCode.TakePhotoCancelled }],
-    [{ code: CameraErrorCode.EditPhotoCancelled }],
     [{ message: 'User cancelled photos app' }],
   ])('treats a user cancel as cancelled (%j)', async (error) => {
     camera.takePhoto.mockRejectedValue(error)
     expect((await scanCard('r1')).status).toBe('cancelled')
-    expect(fs.copy).not.toHaveBeenCalled()
+    expect(cropCard).not.toHaveBeenCalled()
+    expect(deleteTemp).not.toHaveBeenCalled()
   })
 
   it('reports no camera hardware as unavailable', async () => {
@@ -79,30 +111,28 @@ describe('scanCard (photo only, scanner disabled)', () => {
     expect((await scanCard('r1')).status).toBe('error')
   })
 
-  it('reports storage failures as errors, not cancels', async () => {
-    fs.copy.mockRejectedValue(new Error('disk full'))
-    expect(await scanCard('r1')).toEqual({ status: 'error', message: 'disk full' })
-  })
-
-  it('tolerates a folder that already exists', async () => {
-    fs.mkdir.mockRejectedValue(new Error('Directory already exists'))
-    expect((await scanCard('r1')).status).toBe('photo')
-  })
-
   describe('from the photo library', () => {
     beforeEach(() => {
       camera.chooseFromGallery.mockResolvedValue({
-        results: [{ uri: 'file:///tmp/pick.png', metadata: { format: 'png' } }],
+        results: [{ uri: '/tmp/pick.png' }],
       } as any)
     })
 
-    it('saves the picked photo under the race folder', async () => {
-      const outcome = await scanCard('r1', 'library')
-      expect(outcome.status).toBe('photo')
-      const path = (outcome as { imagePath: string }).imagePath
-      expect(path).toMatch(/^r1\/scans\/scoreCard-\d+\.png$/)
-      expect(fs.copy).toHaveBeenCalledWith(expect.objectContaining({ from: 'file:///tmp/pick.png', to: path }))
+    it('crops the picked photo into the race folder', async () => {
+      expect(await scanCard('r1', 'library')).toEqual({ status: 'photo', imagePath: 'r1/scans/card-1.jpg' })
+      expect(cropCard).toHaveBeenCalledWith(expect.objectContaining({ path: '/tmp/pick.png', folder: 'r1/scans' }))
+      expect(deleteTemp).toHaveBeenCalledExactlyOnceWith('/tmp/pick.png')
       expect(camera.takePhoto).not.toHaveBeenCalled()
+    })
+
+    it('picks at full quality without the camera library editor', async () => {
+      await scanCard('r1', 'library')
+      expect(camera.chooseFromGallery).toHaveBeenCalledWith({
+        mediaType: MediaTypeSelection.Photo,
+        allowMultipleSelection: false,
+        quality: 100,
+        editable: 'no',
+      })
     })
 
     it('needs no camera permission', async () => {
@@ -114,7 +144,8 @@ describe('scanCard (photo only, scanner disabled)', () => {
     it('treats a dismissed picker as cancelled', async () => {
       camera.chooseFromGallery.mockRejectedValue({ code: CameraErrorCode.ChooseMediaCancelled })
       expect((await scanCard('r1', 'library')).status).toBe('cancelled')
-      expect(fs.copy).not.toHaveBeenCalled()
+      expect(cropCard).not.toHaveBeenCalled()
+      expect(deleteTemp).not.toHaveBeenCalled()
     })
 
     it('treats an empty selection as cancelled', async () => {

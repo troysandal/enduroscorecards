@@ -47,7 +47,7 @@ npm run test:smoke:android # the same on an emulator; phones are refused
 
 ## UI design
 
-Read `DESIGN.md` before changing styles or components: it holds the mobile UI rules (theme, fonts, tokens in `src/app.css`). The staged restyle plan is `docs/mobile-ui-spec.md`. To see UI changes on devices, run `scripts/screenshots.sh ios|android`, or `npm run test:screenshots` for Cypress phone viewports (light/dark). If Cypress fails with "bad option: --no-sandbox", run it with `env -u ELECTRON_RUN_AS_NODE`.
+Read `DESIGN.md` before changing styles or components: it holds the mobile UI rules (theme, fonts, tokens in `src/app.css`). To see UI changes on devices, run `scripts/screenshots.sh ios|android`, or `npm run test:screenshots` for Cypress phone viewports (light/dark). If Cypress fails with "bad option: --no-sandbox", run it with `env -u ELECTRON_RUN_AS_NODE`.
 
 ## Agent skills
 
@@ -58,6 +58,10 @@ Issues live in GitHub Issues (`troysandal/enduroscorecards`) via the `gh` CLI. S
 ### Triage labels
 
 Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Plans
+
+A plan file in `docs/` is temporary. Delete it in the PR that finishes the work, and move anything unfinished to a GitHub issue. Keep decisions that still matter in an ADR.
 
 ### Domain docs
 
