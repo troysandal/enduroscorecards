@@ -138,6 +138,7 @@ build
 # cypress
 cypress/videos
 cypress/screenshots
+cypress/downloads
 
 # pwa certificates
 *.crt

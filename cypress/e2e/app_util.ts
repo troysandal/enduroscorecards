@@ -145,6 +145,34 @@ export function expectNoConfirm() {
   cy.getBySel('confirm-sheet').should('not.exist')
 }
 
+// One race of each kind, for the specs of the Edit page.
+export const TK = seedRace('tk1', 'Time Keeper Race', 'time_keeper', '2026-03-01T10:00:00Z')
+export const SP = seedRace('sp1', 'Sprint Race', 'sprint', '2026-02-01T10:00:00Z')
+
+export const nameInput = () => cy.getBySel('race-name-input')
+export const rename = (name: string) => nameInput().clear().type(name)
+
+/**
+ * For specs that open the Edit page: call it inside `describe`.
+ * Cypress hangs starting the next test if one ends on a dirty Edit page
+ * whose back navigation was declined (popstate re-pushed the Edit entry).
+ * Always leave the Edit page, discarding anything unsaved, when a test ends.
+ */
+export function leaveEditPageAfterEach() {
+  afterEach(() => {
+    cy.location('hash').then((hash) => {
+      if (!hash.startsWith('#/edit/')) { return }
+      cy.get('body').then(($body) => {
+        // A dirty page asks before it lets go.
+        const dirty = $body.find('[data-cy=save-button].bg-destructive').length > 0
+        cy.go('back')
+        if (dirty) { answerConfirm(true) }
+        cy.location('hash').should('eq', '#/')
+      })
+    })
+  })
+}
+
 /** Visit Home with the given seeded races, then open the race at `index`. */
 export function openRace(races: object[], index: number = 0) {
   visitHome(races)
