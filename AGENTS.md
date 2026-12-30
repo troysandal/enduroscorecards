@@ -21,7 +21,8 @@ npm run build            # GitHub Pages build (--base=/enduroscorecards/)
 npm run build:cap        # Capacitor build + `cap sync`
 npm run build:cap:dev    # Capacitor build + `cap sync` + HMR (see npm run dev:cap)
 npm run set-version 1.1 9  # version and build number of both apps; the build goes up for every store upload
-npm run test:e2e         # e2e (cypress/e2e); needs the dev server already running
+npm run test:e2e         # all e2e specs (cypress/e2e) in 6 parallel groups; needs the dev server already running
+npm run test:e2e -- --groups 3 --config baseUrl=https://localhost:5175  # 3 groups, on a worktree's server; other arguments go to Cypress
 npx cypress run --spec cypress/e2e/home.cy.ts
 npm run test:smoke:ios     # Maestro smoke tests on a simulator (erases the app's data there)
 npm run test:smoke:android # the same on an emulator; phones are refused
@@ -30,6 +31,7 @@ npm run test:smoke:android # the same on an emulator; phones are refused
 - Cypress `baseUrl` is `https://localhost:5173`. Run it against the dev server that's already running; don't start a second one.
 - `svelte-check` isn't available; verify UI changes with Cypress.
 - Lint rules are in `.oxlintrc.json`. In `.svelte` files Oxlint checks only the `<script>` block, without the rules that need types (such as unawaited promises) and without `no-unused-vars`. `.svelte.ts` files get every rule, and so do `scripts/` and the root config files, which no type check covers in full. Mark a promise that is deliberately not awaited with `void`.
+- `scripts/e2e.mjs` groups the specs by the times in `cypress/timings.json`; a spec without a time still runs. After adding or growing specs, refresh the times with `npm run test:e2e -- --update-timings`. A spec file over 60 seconds gets a warning, locally and in CI: split it by topic.
 - CI (`.github/workflows`) runs the lint, both type checks, the unit tests, Cypress and `npm run build`. A push to main then deploys `dist` to GitHub Pages.
 
 ## Architecture

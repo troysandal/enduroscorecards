@@ -23,7 +23,7 @@
     "preview": "vite preview --host",
     "set-version": "node scripts/set-version.mjs",
     "test": "vitest",
-    "test:e2e": "npx cypress run",
+    "test:e2e": "node scripts/e2e.mjs",
     "test:coverage": "vitest run --coverage",
     "cert": "openssl req -x509 -newkey rsa:4096 -keyout cert.key -out cert.crt -sha256 -days 365 -nodes -subj '/CN=localhost/O=TimeCard/OU=Development Team' -addext \"subjectAltName = DNS:localhost, IP:127.0.0.1, IP:::1, IP:10.0.2.2\"",
     "test:smoke:ios": "scripts/smoke.sh ios",
