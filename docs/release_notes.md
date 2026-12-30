@@ -1,6 +1,6 @@
 # Release Notes
 
-## 1.2 (10) · 2026-12-30 · 9c5e3fd
+## 1.2 (10) · 2026-12-30 · 9874c1a
 
 What's New
 - Time Keeper scoring now matches Moto-Tally, so some saved cards may show a different score
