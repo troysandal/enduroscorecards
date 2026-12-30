@@ -44,6 +44,17 @@ describe('Android Back button', () => {
     expect(CapApp.exitApp).not.toHaveBeenCalled()
   })
 
+  it('goes back from a card reopened at launch, which Android leaves out of canGoBack', () => {
+    history.replaceState({ page: 'edit', id: 'a' }, '')
+    try {
+      handleBackButton(false)
+      expect(history.back).toHaveBeenCalledOnce()
+      expect(CapApp.exitApp).not.toHaveBeenCalled()
+    } finally {
+      history.replaceState({ page: 'home' }, '')
+    }
+  })
+
   it('exits the app from the first screen', () => {
     handleBackButton(false)
     expect(CapApp.exitApp).toHaveBeenCalledOnce()

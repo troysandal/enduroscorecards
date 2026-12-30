@@ -18,12 +18,19 @@ export interface ScoreCardStore {
   setAside(): Promise<void>;
   /** Native only: copies the file as it is, readable or not, to `path` in the cache directory. Returns its URI. */
   copyToCache(path: string): Promise<string>;
+  /** The draft (see draft.ts) is text in a file of its own. Null when there is none. */
+  loadDraft(): Promise<string | null>;
+  saveDraft(text: string): Promise<void>;
+  /** Does nothing when there is none. */
+  deleteDraft(): Promise<void>;
 }
 
 /** Part of a file name, so no colons. */
 const timestamp = () => new Date().toISOString().replace(/[:.]/g, '-');
 
 class FileStore implements ScoreCardStore {
+  private static readonly DRAFT = { path: 'draft.json', directory: Directory.Data };
+
   async exists(): Promise<boolean> {
     // List the folder rather than stat the file: a failed stat can't be told apart from a missing file
     try {
@@ -70,10 +77,30 @@ class FileStore implements ScoreCardStore {
   copyToCache(path: string): Promise<string> {
     return copyToCache('races.json', Directory.Data, path);
   }
+
+  async loadDraft(): Promise<string | null> {
+    if (!(await this.hasDraft())) { return null; }
+    const { data } = await Filesystem.readFile({ ...FileStore.DRAFT, encoding: Encoding.UTF8 });
+    return data as string;
+  }
+
+  async saveDraft(text: string): Promise<void> {
+    await Filesystem.writeFile({ ...FileStore.DRAFT, data: text, encoding: Encoding.UTF8 });
+  }
+
+  async deleteDraft(): Promise<void> {
+    if (await this.hasDraft()) { await Filesystem.deleteFile(FileStore.DRAFT); }
+  }
+
+  private async hasDraft(): Promise<boolean> {
+    const { files } = await Filesystem.readdir({ path: '', directory: Directory.Data });
+    return files.some((file) => file.name === FileStore.DRAFT.path);
+  }
 }
 
 class LocalStorageStore implements ScoreCardStore {
   static LOCAL_DB_KEY = "enduro_time_card"
+  static DRAFT_KEY = `${LocalStorageStore.LOCAL_DB_KEY}.draft`
 
   async exists(): Promise<boolean> {
     try {
@@ -110,6 +137,18 @@ class LocalStorageStore implements ScoreCardStore {
 
   async copyToCache(): Promise<string> {
     throw new Error('the web has no database file');
+  }
+
+  async loadDraft(): Promise<string | null> {
+    return localStorage.getItem(LocalStorageStore.DRAFT_KEY);
+  }
+
+  async saveDraft(text: string): Promise<void> {
+    localStorage.setItem(LocalStorageStore.DRAFT_KEY, text);
+  }
+
+  async deleteDraft(): Promise<void> {
+    localStorage.removeItem(LocalStorageStore.DRAFT_KEY);
   }
 }
 

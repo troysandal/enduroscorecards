@@ -1,12 +1,13 @@
 # Release Notes
 
-## 1.2 (10) · 2026-12-30 · 9874c1a
+## 1.2 (10) · 2026-12-30 · a38c867
 
 What's New
 - Time Keeper scoring now matches Moto-Tally, so some saved cards may show a different score
   - Start checks now charge points for being early, and so do Known checks in AMA races
 - New Finish check for the end of a Time Keeper race
 - New Help for score cards. It opens on your first new card, and any time from the card's menu
+- Unsaved changes to a Score Card now come back if your phone closes the app in the background
 - Score Card photos now keep the camera's full detail. Photos you already saved don't change
 - New crop screen for photos. It has no Rotate button, so turn a sideways photo in your photo app first
 - If your saved races can't be read, a new screen helps you try again, email us the file or start fresh

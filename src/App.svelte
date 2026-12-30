@@ -8,8 +8,11 @@
   import { SprintTest, SprintTestTime } from './models/sprint'
   import { CheckpointTypes, riderMinuteNumber } from './models/timekeeper'
   import { TimeKeeperEnduro as EnduroTK, SprintEnduro as EnduroSP } from './models/race'
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
+  import { App as CapApp } from '@capacitor/app'
+  import { Capacitor } from '@capacitor/core'
   import { loadDB, readHelpShown, saveDB, startFresh, type Database, type LoadProblem } from './db/database'
+  import { clearDraft, saveDraft, takeDraft } from './db/draft'
   import { installAndroidBackButton } from './lib/backButton'
   import { initMail } from './lib/mail.svelte'
   import { initTips, tips } from './lib/tips.svelte'
@@ -39,6 +42,9 @@
   /** Why the database can't be used. Nothing is saved while this is set, or it would be replaced. */
   let loadProblem = $state<LoadProblem | null>(null)
   let editDirty = $state(false)
+  let editPage = $state<ReturnType<typeof EditPage>>()
+  /** The open card with the unsaved edits of its draft, until it is saved or closed. */
+  let restored = $state<Race | null>(null)
 
   const editHash = (id: string) => `#/edit/${id}`
 
@@ -64,12 +70,15 @@
     editingId = null
     editDirty = false
     helpFor = null
+    restored = null
+    void clearDraft()
   }
 
-  const showEdit = (id: string) => {
+  const showEdit = (id: string, edited: Race | null = null) => {
     const item = items.find((i) => i.id === id)
     if (!item) return false
     editingId = id
+    restored = edited
     helpFor = null
     page = pageForType(item.raceType)
     return true
@@ -122,6 +131,14 @@
     window.addEventListener('popstate', handlePopState)
     installAndroidBackButton()
     initMail()
+    // Each platform sends both of these. Listen only to its first: two writes at once could mix.
+    if (Capacitor.getPlatform() === 'android') {
+      void CapApp.addListener('pause', keepDraft)
+    } else {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) { void keepDraft() }
+      })
+    }
 
     void start()
 
@@ -137,29 +154,52 @@
       }
     }
     await load()
-    isLoading = false
   }
 
   /** At launch, and again for each Try again on the recovery page. */
   const load = async () => {
     const loaded = await loadDB()
-    if (loaded.status === 'ok') openDatabase(loaded.db, loaded.firstLaunch)
-    else loadProblem = loaded.status
+    if (loaded.status === 'ok') {
+      openDatabase(loaded.db, loaded.firstLaunch, await takeDraft(loaded.db.races))
+    } else {
+      loadProblem = loaded.status
+    }
+    isLoading = false
+    if (restored) {
+      await tick()
+      await keepDraft()
+    }
   }
 
   const handleStartFresh = async () => {
     openDatabase(await startFresh(), false)
+    await clearDraft()
+  }
+
+  /**
+   * Keeps the open card's unsaved edits in a file, or deletes that file when there are none. The phone can
+   * close the app whenever another app is in front, without a warning, so this runs as the app goes there.
+   */
+  const keepDraft = async () => {
+    // Until the database is open, a draft on the phone may still be needed
+    if (isLoading || loadProblem) { return }
+    const edited = page === 'home' ? null : editPage?.unsavedRace()
+    if (edited && editingItem) {
+      await saveDraft(edited, editingItem)
+    } else {
+      await clearDraft()
+    }
   }
 
   /** Shows the app. Runs once: from here on there is a database that may be saved. */
-  const openDatabase = (db: Database, firstLaunch: boolean) => {
+  const openDatabase = (db: Database, firstLaunch: boolean, draft: Race | null = null) => {
     items = db.races
     helpShown = db.helpShown
     initTips(db.hasTipped, save)
-    const hashId = location.hash.match(/^#\/edit\/(.+)$/)?.[1]
+    const openId = draft?.id ?? location.hash.match(/^#\/edit\/(.+)$/)?.[1]
     history.replaceState({ page: 'home' }, '', '#/')
-    if (hashId && showEdit(hashId)) {
-      pushEdit(hashId)
+    if (openId && showEdit(openId, draft)) {
+      pushEdit(openId)
     } else {
       showWelcome = firstLaunch
     }
@@ -292,8 +332,10 @@
   }
 
   const handleSave = async (updated: Race) => {
+    restored = null // first, or the page would start again from the draft when the card changes
     items = items.map((item) => (item.id === updated.id ? updated : item))
     await save()
+    await keepDraft()
     await pruneRaceImages(updated.id, updated.imagePath)
   }
 
@@ -319,7 +361,7 @@
       onDelete={handleDelete}
     />
   {:else if (page === "sprint" || page === "timekeeper") && editingItem?.raceType }
-      <EditPage race={editingItem} onSave={handleSave} onBack={handleBack} onDelete={handleDeleteOpen} onHelp={() => { helpFor = editingItem.raceType }} bind:isDirty={editDirty} />
+      <EditPage bind:this={editPage} race={editingItem} edited={restored ?? undefined} onBeforePhoto={keepDraft} onSave={handleSave} onBack={handleBack} onDelete={handleDeleteOpen} onHelp={() => { helpFor = editingItem.raceType }} bind:isDirty={editDirty} />
   {/if}
 
   {#if showTypePicker}

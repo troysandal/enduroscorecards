@@ -37,6 +37,7 @@ npm run test:smoke:android -- --device Pixel_Play   # another AVD or simulator, 
 | `03-persistence` | An unsaved edit survives the background; a saved card survives a kill |
 | `04-discard-guard` | The system "Discard changes?" dialog; Android's Back button |
 | `05-date-picker` | The native date picker |
+| `06-unsaved-edits` | Unsaved edits come back after the phone closes the app in the background |
 | `07-keyboard-layout` | The layout with the OS keyboard, then our keypad |
 
 Known limits:

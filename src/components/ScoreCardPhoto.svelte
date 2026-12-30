@@ -16,9 +16,11 @@
 
   interface Props {
     viewModel: RaceViewModelBase<Race>
+    /** Runs before the camera or the photo library opens. */
+    onBeforePhoto: () => Promise<void>
   }
 
-  let { viewModel }: Props = $props()
+  let { viewModel, onBeforePhoto }: Props = $props()
 
   let scannerAvailable = $state(false)
   let showPhoto = $state(false)
@@ -29,8 +31,13 @@
 
   const imagePath = $derived(viewModel.race.imagePath)
 
+  async function getPhoto(source?: PhotoSource): Promise<boolean> {
+    await onBeforePhoto()
+    return onScanViewModel(viewModel, source)
+  }
+
   async function onScan() {
-    showPhoto = await onScanViewModel(viewModel)
+    showPhoto = await getPhoto()
   }
 
   /** Open the viewer when the card has a photo, otherwise scan one (when this device can). */
@@ -52,7 +59,7 @@
     pickingSource = false
     const reopen = retaking
     retaking = false
-    const added = await onScanViewModel(viewModel, source)
+    const added = await getPhoto(source)
     // Show the photo again when no new one was taken (picker cancelled, scan failed) while retaking.
     showPhoto = added || reopen
   }
@@ -75,7 +82,7 @@
     }
     showPhoto = false
     // Show the photo again when no new one was taken (camera cancelled, confirm declined, scan failed).
-    await onScanViewModel(viewModel)
+    await getPhoto()
     showPhoto = true
   }
 

@@ -12,9 +12,10 @@ export abstract class RaceViewModelBase<TRace extends Race> {
   /** The scan in flight, if any. `cancelScan` marks it so its result is thrown away when it arrives. */
   private currentRun: { cancelled: boolean } | undefined;
 
-  constructor(race: TRace) {
+  /** `saved` is the card as it was last saved, when `race` already has unsaved edits. */
+  constructor(race: TRace, saved: TRace = race) {
     this.race = $state($state.snapshot(race)) as TRace;
-    this.raceLKG = $state($state.snapshot(race)) as TRace;
+    this.raceLKG = $state($state.snapshot(saved)) as TRace;
   }
 
   protected abstract applyScanRows(rows: ScanRow[]): boolean;

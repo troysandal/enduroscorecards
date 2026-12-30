@@ -18,9 +18,9 @@ export class SprintViewModel extends RaceViewModelBase<SprintRace> implements Ra
    * card isn't dirty just for being opened.
    */
   ensureRow(): this {
-    if (this.race.timeCard.tests.length === 0) {
-      this.race.timeCard.tests = this.initialTests()
-      this.raceLKG.timeCard.tests = $state.snapshot(this.race.timeCard.tests) as SprintTestData[]
+    // Each on its own: a draft has the row already, the saved copy beside it doesn't
+    for (const { timeCard } of [this.race, this.raceLKG]) {
+      if (timeCard.tests.length === 0) { timeCard.tests = this.initialTests() }
     }
     return this
   }
