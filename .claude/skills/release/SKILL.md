@@ -24,12 +24,12 @@ gh run list --branch main --limit 3
 gh pr list
 ```
 
-A release is tagged once it is uploaded. **If the version in the project has no tag**, it was either uploaded and never tagged, or prepared and never uploaded. Git can't tell which, so ask.
+A build counts as **released** once anyone received it, testers included: TestFlight, any Google Play testing track, or production. Released builds are tagged. **If the version in the project has no tag**, it was either uploaded and never tagged, or prepared and never uploaded. Git can't tell which, so ask.
 
 | Answer | Build number | Release notes |
 |---|---|---|
 | Never uploaded | Keep it | Update its section |
-| Uploaded to a store or TestFlight, but not released | Raise it | Update its section |
+| Uploaded, but nobody received it (rejected or withdrawn) | Raise it | Update its section |
 | Released | Raise it. Offer to tag the old one | Add a new section |
 
 Next, draft the "What's New" bullets with the `release-notes` skill, in your reply and not in the file yet. They decide the version.
@@ -49,7 +49,8 @@ A last number of 0 is left off, as in earlier releases (`set-version` writes 1.3
 Then ask, in one go:
 
 - **The bullets and the version**: show both, and say which bullet decided the bump.
-- **The highest build number in App Store Connect and in Play Console**: only the user can see these. Xcode has silently raised a taken number at upload before, so the number in the project isn't proof.
+- **Where it is going** on each store: TestFlight or the App Store; Internal, Closed or Open testing, or Production. Ask which build is on that track now, because the tracks can be far apart.
+- **The highest build number in App Store Connect and in Play Console**: only the user can see these. In Play Console it is in the App bundle explorer; a track's own page shows only the builds on that track. Xcode has silently raised a taken number at upload before, so the number in the project isn't proof.
 - **Open PRs** that look like they belong in this release. If one is merged, go over the bullets and the version again.
 
 Stop if there is nothing new for users since the last release, or if CI is red on main.
@@ -75,7 +76,7 @@ Commit the changed files as `Set the version to 1.3 (11)`. This is the **release
 .claude/skills/release/scripts/check.sh
 ```
 
-Run it in the background. It takes a while, starts its own dev server, and erases the app's data on the iPhone 17 simulator and the Pixel_5 emulator. No other build may use this worktree meanwhile, because the steps share `dist/`. Write the release notes to the file (step 4) only after it ends: the script fails if a tracked file or HEAD changes.
+Run it in the background. It takes about 10 minutes, starts its own dev server, and erases the app's data on the iPhone 17 simulator and the Pixel_5 emulator. No other build may use this worktree meanwhile, because the steps share `dist/`. Write the release notes to the file (step 4) only after it ends: the script fails if a tracked file or HEAD changes.
 
 Only `PASSED` counts, from a run with no arguments. A step that couldn't run (no simulator, Maestro missing) hasn't passed.
 
@@ -89,6 +90,7 @@ Put the agreed bullets in `docs/release_notes.md` as the `release-notes` skill d
 
 - The heading is `## 1.3 (11) · <today> · <release commit>`.
 - If the top section is for a release that never shipped, update that section, heading included, instead of adding one. Its starting point is then the section below it.
+- The file covers what changed since the last release. If a track is further behind, also write "What's New" text for it in your reply, from the sections since the build it has now. For example, a track still on 1.0 also needs the main points of 1.1.
 - Play Console allows 500 characters per language, so if the bullets are longer, also write a shorter version for it in your reply.
 
 Commit as `Name 1.3 (11) in the release notes`.
@@ -126,7 +128,7 @@ Give the user this list, filled in:
 1. **On a phone**, try what the automated tests can't: take a photo and choose one, share a card, open Tip Me!, and update over the store version to check that saved cards are still there. Add anything risky in this release.
 2. **iOS**: `npx cap open ios`, choose Any iOS Device, then Product > Archive > Distribute App. Choose Custom > App Store Connect > Upload and turn off **Manage Version and Build Number**. With it on, Xcode raises a taken build number only in the copy it uploads, so iOS no longer matches Android and the tag. The upload summary must say 1.3 (11). If it shows a higher build, or the upload fails because the number is taken, stop: both apps need a new one.
 3. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release. Upload the `.aab` in Play Console and check that it says 11 (1.3).
-4. **What's New**: the bullets, ready to paste, and the short version for Play Console.
+4. **What's New**: the text for each track it is going to, ready to paste, with the short version for Play Console.
 5. Tell me when both are uploaded, so I can tag it.
 
 ## 8. Tag it and publish the GitHub release
@@ -136,18 +138,20 @@ The tag records what each build number contains, and the next release starts fro
 Once the user confirms the uploads and that both show the agreed build number:
 
 ```bash
-git tag -a v1.3-build11 <release commit> -m '1.3 (11): iOS and Android'
+git tag -a v1.3-build11 <release commit> -m '1.3 (11): TestFlight and Google Play Internal testing'
 git push origin v1.3-build11
 ```
 
-Name only the stores it went to. Then make the GitHub release, with this version's section of the release notes, from the main checkout:
+Name the tracks it went to. Then make the GitHub release, with this version's section of the release notes, from the main checkout:
 
 ```bash
 NOTES=$(mktemp)
 awk -v h='## 1.3 (11) ' '/^## /{on = index($0, h) == 1; next} on' docs/release_notes.md >| "$NOTES"
 cat "$NOTES"    # must be this version's bullets, and not empty
-gh release create v1.3-build11 --verify-tag --title '1.3 (11)' --notes-file "$NOTES"
+gh release create v1.3-build11 --prerelease --verify-tag --title '1.3 (11)' --notes-file "$NOTES"
 ```
+
+Leave out `--prerelease` if it went to production on either store. When a tagged build is promoted to production later, run `gh release edit <tag> --prerelease=false --latest`; it needs no new build or tag.
 
 `docs/release_notes.md` stays the source: to correct the notes, change it there first, then run `gh release edit`. The repo is public, so don't attach the `.aab` or `.ipa`.
 
