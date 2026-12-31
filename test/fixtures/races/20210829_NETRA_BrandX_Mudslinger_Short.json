@@ -25,7 +25,7 @@
     {"startMinute": 15, "points": 48, "epoints": 1446, "scoredChecks": 6, "disqualified": true, "t": "15 26:06 27 48 49 63:00 - - - - - -", "s": "0 11/636 1 21 1 14/810 0 0 0 0 0 0"},
     {"startMinute": 11, "points": 35, "epoints": 699, "scoredChecks": 5, "disqualified": true, "t": "11 23:09 23 44 43 - - - - - - -", "s": "0 12/699 0 21 2 0 0 0 0 0 0 0"},
     {"startMinute": 12, "points": 40, "epoints": 827, "scoredChecks": 5, "disqualified": true, "t": "12 26:17 27 52 52 - - - - - - -", "s": "0 14/827 1 25 0 0 0 0 0 0 0 0"},
-    {"startMinute": 8, "points": 43, "epoints": 635, "scoredChecks": 5, "disqualified": true, "t": "8 19:05 19 43 43 - - - - - - -", "s": "8 11/635 0 24 0 0 0 0 0 0 0 0", "knownIssue": "Known timed at the start minute was charged 8 points (= the start minute) by moto-tally; every other such Known is free; cause unknown"},
+    {"startMinute": 8, "points": 43, "epoints": 635, "scoredChecks": 5, "disqualified": true, "t": "8 19:05 19 43 43 - - - - - - -", "s": "8 11/635 0 24 0 0 0 0 0 0 0 0", "knownIssue": "Known timed at the start minute was charged 8 points (= the start minute); every other such Known is free; cause unknown"},
     {"startMinute": 7, "points": 45, "epoints": 683, "scoredChecks": 5, "disqualified": true, "t": "7 18:53 18 50 49 - - - - - - -", "s": "0 11/683 0 32 2 0 0 0 0 0 0 0"},
     {"startMinute": 17, "points": 47, "epoints": 840, "scoredChecks": 5, "disqualified": true, "t": "17 31:30 36 62 61 - - - - - - -", "s": "0 14/840 5 26 2 0 0 0 0 0 0 0"},
     {"startMinute": 17, "points": 51, "epoints": 769, "scoredChecks": 5, "disqualified": true, "t": "17 30:19 35 61 59 - - - - - - -", "s": "0 13/769 5 26 7 0 0 0 0 0 0 0"},

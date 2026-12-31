@@ -35,7 +35,7 @@
     {"startMinute": 14, "points": 122, "epoints": 1956, "scoredChecks": 11, "t": "14 25:43 24 45:53 47 58 61 14 50 46 65", "s": "0 11/673 2 21/1283 2 11 3 0 36 17 19"},
     {"startMinute": 9, "points": 129, "epoints": 2068, "scoredChecks": 11, "t": "9 20:06 18 42:22 43 58 58 11 52 49 67", "s": "0 11/636 7 24/1432 1 15 0 0 41 12 18"},
     {"startMinute": 18, "points": 134, "epoints": 1911, "scoredChecks": 11, "t": "18 29:06 27 48:45 50 62 64 19 59 54 71", "s": "0 11/636 7 21/1275 2 12 2 0 40 22 17"},
-    {"startMinute": 27, "points": 143, "epoints": 2588, "scoredChecks": 11, "t": "27 44:35 42 68:33 64 76 77 34 75 70 89", "s": "0 17/1025 7 26/1563 17 12 1 0 41 22 0", "knownIssue": "BrandX late Known (62 min after start, more than 60): moto-tally counts it (0 points) and ends the card there, ours DQs at it; rule question parked, see triage doc"},
+    {"startMinute": 27, "points": 143, "epoints": 2588, "scoredChecks": 11, "t": "27 44:35 42 68:33 64 76 77 34 75 70 89", "s": "0 17/1025 7 26/1563 17 12 1 0 41 22 0", "knownIssue": "BrandX late Known (62 min after start, more than 60): the posted result counts it (0 points) and ends the card there, ours DQs at it; rule question parked, see triage doc"},
     {"startMinute": 10, "points": 165, "epoints": 2564, "scoredChecks": 11, "t": "10 23:04 20 50:40 46 61 61 11 53 49 68", "s": "0 13/754 12 30/1810 17 15 0 0 42 17 19"},
     {"startMinute": 20, "points": 86, "epoints": 1724, "scoredChecks": 10, "disqualified": true, "t": "20 30:00 30 49:44 50 61 61 20 58 56 -", "s": "0 10/570 0 19/1154 1 11 0 0 38 7 0"},
     {"startMinute": 17, "points": 80, "epoints": 1900, "scoredChecks": 9, "disqualified": true, "t": "17 26:16 26 49:24 48 59 59 17 52 - -", "s": "0 9/526 0 23/1374 2 11 0 0 35 0 0"},

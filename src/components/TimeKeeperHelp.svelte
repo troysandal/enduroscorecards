@@ -1,6 +1,6 @@
 <script lang="ts">
   // What the help sheet says about a time keeper card. The scoring statements must hold for both formats,
-  // or say which one they are about: see docs/rules/mototally-scoring.md.
+  // or say which one they are about: see docs/rules/timekeeper-scoring.md.
   import { CheckpointTypes } from '../models/timekeeper';
   import { CHECK_FLAGS, CHECK_NAMES, CHECK_ORDER } from '../lib/checkTypes';
   import DqPill from './DqPill.svelte';

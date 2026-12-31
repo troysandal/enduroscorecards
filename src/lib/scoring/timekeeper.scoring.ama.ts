@@ -5,7 +5,7 @@
  * format scoring to avoid cross contamination.
  *
  * NOTE - Though the rules might say "not penalized for being early to a Start" we go
- * by what is written on the score card just like MotoTally.  Its up to the club
+ * by what is written on the score card.  Its up to the club
  * to write what they want on your score card.  If they write a minute earlier
  * than your own at a Start control, this scoring library will penalize you.
  *
@@ -106,9 +106,9 @@ export class SecretScoring extends TimedScoring {
  * are early. There is no penalty for arriving early at a known control,
  * unless a rider is more than 15 minutes early.
  *
- * MotoTally Rules
- * Leaving early, it uses the 2pt/5pt rule like Secrets vs what the AMA rule
- * above says - 2pt/min.  We assume MotoTally is correct.
+ * ScoringSpec
+ * Leaving early uses the 2pt/5pt rule like Secrets, not the 2pt/min of the AMA
+ * rule above.  The ScoringSpec wins.
  */
 export class KnownScoring extends TimedScoring {
   constructor(check: Checkpoint) {
@@ -138,8 +138,8 @@ export class KnownScoring extends TimedScoring {
  * are early. There is no penalty for arriving early at a known control,
  * unless a rider is more than 15 minutes early.
  *
- * MotoTally Rules
- * Has a dedicated Finish Control checkpoint to handle this Known.
+ * ScoringSpec
+ * Defines a separate Finish Control checkpoint for this Known.
  */
 export class FinishScoring extends CheckScoringAMA {
   constructor(check: Checkpoint) {

@@ -28,11 +28,11 @@ export type TimeCard = {
   startMinute: number;
   points: number;
   epoints: number;
-  // Official "Max Chk" - number of checks counted before a DQ (dropped included)
+  // Posted "Max Chk" - number of checks counted before a DQ (dropped included)
   scoredChecks?: number;
   disqualified?: boolean;
-  // Only present when this card's check types differ from the race's (e.g. an E the
-  // site posted without seconds is scored as a Secret for that rider).
+  // Only present when this card's check types differ from the race's (e.g. an E
+  // posted without seconds is scored as a Secret for that rider).
   checkTypes?: CheckType[];
   // Card can't be verified from the published results; the reason it is skipped.
   knownIssue?: string;

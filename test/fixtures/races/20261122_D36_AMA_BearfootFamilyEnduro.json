@@ -50,7 +50,7 @@
     {"startMinute": 19, "points": 36, "epoints": 545, "scoredChecks": 2, "disqualified": true, "t": "28:35 46 - - 61:37 58 74:05 63", "s": "9/545 27 0 0 42/2527 39 55/3275 44"},
     {"startMinute": 16, "points": 58, "epoints": 1210, "scoredChecks": 2, "disqualified": true, "t": "36:40 54 80 101 - - - -", "s": "20/1210 38 0 0 0 0 0 0"},
     {"startMinute": 15, "points": 90, "epoints": 2612, "scoredChecks": 2, "disqualified": true, "t": "59:02 61 - - - - - -", "s": "44/2612 46 0 0 0 0 0 0"},
-    {"startMinute": 7, "points": 29, "epoints": 0, "scoredChecks": 1, "disqualified": true, "checkTypes": "SSSSESES", "t": "836 - - - - - - -", "s": "29 0 0 0 0 0 0 0", "knownIssue": "Check 1 time printed as 836 but moto-tally scored it as 36 (29 points = 36 - 7): mistyped time on the page, fixture left as posted"},
+    {"startMinute": 7, "points": 29, "epoints": 0, "scoredChecks": 1, "disqualified": true, "checkTypes": "SSSSESES", "t": "836 - - - - - - -", "s": "29 0 0 0 0 0 0 0", "knownIssue": "Check 1 time printed as 836 but it was scored as 36 (29 points = 36 - 7): mistyped time on the page, fixture left as posted"},
     {"startMinute": 15, "points": 44, "epoints": 2612, "scoredChecks": 1, "disqualified": true, "t": "59:02 - - - - - - -", "s": "44/2612 0 0 0 0 0 0 0"}
   ]
 }
