@@ -22,7 +22,7 @@ if [[ $# -ne 2 || ! $VERSION =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ || ! $BUILD =~ ^[1-9
 fi
 
 # The builds are in the main checkout, also when this runs from a worktree.
-GIT_DIR_MAIN=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+GIT_DIR_MAIN=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --path-format=absolute --git-common-dir) || exit 1
 MAIN=$(dirname "$GIT_DIR_MAIN")
 RELEASES=${TIMECARD_RELEASES:-$HOME/depot/timecard_releases}
 ARCHIVES=${TIMECARD_XCODE_ARCHIVES:-$HOME/Library/Developer/Xcode/Archives}
@@ -56,6 +56,7 @@ identity() {
 uploads() {
   local count i
   count=$(plist "$1" Distributions) || return 0
+  [[ $count =~ ^[0-9]+$ ]] || return 0
   for ((i = 0; i < count; i++)); do
     if [[ $(plist "$1" "Distributions.$i.destination") == upload &&
       $(plist "$1" "Distributions.$i.uploadEvent.state") == success ]]; then
@@ -145,7 +146,8 @@ save_android() {
     fail "$AAB is ${found:-unreadable}, not $APP_ID $VERSION $BUILD"
     return 1
   fi
-  names=$(unzip -Z1 "$AAB") || { fail "$AAB is damaged"; return 1; }
+  unzip -tq "$AAB" >/dev/null 2>&1 || { fail "$AAB is damaged"; return 1; }
+  names=$(unzip -Z1 "$AAB")
   if ! grep -qE '^META-INF/[^/]+\.SF$' <<<"$names" || ! grep -qE '^META-INF/[^/]+\.(RSA|EC|DSA)$' <<<"$names"; then
     fail "$AAB isn't signed, so it can't be what was uploaded"
     return 1
@@ -163,7 +165,6 @@ save_android() {
   PARTIAL="$dest.partial"
   cp -p "$AAB" "$PARTIAL" || { fail "couldn't copy the bundle"; return 1; }
   cmp -s "$AAB" "$PARTIAL" || { fail "the copy isn't the same as the bundle"; return 1; }
-  unzip -tq "$PARTIAL" >/dev/null || { fail "$AAB is damaged"; return 1; }
   mv "$PARTIAL" "$dest" || return 1
   PARTIAL=""
   echo "Android: saved $dest"
