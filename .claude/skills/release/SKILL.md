@@ -1,6 +1,6 @@
 ---
 name: release
-description: Take a new version of Enduro Score Cards from main to ready-to-upload for the App Store and Google Play. Sets the version and build number, runs every check (lint, format, types, unit, Cypress, Maestro on iOS and Android, release builds), updates the release notes, opens the release PR, prepares the native projects, then tags what shipped and publishes the GitHub release. The user archives, uploads and submits. Use whenever the user wants to release, ship, cut or prepare a store build, get a version ready for TestFlight or Play Console, bump the build number, or asks whether the app is ready to release. For the "What's New" text alone, use release-notes.
+description: Take a new version of Enduro Score Cards from main to ready-to-upload for the App Store and Google Play. Sets the version and build number, runs every check (lint, format, types, unit, Cypress, Maestro on iOS and Android, release builds), updates the release notes, opens the release PR, prepares the native projects, then saves a copy of the uploaded builds, tags what shipped and publishes the GitHub release. The user archives, uploads and submits. Use whenever the user wants to release, ship, cut or prepare a store build, get a version ready for TestFlight or Play Console, bump the build number, or asks whether the app is ready to release. For the "What's New" text alone, use release-notes.
 ---
 
 # Release
@@ -117,6 +117,8 @@ If the release commit isn't in main, the PR was squashed or rebased. Tell the us
 
 The diff must be empty. If it isn't, something else was merged and what would ship isn't what was tested. Go back to step 1 for the new commits, because they can change the bullets, the version and so the build number. Then do steps 2 to 5 again in a new worktree, with a new PR.
 
+Ask the user to close Xcode, and to keep it closed until step 7. `npm ci` puts back the plugins' own package files, and an open Xcode reacts by adding a Capacitor entry to `Package.resolved`.
+
 ```bash
 npm ci        # if a dev server runs from this checkout, ask the user to stop it; don't skip this
 find public -name .DS_Store -delete    # Finder's files, which would be copied into the app
@@ -137,16 +139,23 @@ Give the user this list, filled in:
 
 1. **On a phone**, try what the automated tests can't: take a photo and choose one, share a card and open Tip Me!. Add anything risky in this release.
 2. **iOS**: `npx cap open ios`, choose Any iOS Device, then Product > Archive > Distribute App. Choose Custom > App Store Connect > Upload and turn off **Manage Version and Build Number**. With it on, Xcode raises a taken build number only in the copy it uploads, so iOS no longer matches Android and the tag. The upload summary must say 1.3 (11). If it shows a higher build, or the upload fails because the number is taken, stop: both apps need a new one.
-3. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release. Upload the `.aab` in Play Console and check that it says 11 (1.3). If signing fails with "Operation not permitted" on the `.jks` file, Android Studio has reused a Gradle daemon started from a terminal, such as by the checks, and macOS doesn't let that one read the Desktop. Find it with `./gradlew --status` in `android/`, stop it if it is idle (ask first if another session started it), and build again.
+3. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release, into the default folder (`android/app/release`), where step 8 looks for it. Upload the `.aab` in Play Console and check that it says 11 (1.3). If signing fails with "Operation not permitted" on the `.jks` file, Android Studio has reused a Gradle daemon started from a terminal, such as by the checks, and macOS doesn't let that one read the Desktop. Find it with `./gradlew --status` in `android/`, stop it if it is idle (ask first if another session started it), and build again.
 4. **What's New**: the text for each track it is going to, ready to paste, with the short version for Play Console.
 5. **After the upload**, update a phone that has the previous build from TestFlight and Play, and check that its saved cards are still there. This needs the store's own build, because a phone can refuse a local build over it.
-6. Tell me when both are uploaded, so I can tag it.
+6. Don't build again in either program until I have saved the builds: a new one replaces the `.aab` that was uploaded.
+7. Tell me when both are uploaded, so I can save the builds and tag it.
 
-## 8. Tag it and publish the GitHub release
+## 8. Save the builds, tag it and publish the GitHub release
+
+Once the user confirms the uploads and that both show the agreed build number, save the builds first. Crash reports can't be read without the symbols and the mapping file in them, and a rebuild doesn't give the same ones.
+
+```bash
+.claude/skills/release/scripts/archive.sh 1.3 11
+```
+
+It checks the Xcode archive and the `.aab`, and copies them to `~/depot/timecard_releases`. Don't tag until it exits 0. If it says that Xcode uploaded the archive under another number, stop: both apps need a new build. For anything else, fix the cause and run it again. It never replaces a copy that is already there, so if one differs, show the user and let them decide.
 
 The tag records what each build number contains, and the next release starts from it, so don't leave it out.
-
-Once the user confirms the uploads and that both show the agreed build number:
 
 ```bash
 git tag -a v1.3-build11 <release commit> -m '1.3 (11): TestFlight and Google Play Internal testing'
@@ -164,6 +173,6 @@ gh release create v1.3-build11 --prerelease --verify-tag --title '1.3 (11)' --no
 
 Leave out `--prerelease` if it went to production on either store. When a tagged build is promoted to production later, run `gh release edit <tag> --prerelease=false --latest`; it needs no new build or tag.
 
-`docs/release_notes.md` stays the source: to correct the notes, change it there first, then run `gh release edit`. The repo is public, so don't attach the `.aab` or `.ipa`.
+`docs/release_notes.md` stays the source: to correct the notes, change it there first, then run `gh release edit`. The repo is public, so don't attach the `.aab`, `.ipa` or `.xcarchive`.
 
 Then remove the release worktree and its branch.
