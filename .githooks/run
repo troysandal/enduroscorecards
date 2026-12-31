@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs an npm script for a git hook, or says why it can't.
+# Usage: .githooks/run <script>. Git starts hooks at the top of the worktree.
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "git hook: npm is not on the PATH. Run git from a terminal, or skip the checks with --no-verify." >&2
+  exit 1
+fi
+
+if [ ! -d node_modules/.bin ]; then
+  echo "git hook: node_modules is missing in $(pwd). Run npm ci, or skip the checks with --no-verify." >&2
+  exit 1
+fi
+
+exec npm run --silent "$1"
