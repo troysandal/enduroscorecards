@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pushing only tags or deleting branches changes no code on a branch: no checks.
+
+checks_needed=no
+while read -r _ local_oid remote_ref _; do
+  case "$remote_ref" in
+    refs/tags/*) continue ;;
+  esac
+  # A deleted ref has an id of only zeros
+  case "$local_oid" in
+    *[!0]*) checks_needed=yes ;;
+  esac
+done
+
+if [ "$checks_needed" = no ]; then
+  exit 0
+fi
+
+exec .githooks/run check:push

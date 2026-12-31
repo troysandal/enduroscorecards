@@ -14,6 +14,8 @@ npm run dev:cap          # vite dev server http://localhost:5174 for iOS and And
 npm run lint             # oxlint; `npm run lint:fix` applies the safe fixes
 npm run format           # oxfmt, rewrites the files; `npm run format:check` only checks, as CI does
 npm run compile          # type check (tsc -b); for cypress/ run `npx tsc --noEmit -p cypress/tsconfig.json`
+npm run check:commit     # lint, format check and both type checks; the pre-commit hook runs it
+npm run check:push       # unit tests and a build outside `dist`; the pre-push hook runs it
 npm test                 # vitest (watch mode); specs live in test/specs
 npx vitest run test/specs/test.db.ts   # single spec file
 npx vitest run -t "name"               # single test by name
@@ -36,6 +38,7 @@ scripts/android-memory.py record NAME   # memory use of the app on a connected A
 - Lint rules are in `.oxlintrc.json`. In `.svelte` files Oxlint checks only the `<script>` block, without the rules that need types (such as unawaited promises) and without `no-unused-vars`. `.svelte.ts` files get every rule, and so do `scripts/` and the root config files, which no type check covers in full. Mark a promise that is deliberately not awaited with `void`.
 - Oxfmt decides the layout (`.oxfmtrc.json`): run `npm run format` before committing. The body of an `if`, `else` or loop always has braces and its own lines, never `if (x) { return }`. Oxlint doesn't see a missing brace in Svelte markup, such as in an `onclick`. For a table that reads better by hand, put `// oxfmt-ignore` alone on the line above it. Markdown, YAML and `test/fixtures` are not formatted.
 - `scripts/e2e.mjs` groups the specs by the times in `cypress/timings.json`; a spec without a time still runs. After adding or growing specs, refresh the times with `npm run test:e2e -- --update-timings`. A spec file over 60 seconds gets a warning, locally and in CI: split it by topic.
+- Git hooks (`.githooks`) run `check:commit` before a commit and `check:push` before a push, except one of only tags or deletions. `npm install` and `npm ci` turn them on (`prepare`). They check the files on disk, not the staged files or the pushed commits, and fail in a worktree without `node_modules`. `--no-verify` skips them; CI still runs every check.
 - CI (`.github/workflows`) runs the lint, the format check, both type checks, the unit tests, Cypress (6 groups, one machine each) and `npm run build`. A push to main then deploys `dist` to GitHub Pages.
 
 ## Architecture
