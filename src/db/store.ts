@@ -7,7 +7,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { copyToCache } from '../lib/share/cacheFile';
 
-type ScoreCardDb = object
+type ScoreCardDb = object;
 
 export interface ScoreCardStore {
   /** False only when we know nothing has been saved. load() also returns null for an unreadable database. */
@@ -63,7 +63,7 @@ class FileStore implements ScoreCardStore {
       data: JSON.stringify(db),
       encoding: Encoding.UTF8,
     });
-  } 
+  }
 
   async setAside(): Promise<void> {
     await Filesystem.rename({
@@ -79,7 +79,9 @@ class FileStore implements ScoreCardStore {
   }
 
   async loadDraft(): Promise<string | null> {
-    if (!(await this.hasDraft())) { return null; }
+    if (!(await this.hasDraft())) {
+      return null;
+    }
     const { data } = await Filesystem.readFile({ ...FileStore.DRAFT, encoding: Encoding.UTF8 });
     return data as string;
   }
@@ -89,7 +91,9 @@ class FileStore implements ScoreCardStore {
   }
 
   async deleteDraft(): Promise<void> {
-    if (await this.hasDraft()) { await Filesystem.deleteFile(FileStore.DRAFT); }
+    if (await this.hasDraft()) {
+      await Filesystem.deleteFile(FileStore.DRAFT);
+    }
   }
 
   private async hasDraft(): Promise<boolean> {
@@ -99,8 +103,8 @@ class FileStore implements ScoreCardStore {
 }
 
 class LocalStorageStore implements ScoreCardStore {
-  static LOCAL_DB_KEY = "enduro_time_card"
-  static DRAFT_KEY = `${LocalStorageStore.LOCAL_DB_KEY}.draft`
+  static LOCAL_DB_KEY = 'enduro_time_card';
+  static DRAFT_KEY = `${LocalStorageStore.LOCAL_DB_KEY}.draft`;
 
   async exists(): Promise<boolean> {
     try {
@@ -115,22 +119,24 @@ class LocalStorageStore implements ScoreCardStore {
     try {
       const savedData = localStorage.getItem(LocalStorageStore.LOCAL_DB_KEY);
       if (savedData) {
-          return JSON.parse(savedData);
+        return JSON.parse(savedData);
       }
     } catch (e) {
-        console.error('Failed to parse localStorage data:', e);
-      }
+      console.error('Failed to parse localStorage data:', e);
+    }
     return null;
   }
 
   async save(db: ScoreCardDb): Promise<void> {
-    localStorage.setItem(LocalStorageStore.LOCAL_DB_KEY, JSON.stringify(db))
-  } 
+    localStorage.setItem(LocalStorageStore.LOCAL_DB_KEY, JSON.stringify(db));
+  }
 
   async setAside(): Promise<void> {
     const key = LocalStorageStore.LOCAL_DB_KEY;
     const savedData = localStorage.getItem(key);
-    if (savedData === null) { return; }
+    if (savedData === null) {
+      return;
+    }
     localStorage.setItem(`${key}.unreadable-${timestamp()}`, savedData);
     localStorage.removeItem(key);
   }
@@ -152,5 +158,6 @@ class LocalStorageStore implements ScoreCardStore {
   }
 }
 
-export const store: ScoreCardStore =
-  Capacitor.isNativePlatform() ? new FileStore() : new LocalStorageStore();
+export const store: ScoreCardStore = Capacitor.isNativePlatform()
+  ? new FileStore()
+  : new LocalStorageStore();

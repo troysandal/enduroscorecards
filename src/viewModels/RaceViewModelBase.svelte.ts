@@ -28,7 +28,9 @@ export abstract class RaceViewModelBase<TRace extends Race> {
   abstract get rowCount(): number;
 
   async scan(source?: PhotoSource): Promise<ScanApplyResult> {
-    if (this.currentRun) { return 'busy'; }
+    if (this.currentRun) {
+      return 'busy';
+    }
     const run = { cancelled: false };
     this.currentRun = run;
     this.scanning = true;
@@ -49,13 +51,18 @@ export abstract class RaceViewModelBase<TRace extends Race> {
    * the photo the plugin saved. A new scan can start straight away.
    */
   cancelScan(): void {
-    if (!this.currentRun) { return; }
+    if (!this.currentRun) {
+      return;
+    }
     this.currentRun.cancelled = true;
     this.currentRun = undefined;
     this.scanning = false;
   }
 
-  private async runScan(run: { cancelled: boolean }, source?: PhotoSource): Promise<ScanApplyResult> {
+  private async runScan(
+    run: { cancelled: boolean },
+    source?: PhotoSource,
+  ): Promise<ScanApplyResult> {
     const outcome = await scanCard(this.race.id, source);
     if (run.cancelled) {
       // The result is discarded; the photo the plugin saved for it must not be left behind.
@@ -96,7 +103,11 @@ export abstract class RaceViewModelBase<TRace extends Race> {
   }
 
   protected isBaseDirty(): boolean {
-    return this.race.name !== this.raceLKG.name || this.race.raceDate !== this.raceLKG.raceDate || this.race.imagePath !== this.raceLKG.imagePath;
+    return (
+      this.race.name !== this.raceLKG.name ||
+      this.race.raceDate !== this.raceLKG.raceDate ||
+      this.race.imagePath !== this.raceLKG.imagePath
+    );
   }
 
   save(onSave: (race: TRace) => void) {

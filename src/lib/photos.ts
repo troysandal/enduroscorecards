@@ -19,7 +19,9 @@ export async function imageUrl(imagePath: string): Promise<string> {
 }
 
 export async function deleteImage(imagePath: string | undefined): Promise<void> {
-  if (!imagePath || !Capacitor.isNativePlatform()) { return; }
+  if (!imagePath || !Capacitor.isNativePlatform()) {
+    return;
+  }
   try {
     await Filesystem.deleteFile({ path: imagePath, directory: PHOTO_DIRECTORY });
   } catch (e) {
@@ -29,7 +31,9 @@ export async function deleteImage(imagePath: string | undefined): Promise<void> 
 
 /** A `file://` URI or a plain path as a plain path. iOS spells its folders both `/var/...` and `/private/var/...`. */
 function plainPath(pathOrUri: string): string {
-  const path = pathOrUri.startsWith('file://') ? decodeURIComponent(pathOrUri.slice('file://'.length)) : pathOrUri;
+  const path = pathOrUri.startsWith('file://')
+    ? decodeURIComponent(pathOrUri.slice('file://'.length))
+    : pathOrUri;
   return path.replace(/^\/private\/var\//, '/var/');
 }
 
@@ -40,14 +44,20 @@ function plainPath(pathOrUri: string): string {
  * a photo left behind must not fail the crop.
  */
 export async function deleteTempPhoto(pathOrUri: string): Promise<void> {
-  if (!Capacitor.isNativePlatform()) { return; }
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
   try {
     const directory = Capacitor.getPlatform() === 'ios' ? Directory.Temporary : Directory.Cache;
     const path = plainPath(pathOrUri);
     const name = path.slice(path.lastIndexOf('/') + 1);
-    if (!name || name === '.' || name === '..') { return; }
+    if (!name || name === '.' || name === '..') {
+      return;
+    }
     const { uri } = await Filesystem.getUri({ path: name, directory });
-    if (plainPath(uri) === path) { await Filesystem.deleteFile({ path: name, directory }); }
+    if (plainPath(uri) === path) {
+      await Filesystem.deleteFile({ path: name, directory });
+    }
   } catch (e) {
     console.warn('deleteTempPhoto failed', e);
   }
@@ -55,14 +65,20 @@ export async function deleteTempPhoto(pathOrUri: string): Promise<void> {
 
 /** Deletes every scan photo for the race except `keep`. */
 export async function pruneRaceImages(raceId: string, keep?: string): Promise<void> {
-  if (!Capacitor.isNativePlatform()) { return; }
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
   try {
     const folder = scanFolder(raceId);
     const { files } = await Filesystem.readdir({ path: folder, directory: PHOTO_DIRECTORY });
     for (const f of files) {
-      if (f.type === 'directory') { continue; }
+      if (f.type === 'directory') {
+        continue;
+      }
       const path = `${folder}/${f.name}`;
-      if (path !== keep) { await deleteImage(path); }
+      if (path !== keep) {
+        await deleteImage(path);
+      }
     }
   } catch {
     // folder doesn't exist: nothing to prune
@@ -71,9 +87,15 @@ export async function pruneRaceImages(raceId: string, keep?: string): Promise<vo
 
 /** Removes the race's scan photos. Leaves the rest of <raceId>/ for other features. */
 export async function deleteRaceImages(raceId: string): Promise<void> {
-  if (!Capacitor.isNativePlatform()) { return; }
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
   try {
-    await Filesystem.rmdir({ path: scanFolder(raceId), directory: PHOTO_DIRECTORY, recursive: true });
+    await Filesystem.rmdir({
+      path: scanFolder(raceId),
+      directory: PHOTO_DIRECTORY,
+      recursive: true,
+    });
   } catch {
     // nothing stored
   }

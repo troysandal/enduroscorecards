@@ -1,4 +1,4 @@
 {
-    "svg.preview.background": "transparent",
-    "typescript.tsserver.experimental.enableProjectDiagnostics": false
+  "svg.preview.background": "transparent",
+  "typescript.tsserver.experimental.enableProjectDiagnostics": false
 }

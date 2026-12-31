@@ -10,9 +10,15 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const arial = ['/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/Library/Fonts/Arial Bold.ttf', '/usr/share/fonts/truetype/msttcorefonts/Arial_Bold.ttf'];
+const arial = [
+  '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+  '/Library/Fonts/Arial Bold.ttf',
+  '/usr/share/fonts/truetype/msttcorefonts/Arial_Bold.ttf',
+];
 if (!process.env.SKIP_FONT_CHECK && !arial.some((f) => fs.existsSync(f))) {
-  console.error('Arial Bold not found. The icons would be generated with a different S and off center. See the header of this script.');
+  console.error(
+    'Arial Bold not found. The icons would be generated with a different S and off center. See the header of this script.',
+  );
   process.exit(1);
 }
 
@@ -27,18 +33,27 @@ const write = async (img, file) => {
   await img.png().toFile(out(file));
 };
 const circle = (size) =>
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></svg>`);
+  Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></svg>`,
+  );
 
 // iOS: one 1024 universal icon. iOS 18 derives the dark and tinted looks itself.
-await write(svg('icon-only.svg', 1024).flatten({ background: '#fff' }), 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
+await write(
+  svg('icon-only.svg', 1024).flatten({ background: '#fff' }),
+  'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
+);
 
 // Android: legacy icons are 48dp; adaptive layers are 108dp (only the middle 72dp shows).
 const res_ = 'android/app/src/main/res';
 const dpi = { ldpi: 0.75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [d, k] of Object.entries(dpi)) {
-  const legacy = Math.round(48 * k), layer = Math.round(108 * k);
+  const legacy = Math.round(48 * k),
+    layer = Math.round(108 * k);
   await write(svg('icon-only.svg', legacy), `${res_}/mipmap-${d}/ic_launcher.png`);
-  await write(svg('icon-only.svg', legacy).composite([{ input: circle(legacy), blend: 'dest-in' }]), `${res_}/mipmap-${d}/ic_launcher_round.png`);
+  await write(
+    svg('icon-only.svg', legacy).composite([{ input: circle(legacy), blend: 'dest-in' }]),
+    `${res_}/mipmap-${d}/ic_launcher_round.png`,
+  );
   await write(svg('icon-foreground.svg', layer), `${res_}/mipmap-${d}/ic_launcher_foreground.png`);
   await write(svg('icon-background.svg', layer), `${res_}/mipmap-${d}/ic_launcher_background.png`);
   await write(svg('icon-monochrome.svg', layer), `${res_}/mipmap-${d}/ic_launcher_monochrome.png`);
@@ -47,8 +62,12 @@ for (const [d, k] of Object.entries(dpi)) {
 // oversized, so give it an image instead. Like an adaptive icon, the library shows only the central
 // two thirds of it, as a circle, so this is the whole flag on white at 240dp (160dp visible),
 // matching what API 31+ draws itself. Referenced by values/styles.xml.
-const splashBase = await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#fff' } })
-  .composite([{ input: await svg('icon-foreground.svg', 1024).png().toBuffer() }]).png().toBuffer();
+const splashBase = await sharp({
+  create: { width: 1024, height: 1024, channels: 4, background: '#fff' },
+})
+  .composite([{ input: await svg('icon-foreground.svg', 1024).png().toBuffer() }])
+  .png()
+  .toBuffer();
 for (const [d, k] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
   await write(sharp(splashBase).resize(240 * k, 240 * k), `${res_}/drawable-${d}/splash_icon.png`);
 }
@@ -77,19 +96,28 @@ await write(svg('icon-only.svg', 128), 'public/images/mstile-70x70.png');
 await write(svg('icon-only.svg', 144), 'public/images/mstile-144x144.png');
 await write(svg('icon-only.svg', 270), 'public/images/mstile-150x150.png');
 await write(svg('icon-only.svg', 558), 'public/images/mstile-310x310.png');
-await write(sharp({ create: { width: 558, height: 270, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite([{ input: await svg('icon-only.svg', 270).png().toBuffer(), left: 144, top: 0 }]), 'public/images/mstile-310x150.png');
+await write(
+  sharp({
+    create: { width: 558, height: 270, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  }).composite([{ input: await svg('icon-only.svg', 270).png().toBuffer(), left: 144, top: 0 }]),
+  'public/images/mstile-310x150.png',
+);
 
 // favicon.ico: 16, 32, 48 as PNG-in-ICO.
 const sizes = [16, 32, 48];
 const pngs = await Promise.all(sizes.map((s) => opaque(s).png().toBuffer()));
 const head = Buffer.alloc(6 + 16 * sizes.length);
-head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
+head.writeUInt16LE(1, 2);
+head.writeUInt16LE(sizes.length, 4);
 let offset = head.length;
 sizes.forEach((s, i) => {
   const o = 6 + 16 * i;
-  head.writeUInt8(s, o); head.writeUInt8(s, o + 1); head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6);
-  head.writeUInt32LE(pngs[i].length, o + 8); head.writeUInt32LE(offset, o + 12);
+  head.writeUInt8(s, o);
+  head.writeUInt8(s, o + 1);
+  head.writeUInt16LE(1, o + 4);
+  head.writeUInt16LE(32, o + 6);
+  head.writeUInt32LE(pngs[i].length, o + 8);
+  head.writeUInt32LE(offset, o + 12);
   offset += pngs[i].length;
 });
 fs.writeFileSync(out('public/favicon.ico'), Buffer.concat([head, ...pngs]));

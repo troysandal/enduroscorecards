@@ -2,9 +2,8 @@
 
 import { Capacitor } from '@capacitor/core';
 
-
-Capacitor.isNativePlatform();   // true inside the iOS/Android app, false in a browser
-Capacitor.getPlatform();        // 'web' | 'ios' | 'android'
+Capacitor.isNativePlatform(); // true inside the iOS/Android app, false in a browser
+Capacitor.getPlatform(); // 'web' | 'ios' | 'android'
 
 function detectStandalone(): boolean {
   // matchMedia is missing in non-browser environments (e.g. jsdom under vitest).
@@ -12,7 +11,12 @@ function detectStandalone(): boolean {
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(display-mode: standalone)').matches
       : false;
-  return mq || (typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone === true); // iOS Safari's non-standard flag
+  return (
+    mq ||
+    // iOS Safari's non-standard flag
+    (typeof navigator !== 'undefined' &&
+      (navigator as Navigator & { standalone?: boolean }).standalone === true)
+  );
 }
 
 export const isInstalledPwa = detectStandalone();
@@ -20,7 +24,9 @@ export const isInstalledPwa = detectStandalone();
 export type RunMode = 'native' | 'pwa' | 'browser';
 
 export function getRunMode(): RunMode {
-  if (Capacitor.isNativePlatform()) { return 'native'; }
+  if (Capacitor.isNativePlatform()) {
+    return 'native';
+  }
   return detectStandalone() ? 'pwa' : 'browser';
 }
 

@@ -1,17 +1,15 @@
 <script lang="ts">
-    import { type RaceType } from '../models/race'
-    import { raceTypeTint } from '../lib/raceTypeStyle'
+  import { type RaceType } from '../models/race';
+  import { raceTypeTint } from '../lib/raceTypeStyle';
 
-    interface Props {
-      raceType: RaceType
-    }
-    
-    let { 
-        raceType
-    }: Props = $props();
+  interface Props {
+    raceType: RaceType;
+  }
 
-    let raceTypeClass = $derived(raceTypeTint(raceType))
-    let raceTypeName = $derived(raceType === "sprint" ? 'Sprint' : 'Time Keeper')
+  let { raceType }: Props = $props();
+
+  let raceTypeClass = $derived(raceTypeTint(raceType));
+  let raceTypeName = $derived(raceType === 'sprint' ? 'Sprint' : 'Time Keeper');
 </script>
 
 <span

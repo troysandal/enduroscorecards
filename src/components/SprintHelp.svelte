@@ -1,10 +1,13 @@
 <script lang="ts">
   // What the help sheet says about a sprint card.
-  import HelpItem from './HelpItem.svelte'
-  import PhotoHelp from './PhotoHelp.svelte'
+  import HelpItem from './HelpItem.svelte';
+  import PhotoHelp from './PhotoHelp.svelte';
 </script>
 
-<HelpItem title="Set up your card" text="Enter the race name and date. Your rider minute is optional." />
+<HelpItem
+  title="Set up your card"
+  text="Enter the race name and date. Your rider minute is optional."
+/>
 <PhotoHelp />
 <HelpItem
   title="Enter your tests"

@@ -28,6 +28,9 @@ jobs:
     - name: Lint
       run: npm run lint
 
+    - name: Format
+      run: npm run format:check
+
     # compile doesn't cover cypress/, which has its own tsconfig
     - name: Type check
       run: |

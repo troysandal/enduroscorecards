@@ -25,20 +25,36 @@ export function readHelpShown(saved?: unknown): Database['helpShown'] {
 function reviveSprintEnduroData(sprint: SprintEnduroData) {
   sprint.riderMinute ??= ''; // also covers hand-edited or imported files, like the time keeper revive
   sprint.tests.forEach((test) => {
-    if (test.enter.hour === null) { test.enter.hour = NaN; }
-    if (test.enter.minute === null) { test.enter.minute = NaN; }
-    if (test.enter.second === null) { test.enter.second = NaN; }
-    if (test.exit.hour === null) { test.exit.hour = NaN; }
-    if (test.exit.minute === null) { test.exit.minute = NaN; }
-    if (test.exit.second === null) { test.exit.second = NaN; }
+    if (test.enter.hour === null) {
+      test.enter.hour = NaN;
+    }
+    if (test.enter.minute === null) {
+      test.enter.minute = NaN;
+    }
+    if (test.enter.second === null) {
+      test.enter.second = NaN;
+    }
+    if (test.exit.hour === null) {
+      test.exit.hour = NaN;
+    }
+    if (test.exit.minute === null) {
+      test.exit.minute = NaN;
+    }
+    if (test.exit.second === null) {
+      test.exit.second = NaN;
+    }
   });
 }
 
 function reviveTimeKeeperEnduroData(timekeeper: TimeKeeperEnduro) {
   timekeeper.riderMinute ??= '';
   timekeeper.checkpoints.forEach((checkpoint) => {
-    if (checkpoint.minute === null) { checkpoint.minute = NaN; }
-    if (checkpoint.seconds === null) { checkpoint.seconds = NaN; }
+    if (checkpoint.minute === null) {
+      checkpoint.minute = NaN;
+    }
+    if (checkpoint.seconds === null) {
+      checkpoint.seconds = NaN;
+    }
   });
 }
 
@@ -59,13 +75,17 @@ const migrations: Record<number, Migration> = {
         CheckpointTypes.Start,
         CheckpointTypes.Known,
         CheckpointTypes.Secret,
-        CheckpointTypes.Emergency
-      ]
-      races.forEach((race: SavedData) => { 
-        if (race.raceType === 'time_keeper' && race.timeCard && Array.isArray(race.timeCard.checkpoints)) {
+        CheckpointTypes.Emergency,
+      ];
+      races.forEach((race: SavedData) => {
+        if (
+          race.raceType === 'time_keeper' &&
+          race.timeCard &&
+          Array.isArray(race.timeCard.checkpoints)
+        ) {
           race.timeCard.checkpoints.forEach((checkpoint: SavedData) => {
             checkpoint.type = CHECKPOINT_REMAP[checkpoint.type];
-          })
+          });
         }
       });
     }
@@ -119,7 +139,9 @@ const migrations: Record<number, Migration> = {
   // Migrate v6 -> v7
   6: (db: SavedData) => {
     // Added hasTipped, beside races
-    if (db.data) { db.data.hasTipped ??= false; }
+    if (db.data) {
+      db.data.hasTipped ??= false;
+    }
     return db;
   },
   // Migrate v7 -> v8
@@ -131,9 +153,11 @@ const migrations: Record<number, Migration> = {
   // Migrate v8 -> v9
   8: (db: SavedData) => {
     // Added helpShown, beside races. False for everyone: people who update see the help once too.
-    if (db.data) { db.data.helpShown ??= readHelpShown(); }
+    if (db.data) {
+      db.data.helpShown ??= readHelpShown();
+    }
     return db;
-  }
+  },
 };
 
 /** The database was saved by a later version of the app. It is fine, but this version can't read it. */
@@ -142,7 +166,9 @@ export class NewerVersionError extends Error {}
 export function unwrapDB(saved: unknown): object {
   let db: SavedData = saved;
   let v = db?.schemaVersion;
-  if (!Number.isInteger(v) || v < 1) { throw new Error("missing or invalid schemaVersion"); }
+  if (!Number.isInteger(v) || v < 1) {
+    throw new Error('missing or invalid schemaVersion');
+  }
   if (v > CURRENT_SCHEMA_VERSION) {
     throw new NewerVersionError(`file is from a newer version (${v})`);
   }
@@ -166,7 +192,7 @@ export function unwrapDB(saved: unknown): object {
   const races = db?.data?.races;
   if (races && Array.isArray(races)) {
     races.forEach((race: SavedData) => {
-      race.createdAt = new Date(race.createdAt); 
+      race.createdAt = new Date(race.createdAt);
 
       if (race.raceType === 'sprint') {
         reviveSprintEnduroData(race.timeCard);
@@ -181,8 +207,8 @@ export function unwrapDB(saved: unknown): object {
 function wrapDB(db: Database) {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    data: db
-  }
+    data: db,
+  };
 }
 
 /**
@@ -199,10 +225,10 @@ export type LoadedDB =
   /** A database exists but could not be read, or not all of it. Saving would replace it: see `startFresh`. */
   | { status: 'unreadable' }
   /** Saved by a later version of the app: nothing is wrong with it, so it must not be replaced. */
-  | { status: 'newer' }
+  | { status: 'newer' };
 
 /** Why a database that exists can't be used. */
-export type LoadProblem = Exclude<LoadedDB['status'], 'ok'>
+export type LoadProblem = Exclude<LoadedDB['status'], 'ok'>;
 
 /** Never throws, and never writes over a database it could not read. */
 export async function loadDB(): Promise<LoadedDB> {
@@ -210,11 +236,15 @@ export async function loadDB(): Promise<LoadedDB> {
     const saved = await store.load();
     if (saved) {
       const { data } = unwrapDB(saved) as { data?: Database };
-      if (!Array.isArray(data?.races)) { throw new Error('the database has no races'); }
+      if (!Array.isArray(data?.races)) {
+        throw new Error('the database has no races');
+      }
       return { status: 'ok', db: data, firstLaunch: false };
     }
     // An unreadable database is not a first launch
-    if (await store.exists()) { return { status: 'unreadable' }; }
+    if (await store.exists()) {
+      return { status: 'unreadable' };
+    }
     return { status: 'ok', db: await seedDB(), firstLaunch: true };
   } catch (e) {
     console.error('could not load the database:', e);

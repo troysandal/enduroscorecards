@@ -20,10 +20,26 @@
         // vitest/no-focused-tests misses Cypress, whose it and describe are globals
         "no-restricted-properties": [
           "error",
-          { "object": "it", "property": "only", "message": "Remove .only so that every test runs." },
-          { "object": "test", "property": "only", "message": "Remove .only so that every test runs." },
-          { "object": "describe", "property": "only", "message": "Remove .only so that every test runs." },
-          { "object": "context", "property": "only", "message": "Remove .only so that every test runs." }
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Remove .only so that every test runs."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Remove .only so that every test runs."
+          },
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Remove .only so that every test runs."
+          },
+          {
+            "object": "context",
+            "property": "only",
+            "message": "Remove .only so that every test runs."
+          }
         ],
         // Too strict for mocks (expect(obj.method)), test data and assertion messages
         "typescript/unbound-method": "off",

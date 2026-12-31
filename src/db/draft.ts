@@ -34,13 +34,19 @@ export async function clearDraft(): Promise<void> {
 export async function takeDraft(races: Race[]): Promise<Race | null> {
   try {
     const text = await store.loadDraft();
-    if (text === null) { return null; }
+    if (text === null) {
+      return null;
+    }
     await store.deleteDraft();
     const [edited, saved] = (unwrapDB(JSON.parse(text)) as { data: { races: Race[] } }).data.races;
-    if (!edited || !saved) { throw new Error('the draft is incomplete'); }
+    if (!edited || !saved) {
+      throw new Error('the draft is incomplete');
+    }
     const current = races.find((race) => race.id === edited.id);
     // If the card was saved after the draft was written, its edits are old
-    if (current && asText(current) === asText(saved)) { return edited; }
+    if (current && asText(current) === asText(saved)) {
+      return edited;
+    }
     // The draft may have had a photo that no saved card points at
     if (current) {
       await pruneRaceImages(current.id, current.imagePath);

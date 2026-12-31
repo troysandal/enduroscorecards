@@ -1,10 +1,10 @@
 <script lang="ts">
   // Renders the web confirm and alert dialog (native builds use the system dialog instead).
   // Mounted once, in App.svelte. See lib/dialogs.svelte.ts.
-  import Sheet from './Sheet.svelte'
-  import { answerDialog, dialogState } from '../lib/dialogs.svelte'
+  import Sheet from './Sheet.svelte';
+  import { answerDialog, dialogState } from '../lib/dialogs.svelte';
 
-  const current = $derived(dialogState.current)
+  const current = $derived(dialogState.current);
 </script>
 
 {#if current}
@@ -20,11 +20,21 @@
     >
       <div class="px-4 pt-4 pb-1 md:px-6">
         {#if options.title}
-          <h2 id="confirm-title" data-cy="confirm-title" class="font-display text-lg font-extrabold tracking-tight text-foreground">
+          <h2
+            id="confirm-title"
+            data-cy="confirm-title"
+            class="font-display text-lg font-extrabold tracking-tight text-foreground"
+          >
             {options.title}
           </h2>
         {/if}
-        <p id="confirm-message" data-cy="confirm-message" class="mt-1 text-sm text-muted-foreground">{options.message}</p>
+        <p
+          id="confirm-message"
+          data-cy="confirm-message"
+          class="mt-1 text-sm text-muted-foreground"
+        >
+          {options.message}
+        </p>
       </div>
 
       <div class="flex flex-col-reverse gap-2 px-4 pt-4 pb-4 md:flex-row md:justify-end md:px-6">
@@ -43,7 +53,9 @@
             data-cy="confirm-ok"
             data-autofocus={destructive ? undefined : ''}
             class="min-h-touch rounded-md px-4 text-sm font-medium
-                   {destructive ? 'bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground'}"
+                   {destructive
+              ? 'bg-destructive text-destructive-foreground'
+              : 'bg-primary text-primary-foreground'}"
             onclick={() => answerDialog(true)}
           >
             {current.options.confirmLabel ?? 'OK'}
