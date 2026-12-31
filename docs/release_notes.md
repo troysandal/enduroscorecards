@@ -3,7 +3,7 @@
 ## 1.2 (10) · 2026-12-30 · c3e3d1a
 
 What's New
-- Time Keeper scoring now matches Moto-Tally
+- Time Keeper scoring now matches posted race results more closely
   - Start checks now charge points for being early, and so do Known checks in AMA races
 - New Finish check for the end of AMA Time Keepers
 - New Help Sheet for score cards

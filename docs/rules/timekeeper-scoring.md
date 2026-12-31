@@ -1,6 +1,6 @@
 
-**How MotoTally scores Timekeeping and BrandX enduros**
-Clubs can't change the scoring formulas. What they set for each event is the type of each check, and whether a check is Thrown Out or Not Counted (explained below). That's probably the race-by-race difference you're seeing.
+**ScoringSpec: how we score Timekeeping and BrandX enduros**
+Clubs can't change the scoring formulas. What they set for each event is the type of each check, and whether a check is Thrown Out or Not Counted (explained below).
 All minutes below are flip card minutes. "Row" is the racer's start minute, and seconds only matter at an Emergency check.
 **Timekeeping: every check is scored against the racer's row**
 | Check type | On their minute | Late | Early |
@@ -15,7 +15,7 @@ All minutes below are flip card minutes. "Row" is the racer's start minute, and 
 
 ⠀**Known Controls: the time that counts is the departure time**
 Under AMA rules, a racer can *arrive* at a Known Control early, but can't pass *through* it early. They wait, then leave on their minute. The check worker should write down when the racer left, not when they arrived.
-MotoTally scores whatever minute is on the scorecard. If the arrival time was written down, or anything else other than the racer's due departure time, the racer is penalized for it. If a racer has unexpected early points at a Known Control, check for this first.
+The minute on the scorecard is what gets scored. If the arrival time was written down, or anything else other than the racer's due departure time, the racer is penalized for it. If a racer has unexpected early points at a Known Control, check for this first.
 **BrandX: the due minute moves**
 The racer is due at the first check on their row. After that, they're due on the minute recorded for them at the previous check, whether they were late or early there.
 * **Start Control, Secret, Emergency:** scored against the due minute, with 1 per minute late, and 2 then 5 per minute early. Emergency points are also measured from the due minute.
@@ -42,17 +42,14 @@ These are two different things, and the promoter decides which one fits.
 | Racer has a time | Credit for the check, 0 points, 0 emergency points, however early or late | Ignored |
 | Racer has no time | They didn't make the check, and only get credit up through the previous one | No effect |
 | BrandX: due minute at the next check | The minute recorded at the thrown-out check | Carries over from the check before, as if this one didn't exist |
-Not Counted is an option in the new MotoTally (~[mototally.com](http://mototally.com/)~). The older one (~[moto-tally.com](http://moto-tally.com/)~) only has Thrown Out, so the club gets the same result there by removing the check from the event.
+Removing a check from the event gives the same result as Not Counted.
 **Totals and placing**
 * Checks count in order until the first one with no credit (missed, burned out or houred out). Nothing after it counts, even if the racer has times there.
 * Racers are ranked by most checks, then fewest points, then fewest emergency points.
-* Remaining ties go to the better score at the last check. The new MotoTally then works backward check by check; the older one looks only at the last check.
+* Remaining ties go to the better score at the last check. If they are still tied, work backward check by check.
 
 ⠀**Why a correct scorecard may still not match**
 * **Arrival time written at a Known Control** instead of the departure time, as above.
-* **Early RFID reads at controls.** Racers are often scanned while they wait for their minute. In Timekeeping, an early handheld RFID read at a Known or Finish Control is scored as on time. The new MotoTally also does this at Start Controls and in BrandX. A minute typed from a scorecard is scored exactly as typed.
+* **Early RFID reads at controls.** Racers are often scanned while they wait for their minute. An early handheld RFID read at a Known, Finish or Start Control is scored as on time, in both Timekeeping and BrandX. A minute typed from a scorecard is scored exactly as typed.
 * **Lost scorecard:** 10% is added to both points and emergency points.
 * **Penalties** the club adds by hand.
-
-⠀If you have a result that still doesn't add up, send me the event, the racer's number and the check, and I'll take a look (eventually LOL!).
-

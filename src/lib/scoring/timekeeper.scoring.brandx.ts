@@ -5,7 +5,7 @@
  * mix in other format scoring to avoid cross contamination.
  *
  * NOTE - Though the rules might say "not penalized for being early to a Start" we go
- * by what is written on the score card just like MotoTally.  Its up to the club
+ * by what is written on the score card.  Its up to the club
  * to write what they want on your score card.  If they write a minute earlier
  * than your due minute at a Start control, this scoring library will penalize you.
  *
@@ -75,7 +75,7 @@ abstract class TimedScoring extends CheckScoringBrandX {
  * control on their due minute: the minute recorded at the previous check, or
  * their row at the first check.
  *
- * MotoTally Rules
+ * ScoringSpec
  * Scored like a Secret, against the due minute: 1pt/min late, 2pt/5pt early.
  *
  * NETRA Rule VI.A.5
@@ -183,9 +183,9 @@ export class KnownScoring extends CheckScoring {
    *  - more than 60 minutes after the start minute (Rule VII.A.7)
    *  - more than 5 minutes BEFORE the start minute. NOT in the NETRA rules:
    *    since 2013 the early-arrival suspension (VII.B.2) applies only to
-   *    Secret and Emergency checks. MotoTally confirmed it ends the card at
-   *    a Known too, measured from the start minute, and we match MotoTally.
-   *    See docs/rules/mototally-scoring.md.
+   *    Secret and Emergency checks. The ScoringSpec ends the card at a Known
+   *    too, measured from the start minute.
+   *    See docs/rules/timekeeper-scoring.md.
    */
   disqualified(context: ScoreContext): boolean {
     return (

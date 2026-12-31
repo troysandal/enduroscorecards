@@ -79,11 +79,11 @@
     {"startMinute": 11, "points": 29, "epoints": 1708, "scoredChecks": 3, "disqualified": true, "t": "11 39:58 40 - - - - - - -", "s": "0 28/1708 1 0 0 0 0 0 0 0"},
     {"startMinute": 9, "points": 50, "epoints": 3020, "scoredChecks": 3, "disqualified": true, "t": "9 59:50 55 72:37 71 - - - - -", "s": "0 50/3020 0 0 0 0 0 0 0 0"},
     {"startMinute": 5, "points": 59, "epoints": 3523, "scoredChecks": 3, "disqualified": true, "t": "5 64:13 60 - - - - - - -", "s": "0 59/3523 0 0 0 0 0 0 0 0"},
-    {"startMinute": 20, "points": 38, "epoints": 1085, "scoredChecks": 2, "disqualified": true, "t": "20 38:35 - - - - - - - -", "s": "20 18/1085 0 0 0 0 0 0 0 0", "knownIssue": "Known timed at the start minute was charged 20 points (= the start minute) by moto-tally; every other such Known is free; cause unknown"},
+    {"startMinute": 20, "points": 38, "epoints": 1085, "scoredChecks": 2, "disqualified": true, "t": "20 38:35 - - - - - - - -", "s": "20 18/1085 0 0 0 0 0 0 0 0", "knownIssue": "Known timed at the start minute was charged 20 points (= the start minute); every other such Known is free; cause unknown"},
     {"startMinute": 16, "points": 39, "epoints": 2314, "scoredChecks": 2, "disqualified": true, "t": "16 55:04 - - - - - - - -", "s": "0 39/2314 0 0 0 0 0 0 0 0"},
     {"startMinute": 31, "points": 0, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "31 - - - - - - - - -", "s": "0 0 0 0 0 0 0 0 0 0"},
     {"startMinute": 5, "points": 0, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "5 - - - - - - - - -", "s": "0 0 0 0 0 0 0 0 0 0"},
     {"startMinute": 17, "points": 0, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "17 - - - - - - - - -", "s": "0 0 0 0 0 0 0 0 0 0"},
-    {"startMinute": 17, "points": 17, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "17 72:16 66 - - - - - - -", "s": "17 0 0 0 0 0 0 0 0 0", "knownIssue": "Known timed at the start minute was charged 17 points (= the start minute) by moto-tally; every other such Known is free; cause unknown"}
+    {"startMinute": 17, "points": 17, "epoints": 0, "scoredChecks": 1, "disqualified": true, "t": "17 72:16 66 - - - - - - -", "s": "17 0 0 0 0 0 0 0 0 0", "knownIssue": "Known timed at the start minute was charged 17 points (= the start minute); every other such Known is free; cause unknown"}
   ]
 }

@@ -267,10 +267,10 @@ describe('BrandX Time Keeper Enduros', async () => {
     });
 
     // NOT in the NETRA rules (VII.C.2 suspends early arrivals only at Secret
-    // and Emergency checks), but moto-tally ends the card at a Known more than
-    // 5 minutes before the start minute: 5 of 5 cards 2023-2025, none counter.
+    // and Emergency checks), but the ScoringSpec ends the card at a Known more
+    // than 5 minutes before the start minute. ScoringCorpus: 5 of 5 cards 2023-2025, none counter.
     // Was: 'Does NOT disqualify when early by more than 5 minutes'.
-    describe('Known more than 5 minutes before the start minute (moto-tally behaviour)', () => {
+    describe('Known more than 5 minutes before the start minute (ScoringSpec, not rule text)', () => {
       const known = (start: number, ...minutes: number[]) => {
         const enduro: BrandXEnduro = new BrandXEnduro(start);
         enduro.checkpoints = minutes.map((m) => new Known(m));

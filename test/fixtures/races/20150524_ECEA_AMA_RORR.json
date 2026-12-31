@@ -107,7 +107,7 @@
     {"startMinute": 25, "points": 25, "epoints": 645, "scoredChecks": 4, "disqualified": true, "t": "24 35 24 36:15 - - - - - - - - - - - -", "s": "2 10 2 11/645 0 0 0 0 0 0 0 0 0 0 0 0"},
     {"startMinute": 32, "points": 43, "epoints": 1878, "scoredChecks": 4, "disqualified": true, "t": "32 44 32 63:48 - - - - - - - - - - - -", "s": "0 12 0 31/1878 0 0 0 0 0 0 0 0 0 0 0 0"},
     {"startMinute": 43, "points": 61, "epoints": 2227, "scoredChecks": 4, "disqualified": true, "t": "43 61 49 80:37 - - - - - - - - - - - -", "s": "0 18 6 37/2227 0 0 0 0 0 0 0 0 0 0 0 0"},
-    {"startMinute": 44, "points": 70, "epoints": 2095, "scoredChecks": 4, "disqualified": true, "t": "43 66 51 79:25 - - - - - - - - - - - -", "s": "2 22 7 35/2095 0 0 0 0 0 0 0 0 0 0 0 0", "knownIssue": "Posted total is 4 points above the sum of its check cells; moto-tally's Running Total view already carries the 4 at check 1 (constant to the end), so points not shown in any column are added before check 1 (cause unknown, maybe a late-start penalty)"},
+    {"startMinute": 44, "points": 70, "epoints": 2095, "scoredChecks": 4, "disqualified": true, "t": "43 66 51 79:25 - - - - - - - - - - - -", "s": "2 22 7 35/2095 0 0 0 0 0 0 0 0 0 0 0 0", "knownIssue": "Posted total is 4 points above the sum of its check cells; the posted running total already carries the 4 at check 1 (constant to the end), so points not shown in any column are added before check 1 (cause unknown, maybe a late-start penalty)"},
     {"startMinute": 35, "points": 6, "epoints": 0, "scoredChecks": 2, "disqualified": true, "t": "35 41 - 45:19 - - - - - - - - - - - -", "s": "0 6 0 10/589 0 0 0 0 0 0 0 0 0 0 0 0"}
   ]
 }
