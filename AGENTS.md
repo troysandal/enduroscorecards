@@ -32,6 +32,7 @@ scripts/android-memory.py record NAME   # memory use of the app on a connected A
 
 - Cypress `baseUrl` is `https://localhost:5173`. Run it against the dev server that's already running; don't start a second one.
 - `svelte-check` isn't available; verify UI changes with Cypress.
+- Create git worktrees next to the main checkout (`../<name>`), never inside it, such as in `.claude/worktrees`.
 - Lint rules are in `.oxlintrc.json`. In `.svelte` files Oxlint checks only the `<script>` block, without the rules that need types (such as unawaited promises) and without `no-unused-vars`. `.svelte.ts` files get every rule, and so do `scripts/` and the root config files, which no type check covers in full. Mark a promise that is deliberately not awaited with `void`.
 - Oxfmt decides the layout (`.oxfmtrc.json`): run `npm run format` before committing. The body of an `if`, `else` or loop always has braces and its own lines, never `if (x) { return }`. Oxlint doesn't see a missing brace in Svelte markup, such as in an `onclick`. For a table that reads better by hand, put `// oxfmt-ignore` alone on the line above it. Markdown, YAML and `test/fixtures` are not formatted.
 - `scripts/e2e.mjs` groups the specs by the times in `cypress/timings.json`; a spec without a time still runs. After adding or growing specs, refresh the times with `npm run test:e2e -- --update-timings`. A spec file over 60 seconds gets a warning, locally and in CI: split it by topic.

@@ -57,12 +57,12 @@ Stop if there is nothing new for users since the last release, or if CI is red o
 
 ## 2. Set the version
 
-Work in a worktree on a new branch, so that main stays usable:
+Work in a worktree on a new branch, next to the main checkout and never inside it, so that main stays usable:
 
 ```bash
 MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-git worktree add "$MAIN/.claude/worktrees/release-1.3" -b release-1.3 origin/main
-cd "$MAIN/.claude/worktrees/release-1.3"
+git worktree add "$MAIN/../release-1.3" -b release-1.3 origin/main
+cd "$MAIN/../release-1.3"
 printf 'CERT_KEY_PATH=%s/cert.key\nCERT_CRT_PATH=%s/cert.crt\n' "$MAIN" "$MAIN" > .env
 npm ci
 npm run set-version 1.3 11
@@ -119,9 +119,10 @@ The diff must be empty. If it isn't, something else was merged and what would sh
 
 ```bash
 npm ci        # if a dev server runs from this checkout, ask the user to stop it; don't skip this
+find public -name .DS_Store -delete    # Finder's files, which would be copied into the app
 CAP_DEV=false VITE_ENABLE_CARD_SCANNER=false npm run build:cap
 git status --porcelain
-diff -rq dist .claude/worktrees/release-1.3/dist && echo "same as tested"
+diff -rq dist ../release-1.3/dist && echo "same as tested"
 grep -c '"server"' ios/App/App/capacitor.config.json android/app/src/main/assets/capacitor.config.json
 ```
 
@@ -136,7 +137,7 @@ Give the user this list, filled in:
 
 1. **On a phone**, try what the automated tests can't: take a photo and choose one, share a card and open Tip Me!. Add anything risky in this release.
 2. **iOS**: `npx cap open ios`, choose Any iOS Device, then Product > Archive > Distribute App. Choose Custom > App Store Connect > Upload and turn off **Manage Version and Build Number**. With it on, Xcode raises a taken build number only in the copy it uploads, so iOS no longer matches Android and the tag. The upload summary must say 1.3 (11). If it shows a higher build, or the upload fails because the number is taken, stop: both apps need a new one.
-3. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release. Upload the `.aab` in Play Console and check that it says 11 (1.3).
+3. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release. Upload the `.aab` in Play Console and check that it says 11 (1.3). If signing fails with "Operation not permitted" on the `.jks` file, Android Studio has reused a Gradle daemon started from a terminal, such as by the checks, and macOS doesn't let that one read the Desktop. Find it with `./gradlew --status` in `android/`, stop it if it is idle (ask first if another session started it), and build again.
 4. **What's New**: the text for each track it is going to, ready to paste, with the short version for Play Console.
 5. **After the upload**, update a phone that has the previous build from TestFlight and Play, and check that its saved cards are still there. This needs the store's own build, because a phone can refuse a local build over it.
 6. Tell me when both are uploaded, so I can tag it.
@@ -156,7 +157,7 @@ Name the tracks it went to. Then make the GitHub release, with this version's se
 
 ```bash
 NOTES=$(mktemp)
-awk -v h='## 1.3 (11) ' '/^## /{on = index($0, h) == 1; next} on' docs/release_notes.md >| "$NOTES"
+awk '/^## /{on = /^## 1\.3 \(11\) /; next} on' docs/release_notes.md >| "$NOTES"
 cat "$NOTES"    # must be this version's bullets, and not empty
 gh release create v1.3-build11 --prerelease --verify-tag --title '1.3 (11)' --notes-file "$NOTES"
 ```
