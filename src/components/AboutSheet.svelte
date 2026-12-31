@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Home menu's About: why the app exists, tips, how to reach us, and the credits.
+  // The Home menu's About: why the app exists, tips, privacy, how to reach us, and the credits.
   import { onMount } from 'svelte';
   import AppLogo from './AppLogo.svelte';
   import Sheet from './Sheet.svelte';
@@ -10,6 +10,7 @@
   import { loadTips, tips } from '../lib/tips.svelte';
   import heartSvg from '../assets/heart.svg?raw';
   import tipSvg from '../assets/tip.svg?raw';
+  import privacySvg from '../assets/privacy.svg?raw';
   import feedbackSvg from '../assets/feedback.svg?raw';
   import globeSvg from '../assets/globe.svg?raw';
   import githubSvg from '../assets/github.svg?raw';
@@ -18,6 +19,7 @@
   let { onClose }: { onClose: () => void } = $props();
 
   const WEBSITE = 'https://planettroy.com/enduroscorecards/';
+  const PRIVACY = 'https://planettroy.com/enduroscorecards/privacy/';
   const GITHUB = 'https://github.com/troysandal/enduroscorecards';
   const STORY =
     'I love racing Enduros but not doing a bunch of Math after 5 hours on the bike just ' +
@@ -96,6 +98,17 @@
             </button>
           </li>
         {/if}
+        <li>
+          <a
+            class="flex min-h-touch gap-4"
+            data-cy="about-privacy"
+            href={PRIVACY}
+            target="_blank"
+            rel="noopener"
+          >
+            {@render row(privacySvg, 'Privacy Policy', 'How your data is handled', true)}
+          </a>
+        </li>
         <li>
           {#if mail.canCompose}
             <button

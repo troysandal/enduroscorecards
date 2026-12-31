@@ -242,3 +242,37 @@ describe('text scaling (header menus)', () => {
     }
   }
 });
+
+describe('text scaling (About)', () => {
+  for (const scale of [MIN_SCALE, 1, MAX_SCALE]) {
+    it(`fits a 375x667 phone, and scrolls to the privacy policy, at ${scale * 100}% text`, () => {
+      cy.viewport(375, 667);
+      visitHome([]);
+      cy.document().then((doc) => {
+        doc.documentElement.style.fontSize = `${16 * scale}px`;
+      });
+      openHeaderMenu('home-menu');
+      cy.getBySel('menu-about').click();
+      cy.getBySel('about-privacy').scrollIntoView();
+      cy.getBySel('about-privacy').should(($link) => {
+        const link = $link[0]!;
+        const box = link.getBoundingClientRect();
+        // The box the row scrolls in, so a row clipped at its edge fails.
+        const scroller = link.closest('.overflow-y-auto')!;
+        const view = scroller.getBoundingClientRect();
+        const done = link.ownerDocument
+          .querySelector('[data-cy=about-done]')!
+          .getBoundingClientRect();
+        expect(box.left, 'link left').to.be.at.least(0);
+        expect(box.right, 'link right').to.be.at.most(375);
+        expect(link.scrollWidth, 'link scrollWidth').to.be.at.most(link.clientWidth);
+        // 0.5px of slack for sub-pixel layout.
+        expect(box.top, 'link top').to.be.at.least(view.top - 0.5);
+        expect(box.bottom, 'link bottom').to.be.at.most(view.bottom + 0.5);
+        expect(view.bottom, 'list bottom, above Done').to.be.at.most(done.top);
+        expect(done.bottom, 'Done bottom').to.be.at.most(667);
+        expect(scroller.scrollWidth, 'sheet scrollWidth').to.be.at.most(scroller.clientWidth);
+      });
+    });
+  }
+});
