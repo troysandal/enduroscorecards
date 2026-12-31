@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Write the App Store / Google Play release notes for a new Enduro Score Cards build. Adds a dated section with the commit SHA and a bulleted "What's New" list, ranked most to least important, to docs/release_notes.md, built from git history since the previous release. Use whenever the user says they are releasing, shipping, submitting, or uploading a build to Apple or Google (TestFlight, App Store Connect, Play Console), or asks for release notes, a changelog, or "what's new" text, even if they don't name the file.
+description: Write the App Store / Google Play release notes for a new Enduro Score Cards build. Adds a dated section with the commit SHA and a bulleted "What's New" list, ranked most to least important, to docs/release_notes.md, built from git history since the previous release. Use whenever the user asks for release notes, a changelog, or "what's new" text, even if they don't name the file. To release, ship or prepare a whole build for the stores, use the release skill, which calls this one.
 ---
 
 # Release notes
@@ -12,7 +12,7 @@ Each store release gets one section in `docs/release_notes.md`. The user will re
 Newest release first, directly under the `# Release Notes` title. Create the file with that title if it doesn't exist.
 
 ```markdown
-## 2026-12-04 · 3af0b02
+## 1.1 (9) · 2026-12-27 · 9cac78d
 
 What's New
 - Pinch to zoom in on your Score Card photo.
@@ -24,7 +24,7 @@ What's New
 
 Group the small visual tweaks (colors, fonts, spacing, wording) as sub-bullets under a single last "UI Nits" bullet. Real features and fixes stay as their own top-level bullets above it. Omit "UI Nits" if there are none.
 
-- **Heading**: `## <build> · <short SHA>`. The build is today's date as `YYYY-MM-DD` until the user gives a real build number scheme. If the user supplies a build number, use it instead. If that build string is already in the file, append `-2`, `-3`, and so on.
+- **Heading**: `## <version> (<build>) · <YYYY-MM-DD> · <short SHA>`. The version and build are `versionName` and `versionCode` in `android/app/build.gradle`; iOS has the same ones. Sections from before 1.1 have only a date.
 - **SHA**: `git rev-parse --short HEAD`. This SHA is also the anchor for the next release, so it must be the commit that was actually built.
 
 ## Steps
