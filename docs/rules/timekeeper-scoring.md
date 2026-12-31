@@ -1,6 +1,6 @@
 
-**ScoringSpec: how we score Timekeeping and BrandX enduros**
-Clubs can't change the scoring formulas. What they set for each event is the type of each check, and whether a check is Thrown Out or Not Counted (explained below).
+**ScoringSpec: how Timekeeping and BrandX enduros are scored**
+The scoring formulas are the same at every event. What a club sets for each event is the type of each check, and whether a check is Thrown Out or Not Counted (explained below).
 All minutes below are flip card minutes. "Row" is the racer's start minute, and seconds only matter at an Emergency check.
 **Timekeeping: every check is scored against the racer's row**
 | Check type | On their minute | Late | Early |
@@ -46,10 +46,10 @@ Removing a check from the event gives the same result as Not Counted.
 **Totals and placing**
 * Checks count in order until the first one with no credit (missed, burned out or houred out). Nothing after it counts, even if the racer has times there.
 * Racers are ranked by most checks, then fewest points, then fewest emergency points.
-* Remaining ties go to the better score at the last check. If they are still tied, work backward check by check.
+* Remaining ties go to the better score at the last check. If they are still tied, work backward check by check (older posted results look only at the last check).
 
-⠀**Why a correct scorecard may still not match**
+⠀**Why a correct scorecard may still not match the posted result**
 * **Arrival time written at a Known Control** instead of the departure time, as above.
-* **Early RFID reads at controls.** Racers are often scanned while they wait for their minute. An early handheld RFID read at a Known, Finish or Start Control is scored as on time, in both Timekeeping and BrandX. A minute typed from a scorecard is scored exactly as typed.
+* **Early RFID reads at controls.** Racers are often scanned while they wait for their minute. In Timekeeping, an early handheld RFID read at a Known or Finish Control is scored as on time. Newer results also do this at Start Controls and in BrandX; older ones may not. A minute typed from a scorecard is scored exactly as typed.
 * **Lost scorecard:** 10% is added to both points and emergency points.
 * **Penalties** the club adds by hand.

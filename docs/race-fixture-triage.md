@@ -4,7 +4,7 @@ The **ScoringCorpus** is the posted results of NETRA, ECEA and D36 time-keeping 
 `test/fixtures/races/*.json` and checked by `test/specs/test.timekeeper.races.ts`
 (per-check points, total points, emergency points, `disqualified`, and `scoredChecks` = the
 posted "Max Chk"). The posted results are treated as the source of truth.
-The **ScoringSpec** is `docs/rules/timekeeper-scoring.md`, the rules we score by; "the spec" below is the races test file.
+The **ScoringSpec** is `docs/rules/timekeeper-scoring.md`, the rules we score by. "The spec" below is something else: the races test file.
 
 Two repos: the scraper (`src/`, `out/report.json`; it builds the fixtures, holds the
 overrides, quarantine list and `triage.ts`) and this one (the scorer, the spec, the fixtures and this document).
@@ -23,7 +23,7 @@ Fixtures are in a compact one-card-per-line format (see "Fixture format" at the 
 - What changed in the scorer, and why: see the Phase 3 steps below and the final summary.
 
 ### Fixture-side fixes (scraper, not scorer)
-- A blank check between scored checks (e.g. 2013 Michaux Short #7-8) is a check the ScoringCorpus counted at
+- A blank check between scored checks (e.g. 2013 Michaux Short #7-8) is a check the posted results count at
   0 points, not a DQ. The fixture records it as a dropped check at the rider's own minute.
   A rider with no time at a dropped check while a later check is not dropped is DQ'd there (Step 7).
 - Known columns forced dropped by evidence (`src/overrides.ts`): NETRA 2026 Rocktoberfast #3,
@@ -31,7 +31,7 @@ Fixtures are in a compact one-card-per-line format (see "Fixture format" at the 
   ECEA 2020 Beehive #12 (Step 10).
 - Known columns that are really the Finish Control are typed `F` (`FINISH` in `src/overrides.ts`, Step 11).
 - A column with no check icon and blank for every rider (NETRA 2022 Black & Blue #8) is a dropped
-  Secret; the ScoringCorpus still counts it in Max Chk.
+  Secret; the posted results still count it in Max Chk.
 - An E posted without seconds, or with seconds outside 0–59, is typed `S` for that card only (Steps 2 and 4).
 - Cards that cannot be explained are quarantined with a reason (Steps 2, 6, 8, 9, 10).
 
@@ -59,7 +59,7 @@ races failed on nearly every card (systematic), the rest were 1–4 odd cards ea
 | 2 | E posted without seconds → that card's check typed `S` (per-card `checkTypes`) | 239 | 75 |
 | 2b | quarantine cards whose total hides seconds (`knownIssue`, skipped by the spec) | 169 (+70 skipped) | 75 |
 | 4 | E with seconds outside 0–59: validated at the edges (model throws, fixture types the card's check `S`) | 131 (+70 skipped) | 55 |
-| 5 | BrandX Known before the start minute: penalty counted from the start minute; DQ when more than 5 minutes early (ScoringSpec, not rule text) | 117 (+70 skipped) | 45 |
+| 5 | BrandX Known before the start minute: penalty counted from the start minute; DQ when more than 5 minutes early (seen in the ScoringCorpus, not rule text) | 117 (+70 skipped) | 45 |
 | 6 | 2025 Greenbrier check 6: 2 cards quarantined with evidence (scraper `src/quarantine.ts`) | 115 (+72 skipped) | 44 |
 | 7 | Rider with no time at a dropped check, later check not dropped: that check is the DQ | 114 (+72 skipped) | 43 |
 | 8 | 6 AMA cards with points added before check 1 quarantined with evidence (scraper `src/quarantine.ts`) | 108 (+78 skipped) | 41 |
@@ -112,24 +112,24 @@ BrandX late Known (7), Known charged at the start minute (2), mistyped time (1).
 ### Step 3 – skipped as planned (no fixture bug left)
 Step 1 already cleared the dropped-column Max Chk cases. The 9 remaining `scoredChecks` cards
 (plus 1 DQ-flag card, 10 BrandX cards) are a different, scorer-side difference: a BrandX Known
-**more than 60 minutes after the rider's start** is counted by the ScoringCorpus with 0 points, later checks
-are not scored, and when it is the last check the ScoringCorpus shows no DQ. We DQ at the Known (it is
+**more than 60 minutes after the rider's start** is counted in the posted results with 0 points, later checks
+are not scored, and when it is the last check the posted result shows no DQ. We DQ at the Known (it is
 sliced off the totals, so totals still match, but the DQ flag, `scoredChecks` and that check's
-displayed points differ). AMA behaves the other way (61 of 61 cards: the ScoringCorpus excludes that
+displayed points differ). AMA behaves the other way (61 of 61 cards: the posted result excludes that
 Known, same as ours). Decision: leave the scorer alone and quarantine these 10 cards in the
 one-off step. Cards: Tom Noble Short 2017 #43; King Philip Short 2018 #33; Rocktoberfast 2018 #33; Black & Blue Short 2024 #49; Noble Woods Short 2025
 #45–47; Noble Woods Short 2026 #76, #78; Rocktoberfast Short 2026 #34.
 
 ### Step 4 – E seconds outside 0–59 (reworked: validate at the edges)
 Posted results contain Emergency checks with seconds outside 0–59 (`94:84`, `25:98`, `73:70`; 43 cells,
-42 AMA + 1 BrandX). In every one the ScoringCorpus posts 0 emergency points and scores the points from the minute.
+42 AMA + 1 BrandX). In every one the posted result has 0 emergency points and scores the points from the minute.
 - **Scorer:** unchanged. It assumes valid values.
 - **Model edge:** the `Emergency` constructor throws `RangeError` for seconds that are not NaN and outside 0–59
   (NaN = not entered yet). Tests in `test.timekeeper.ts`.
 - **UI edge:** already limits seconds to 0–59 (`TimeKeeperRow.svelte` `validSeconds`); `scanCard.ts` already
   rejects seconds > 59.
 - **Fixture edge:** the scraper types such an E as `S` for that card only (per-card `checkTypes`, same
-  mechanism as step 2); 43 cards in 31 files. A Secret gives exactly what the ScoringCorpus shows (points only). The
+  mechanism as step 2); 43 cards in 31 files. A Secret gives exactly what the posted result shows (points only). The
   races spec therefore never builds an invalid Emergency, and would fail loudly if a fixture contained one.
 - Cleared all 38 per-check emergency failures (169 → 131 cards, 75 → 55 files).
 - **Follow-up (not done, your call):** `database.ts` `reviveTimeKeeperEnduroData` revives NaN but does not
@@ -142,7 +142,7 @@ and one not:
 **5a. Penalty counted from the start minute (rule-backed).** NETRA VII.A.4: "Any time recorded before the rider's
 original minute … will result in penalty points"; VII.A.1 gives 2 points for the first minute early and 5 for each
 additional (5d − 3). Our code measured d from the rider's *riding* minute, so a rider whose riding minute had moved
-forward was charged far too much (e.g. 197 where the ScoringCorpus charges 0 or a few points). Now:
+forward was charged far too much (e.g. 197 where the posted result is 0 or a few points). Now:
 - before the start minute: `5 * (start - minute) - 3`
 - free window: `start … max(start, riding)` (the window starts at the start minute even if the riding minute is lower)
 - after the window: 1 point per minute past `max(start, riding)`
@@ -151,10 +151,10 @@ Evidence (BrandX, d = 1, 2, 4 in the ScoringCorpus: 2, 7, 17 points, always from
 #41, King Philip Short 2024 #9, Noble Woods 2025 #55, and 5 older cards (2017–2021). Tom Noble 2017 #50 (riding minute 9 below
 start 11) shows the window anchored at the start minute.
 
-**5b. DQ more than 5 minutes before the start minute (NOT in the rules; in the ScoringSpec).** The 2013 rule changes
+**5b. DQ more than 5 minutes before the start minute (NOT in the rule book; seen in the ScoringCorpus, later confirmed by the ScoringSpec).** The 2013 rule changes
 (item 24) narrowed NEI VII.C.2 "Early Arrival Suspension" from "more than five minutes early at **any timed check**" to
 "… at a **Secret or Emergency Check**". The 2014–2023 rule text therefore does not suspend a rider at a Known.
-The ScoringSpec nevertheless ends the card at such a Known, measured from the **start** minute (not the riding number):
+In the ScoringCorpus the card nevertheless ends at such a Known, measured from the **start** minute (not the riding number):
 
 | Card | start | Known at | d | posted |
 |---|---|---|---|---|
@@ -165,14 +165,14 @@ The ScoringSpec nevertheless ends the card at such a Known, measured from the **
 | Noble Woods 2025 #68 | 32 | 25 | 7 | stops (Max Chk 6) |
 
 5 of 5, 0 counter-examples (all 2023–2025). The one older d > 5 card, 2019 King Philip Short #28 (K11 at 15, start
-26), says nothing: the ScoringCorpus had already ended that card at check 8. Knowns far ahead of the *riding* number but only 1–4 minutes before the start minute are scored
+26), says nothing: the posted result had already ended that card at check 8. Knowns far ahead of the *riding* number but only 1–4 minutes before the start minute are scored
 normally, which is how we know the reference is the start minute.
-- **Decision (yours):** follow the ScoringSpec. `KnownScoring.disqualified` also returns true when
-  `startingMinute − minute > 5`. The code comment states this is the ScoringSpec, not rule text.
-- **Weak spots:** d = 5 and 6 have no real card, so "more than 5" is a fit to the data. We have no event data from
-  before 2023 to show how long the ScoringCorpus has behaved this way.
+- **Decision (yours):** match the ScoringCorpus. `KnownScoring.disqualified` also returns true when
+  `startingMinute − minute > 5`. The code comment cites the ScoringSpec, not rule text.
+- **Weak spots:** d = 5 and 6 have no real card, so "more than 5" was a fit to the data (confirmed in Step 11). No card from
+  before 2023 shows how long cards have been scored this way.
 - **Follow-up (research later):** is the rule intended, and
-  does it also apply to the AMA format? Our AMA scoring is unchanged.
+  does it also apply to the AMA format? (Settled in Step 11: yes on BrandX; the AMA limit is 15 minutes.) Our AMA scoring is unchanged.
 
 **Tests** (`test.timekeeper.brandx.ts`): added a block for the DQ threshold (5 early: no DQ, 6 early: DQ, five real
 cards) and a block for the 5d − 3 formula (three real cards, free window, late points, riding minute below the start).
@@ -192,7 +192,7 @@ ours 80) and #262 (100A Michael Ciupinski, posted 85 / 1920, ours 83). Both star
 **Evidence:** with check 6 typed `S`, all 431 cards pass; typed `K`, 429. Of the 396 cards with a K6 time, the Known reading
 matches 394 and the Secret reading 396, but only these two cards arrived early, so the data cannot separate "mislabelled column"
 from "per-card override". In the rest of the 2023+ AMA data the only early Known is the 2023 Greenbrier K13 (2 cards, 3+ min early),
-which the ScoringCorpus scored 0, as a Known should. Similar whole-column patterns in older races (STER 2016 K1/3/5/7/11, Pine Barons 2018
+which was posted as 0, as a Known should. Similar whole-column patterns in older races (STER 2016 K1/3/5/7/11, Pine Barons 2018
 K10) are left to Step 10.
 
 **Superseded by Step 11:** both cards were scored correctly and now pass. The two Greenbrier 2023 cards mentioned above scored 0 at K13
@@ -211,13 +211,13 @@ posted totals, so they survive regeneration), `buildFixture` takes `quarantine` 
 ### Step 7 – no time at a dropped check is a DQ (1 card ≥ 2023)
 
 49er Family Enduro 2023-06-17, card #87 (3A Vance Wilson): check 5 was dropped for the field, he has no time there and
-struck times at 6–10. The ScoringCorpus shows Max Chk 4 and 18 / 713 (checks 1–4), disqualified. The scraper skipped dropped
+struck times at 6–10. The posted result is Max Chk 4 and 18 / 713 (checks 1–4), disqualified. The scraper skipped dropped
 columns when looking for the DQ and left check 5 as a drop, so our scorer (a dropped check can't DQ) scored 6–10: 40 / 1749.
 
 **Evidence:** over all fixtures, 65 cards (27 ≥ 2023 in 14 files, 38 older in 19 files) have no time at a dropped column
-after timing every earlier check and a later check that is not dropped. The ScoringCorpus stopped the card at that column in all 65
+after timing every earlier check and a later check that is not dropped. The posted result stops the card at that column in all 65
 (Max Chk equals it); 0 cards continued past. Counter-case: LilHammer 2023 #31 has only dropped checks left (8–10) and the
-ScoringCorpus did not DQ, so the rule needs "a later check is not dropped". Not checked against the rulebooks; it is ScoringCorpus behaviour.
+posted result is not a DQ, so the rule needs "a later check is not dropped". Not checked against the rulebooks; it is what the ScoringCorpus shows.
 Not observed: a blank at a dropped check followed by real (unstruck) times (Step 1's rider-drop rule still covers a blank
 between scored checks).
 
@@ -263,7 +263,7 @@ Ten 2023+ cards failed, in six files with no other failing card. Each group has 
 
 **A. BrandX Known more than 60 minutes after the start (7 ≥ 2023 + 3 older).** Black & Blue Short 2024 #49; Noble Woods Short
 2025 #45–47; Noble Woods Short 2026 #76, #78; Rocktoberfast Short 2026 #34; older: Tom Noble Short 2017 #43, King Philip Short
-2018 #33, Rocktoberfast 2018 #33. The ScoringCorpus counts the Known (0 points) and ends the card there; our scorer DQs at it, so
+2018 #33, Rocktoberfast 2018 #33. The posted result counts the Known (0 points) and ends the card there; our scorer DQs at it, so
 `scoredChecks` is one low (or the DQ flag differs when it is the last check). Re-checked over all fixtures for riders who
 reached such a Known: BrandX 10 of 10 counted it (7 ≥ 2023), AMA 61 of 61 excluded it (46 ≥ 2023). Details in the follow-up
 section below, which stays valid.
@@ -274,8 +274,8 @@ minute are free. 4 BrandX cases in the ScoringCorpus are charged and every charg
 Mudslinger Short 2021 #23, both older and left for Step 10), as if compared with minute 0. All other checks on these cards match.
 Cause unknown; an open scoring question.
 
-**C. Mistyped time (1 ≥ 2023).** Bearfoot 2026 #48 (7B Keith Seder): check 1 is printed as `836`, the ScoringCorpus scored 29 points = 36 − 7,
-so it used 36. Our scorer reads 836 and DQs at check 1. The fixture is not corrected (that would be inventing data).
+**C. Mistyped time (1 ≥ 2023).** Bearfoot 2026 #48 (7B Keith Seder): check 1 is printed as `836`, the posted score is 29 points = 36 − 7,
+as if timed at 36. Our scorer reads 836 and DQs at check 1. The fixture is not corrected (that would be inventing data).
 
 **Result:** 0 cards fixed, 13 skipped with a reason. 108 → 95 failing cards, 41 → 32 failing files; **2023+ failing cards 10 → 0
 (all 103 files pass), 18 quarantined (0.15% of 11,636 cards).**
@@ -286,10 +286,10 @@ No scorer, app or spec change. 53 cards are fixed by two scraper overrides (`src
 evidence (`src/quarantine.ts`), and a new triage rule keeps over-quarantined races out. 2023+ is unchanged.
 
 **A. Beehive 2020 check 12 forced dropped (17 cards).** 217 of 217 riders scored 0 at this Known although 209 were 5+ minutes
-off their start minute, 15 riders more than 15 minutes early were not DQ'd, and 2 late riders were not charged. The ScoringCorpus never
-scored the check. Same mechanism as the two 2026 forced drops. Scratch run: 17 fixed, 0 broken.
+off their start minute, 15 riders more than 15 minutes early were not DQ'd, and 2 late riders were not charged. The check was never
+scored. Same mechanism as the two 2026 forced drops. Scratch run: 17 fixed, 0 broken.
 
-**B. Known columns the ScoringCorpus scores like Secrets: 7 columns retyped (36 cards).** *Superseded by Step 11: every AMA Known is scored this way.* Of 33 AMA Known columns that have an early
+**B. Known columns scored like Secrets in the posted results: 7 columns retyped (36 cards).** *Superseded by Step 11: every AMA Known is scored this way.* Of 33 AMA Known columns that have an early
 rider, 6 are free for every early rider and 27 charge every early rider the Secret formula (5d−3); none are mixed. Columns with two
 or more early riders, all charged, are retyped `S` in the fixture (`RETYPED` in `overrides.ts`): STER 2016 checks 1, 3, 5, 7, 11
 (18/11/6/8/6 early riders), Pine Barons 2018 check 10 (2), Sandy Lane 2019 check 8 (4). The fixture builder throws if a listed
@@ -349,24 +349,24 @@ The ScoringSpec (`docs/rules/timekeeper-scoring.md`) settled several open questi
 
 Baseline was 598 failing cards in 103 files. What changed:
 - **Scorer / model (Steps 1, 4, 5):** BrandX dropped checks move the rider minute; `Emergency` rejects seconds outside 0–59 (the fixture builder types such checks `S`); BrandX Known counts from the start
-  minute and DQs when more than 5 minutes early (ScoringSpec, not rule text). Step 2 (per-card check types when the ScoringCorpus scored an
-  E as a Secret) changed only fixtures and the spec. Step 7 is a scraper change (DQ at a blank dropped column). Steps 6, 8, 9 and 10 changed only fixtures (overrides and quarantine).
+  minute and DQs when more than 5 minutes early (seen in the ScoringCorpus, not rule text). Step 2 (per-card check types when an
+  E is scored as a Secret) changed only fixtures and the spec. Step 7 is a scraper change (DQ at a blank dropped column). Steps 6, 8, 9 and 10 changed only fixtures (overrides and quarantine).
 - **Not modelled, quarantined with a reason in the test title:** 133 cards in 6 classes (Steps 6, 8, 9, 10).
 - **Still to do before committing:** review the 3 BrandX tests edited in Step 5; `database.ts`
   does not validate Emergency seconds yet.
 
-**Open scoring questions (cards stay quarantined until answered):**
+**Open scoring questions (cards stay quarantined until resolved):**
 1. BrandX Known more than 60 minutes late: does the suspending check count? (10 of 10 BrandX count it; AMA 61 of 61 do not.)
    Still open: the ScoringSpec says such a check gets no credit, but the posted results count it.
 2. Known timed exactly at the start minute charged the start minute (4 BrandX cards, always equal to the start minute).
 3. Points added before check 1 (16 cards, constant to the end of the card; maybe a late-start penalty).
 4. Points added after the last check (11 cards).
-   **Very likely answered (December 2026):** they fit the 10% lost scorecard penalty. See Step 11.
-5. Known columns that act as Secrets in older AMA races: is that a per-column setting, and what about Greenbrier 2025 K6?
-   **Answered (December 2026):** no setting. Every AMA Known charges early riders; only a Finish Control is free. See Step 11.
+   **Very likely explained by the ScoringSpec (December 2026):** they fit the 10% lost scorecard penalty. See Step 11.
+5. Known columns that act as Secrets in older AMA races: is that a per-column override, and what about Greenbrier 2025 K6?
+   **Settled by the ScoringSpec (December 2026):** no override. Every AMA Known charges early riders; only a Finish Control is free. See Step 11.
 6. Bearfoot 2026 #48: time printed `836` but scored as `36`.
 7. BrandX Known early by more than 5 minutes ends the card: does it apply to AMA, and what happens at 5 and 6 minutes (unobserved)?
-   **Answered (December 2026):** on BrandX, 5 minutes early is still scored and 6 ends the card, measured from the row. On AMA the limit is
+   **Settled by the ScoringSpec (December 2026):** on BrandX, 5 minutes early is still scored and 6 ends the card, measured from the row. On AMA the limit is
    15 minutes. See `docs/rules/timekeeper-scoring.md`.
 
 ## Scoring discrepancy classes (Phase 2 findings, historical; all resolved or quarantined in Steps 1–10)
@@ -375,8 +375,8 @@ Candidate changes were measured on a throwaway copy of the scorer (not committed
 every fixture; the harness is `experiments/harness.ts` in the scraper repo.
 
 ### 1. BrandX: a dropped check still resets the rider's minute — ~297 cards
-In `scoreEnduro`, `currentMinute` only advances on checks that are not dropped. For NETRA the
-ScoringCorpus advances it on dropped checks too: the next check is scored from the dropped check's time.
+In `scoreEnduro`, `currentMinute` only advances on checks that are not dropped. In the posted NETRA
+results it advances on dropped checks too: the next check is scored from the dropped check's time.
 Example: 2025 King Philip, start 14, check 2 (E, 19:00) dropped → check 3 (S, 19:00) is posted as
 0, ours gives 5.
 Measured: letting dropped BrandX checks update `currentMinute` takes failing cards from **599 → 302**
@@ -394,12 +394,12 @@ Probable rule: seconds outside 0–59 is a recording error → no emergency poin
 
 ### 3. E check posted with no seconds — 2010 Shotgun (70 cards), 2025 King Philip dropped E
 338 E cells in the data have a bare minute (`39`). 2010 Shotgun checks 5, 6, 12 are posted that way
-for everyone and the ScoringCorpus shows 0 emergency points (ours: 30+ for a 0-second time). The fixture
+for everyone and the posted results show 0 emergency points (ours: 30+ for a 0-second time). The fixture
 format cannot express "seconds not recorded" (null seconds → NaN → DQ), so this stays in `broken/`.
 Phase 3 decision: model "E without seconds" (e.g. seconds: null → emergency points 0, check not a
 DQ) or leave out of scope.
 
-### 4. Known checks the ScoringCorpus penalises — ~40 cards, sporadic
+### 4. Known checks penalised in the ScoringCorpus — ~40 cards, sporadic
 Examples: 2019 Barbed Wire start 55, K at 48:00 → posted 32 (= `5*(55-48)-3`, the Secret early
 formula) vs ours 0; STER 2016 K 18:00 on start 19 → posted 2; Beehive 2020 K at `-5:00` (negative
 minute) → posted 0 and no DQ, ours DQ; 2017 Moonshine K 21:00 on start 23 → posted 7.
@@ -410,7 +410,7 @@ anything; **do not change the scorer on this evidence alone**.
 ### 5. Totals that differ while every compared check matches — ~25 cards
 Posted total vs ours, e.g. 2018 Sandy Lane 63/1433 vs 57/1303, 2021 49er 21/710 vs 19/710, 2024 49er
 169 vs 163. All per-check scores up to our DQ point agree, so the difference is a check we skip
-(dropped, or after a DQ we declare but the ScoringCorpus doesn't). Needs the full card; candidate for a
+(dropped, or after a DQ we declare but the posted result doesn't). Needs the full card; candidate for a
 second look at the "Max Chk"/DQ interaction.
 
 ### 6. `scoredChecks` (Max Chk) — 52 cards, ours 1–2 higher
@@ -425,7 +425,7 @@ also explain them.
 
 ## Open questions from Phase 2 (historical)
 Handled on the fixture side by Steps 1 and 7 (the app itself still cannot tell the two cases apart from a card alone). The open rule questions are the 7 in the Final summary.
-- NaN mid-card: `ba1b402` makes any blank check a DQ. The ScoringCorpus continues past a blank when later
+- NaN mid-card: `ba1b402` makes any blank check a DQ. The posted result continues past a blank when later
   checks are scored (organiser dropped it for that rider) but DQs when nothing scored follows. The
   app cannot tell the two apart from a card alone; the fixtures encode the first as a dropped check.
 - Whether to model "dropped" checks with no recorded time.
@@ -442,8 +442,8 @@ Handled on the fixture side by Steps 1 and 7 (the app itself still cannot tell t
 Decision: quarantine these cards for now (they stay visible as skipped tests with the reason). A Known more than
 60 minutes after the rider's start (`KnownScoring.disqualified`: `minute - startingMinute > 60`) behaves differently in
 the ScoringCorpus for BrandX:
-- The ScoringCorpus counts the Known (Max Chk includes it), scores it 0 points, and does not score later checks (8 of the
-  10 cards have later times recorded). When it is the last check the ScoringCorpus shows no DQ.
+- The posted result counts the Known (Max Chk includes it), scores it 0 points, and does not score later checks (8 of the
+  10 cards have later times recorded). When it is the last check the posted result shows no DQ.
 - Our scorer DQs at the Known itself, so the DQ'd check is sliced off in `scoreEnduro`: totals still match, but the
   DQ flag, `scoredChecks` (one low) and that check's displayed points (e.g. 19 instead of 0) differ.
 - AMA is the opposite: 61 of 61 cards exclude the Known, same as ours.

@@ -1,5 +1,5 @@
 // Every top-level fixture in test/fixtures/races is scored and compared with the
-// official posted results. Races that don't match yet live in races/broken/ and
+// posted results (the ScoringCorpus). Races that don't match yet live in races/broken/ and
 // are intentionally not picked up by this glob.
 const modules = import.meta.glob('../fixtures/races/*.json', { eager: true, import: 'default' });
 import { describe, expect, it } from 'vitest';

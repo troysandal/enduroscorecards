@@ -139,7 +139,7 @@ export class KnownScoring extends TimedScoring {
  * unless a rider is more than 15 minutes early.
  *
  * ScoringSpec
- * Has a dedicated Finish Control checkpoint to handle this Known.
+ * Defines a separate Finish Control checkpoint for this Known.
  */
 export class FinishScoring extends CheckScoringAMA {
   constructor(check: Checkpoint) {
