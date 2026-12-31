@@ -18,51 +18,60 @@
 // only forward when the OS keyboard shows and has finished hiding, so our keypad can wait for it
 // (issue #16). A silent no-op on the web and PWA (lib/viewportHeight.ts covers them).
 
-import { Capacitor } from '@capacitor/core'
-import { Keyboard } from '@capacitor/keyboard'
-import { setNativeKeyboardHeight } from './keyboardState.svelte'
-import { numberPad, setOsKeyboardUp } from './numberPad.svelte'
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
+import { setNativeKeyboardHeight } from './keyboardState.svelte';
+import { numberPad, setOsKeyboardUp } from './numberPad.svelte';
 
-let barVisible: boolean | null = null
+let barVisible: boolean | null = null;
 
 async function showAccessoryBar(isVisible: boolean): Promise<void> {
-  if (isVisible === barVisible) { return }
-  barVisible = isVisible
+  if (isVisible === barVisible) {
+    return;
+  }
+  barVisible = isVisible;
   try {
-    await Keyboard.setAccessoryBarVisible({ isVisible })
+    await Keyboard.setAccessoryBarVisible({ isVisible });
   } catch (error) {
     // Never let keyboard setup break startup, but leave a trace: if the plugin isn't
     // synced the number pad loses its Done button, and this is the only clue.
-    console.warn('Keyboard accessory bar could not be changed', error)
+    console.warn('Keyboard accessory bar could not be changed', error);
   }
 }
 
 async function installAndroidKeyboard(): Promise<void> {
   try {
-    await Keyboard.addListener('keyboardWillShow', () => setOsKeyboardUp(true))
-    await Keyboard.addListener('keyboardDidHide', () => setOsKeyboardUp(false))
+    await Keyboard.addListener('keyboardWillShow', () => setOsKeyboardUp(true));
+    await Keyboard.addListener('keyboardDidHide', () => setOsKeyboardUp(false));
   } catch (error) {
     // Without these the keypad just shows at once.
-    console.warn('Keyboard events could not be subscribed', error)
+    console.warn('Keyboard events could not be subscribed', error);
   }
 }
 
 export async function installKeyboard(): Promise<void> {
-  if (Capacitor.getPlatform() === 'android') { return installAndroidKeyboard() }
-  if (Capacitor.getPlatform() !== 'ios') { return }
+  if (Capacitor.getPlatform() === 'android') {
+    return installAndroidKeyboard();
+  }
+  if (Capacitor.getPlatform() !== 'ios') {
+    return;
+  }
   // Decided on each focus, before the OS shows anything for the new field.
   const update = () => {
-    const el = document.activeElement
-    const onPad = numberPad.enabled && el instanceof HTMLInputElement && el.matches('[data-numpad]')
-    void showAccessoryBar(!onPad)
-  }
-  await showAccessoryBar(true)
-  document.addEventListener('focusin', update)
+    const el = document.activeElement;
+    const onPad =
+      numberPad.enabled && el instanceof HTMLInputElement && el.matches('[data-numpad]');
+    void showAccessoryBar(!onPad);
+  };
+  await showAccessoryBar(true);
+  document.addEventListener('focusin', update);
   try {
-    await Keyboard.addListener('keyboardWillShow', (info) => setNativeKeyboardHeight(info.keyboardHeight))
-    await Keyboard.addListener('keyboardWillHide', () => setNativeKeyboardHeight(0))
+    await Keyboard.addListener('keyboardWillShow', (info) =>
+      setNativeKeyboardHeight(info.keyboardHeight),
+    );
+    await Keyboard.addListener('keyboardWillHide', () => setNativeKeyboardHeight(0));
   } catch (error) {
     // Without these the layout still follows the resize event, just later.
-    console.warn('Keyboard events could not be subscribed', error)
+    console.warn('Keyboard events could not be subscribed', error);
   }
 }

@@ -29,7 +29,10 @@
 declare global {
   namespace Cypress {
     interface Chainable {
-      getBySel(selector: string, options?: Partial<Loggable & Timeoutable & Withinable & Shadow>): Chainable<JQuery<HTMLElement>>
+      getBySel(
+        selector: string,
+        options?: Partial<Loggable & Timeoutable & Withinable & Shadow>,
+      ): Chainable<JQuery<HTMLElement>>;
     }
   }
 }
@@ -38,4 +41,4 @@ Cypress.Commands.add('getBySel', (selector, ...args) => {
   return cy.get(`[data-cy="${selector}"]`, ...args);
 });
 
-export {}
+export {};

@@ -1,17 +1,29 @@
 <script lang="ts">
   // Shown once, on first launch (see loadDB in db/database.ts).
-  import Sheet from './Sheet.svelte'
-  import hero from '../assets/secret.png'
+  import Sheet from './Sheet.svelte';
+  import hero from '../assets/secret.png';
   // Inlined rather than <img>, so currentColor picks up the theme.
-  import { icons } from '../lib/platformIcons'
+  import { icons } from '../lib/platformIcons';
 
-  let { onClose }: { onClose: () => void } = $props()
+  let { onClose }: { onClose: () => void } = $props();
 
   const features = [
-    { icon: icons.verify, title: 'Quickly Compute your Score', text: 'Check your score with the Club before leaving the race.' },
-    { icon: icons.camera, title: 'Keep a Photo of your Score Cards', text: 'Just in case they get lost in your gear bag, boots, truck…' },
-    { icon: icons.share, title: 'Share with Friends', text: 'Show off your awesome scores with friends!' },
-  ]
+    {
+      icon: icons.verify,
+      title: 'Quickly Compute your Score',
+      text: 'Check your score with the Club before leaving the race.',
+    },
+    {
+      icon: icons.camera,
+      title: 'Keep a Photo of your Score Cards',
+      text: 'Just in case they get lost in your gear bag, boots, truck…',
+    },
+    {
+      icon: icons.share,
+      title: 'Share with Friends',
+      text: 'Show off your awesome scores with friends!',
+    },
+  ];
 </script>
 
 <Sheet title="Welcome" labelledBy="welcome-title" dataCy="welcome" size="tall" {onClose}>
@@ -21,7 +33,10 @@
     <div class="flex min-h-full flex-col">
       <div class="min-h-6 grow" aria-hidden="true"></div>
       <img src={hero} alt="" class="mx-auto size-20" />
-      <h2 id="welcome-title" class="mt-5 text-center font-display text-2xl font-extrabold tracking-tight text-foreground">
+      <h2
+        id="welcome-title"
+        class="mt-5 text-center font-display text-2xl font-extrabold tracking-tight text-foreground"
+      >
         Welcome to Enduro Score Cards
       </h2>
       <ul class="mt-6 flex flex-col gap-4">

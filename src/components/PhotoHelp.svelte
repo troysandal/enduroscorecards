@@ -1,7 +1,7 @@
 <script lang="ts">
   // What the help sheets say about a card's photo. The same for every race type.
-  import { icons } from '../lib/platformIcons'
-  import HelpItem from './HelpItem.svelte'
+  import { icons } from '../lib/platformIcons';
+  import HelpItem from './HelpItem.svelte';
 </script>
 
 <HelpItem

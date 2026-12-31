@@ -12,20 +12,22 @@
 // below the fold, so the page has to move as well.
 
 function scrollParents(el: HTMLElement): HTMLElement[] {
-  const boxes: HTMLElement[] = []
+  const boxes: HTMLElement[] = [];
   for (let node = el.parentElement; node; node = node.parentElement) {
-    const overflowY = getComputedStyle(node).overflowY
+    const overflowY = getComputedStyle(node).overflowY;
     if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
-      boxes.push(node)
+      boxes.push(node);
     }
   }
-  return boxes
+  return boxes;
 }
 
 export function keepFocusedVisible(margin = 8): void {
-  const el = document.activeElement
-  if (!(el instanceof HTMLElement) || el === document.body) { return }
-  keepVisible(el, margin)
+  const el = document.activeElement;
+  if (!(el instanceof HTMLElement) || el === document.body) {
+    return;
+  }
+  keepVisible(el, margin);
 }
 
 /**
@@ -35,17 +37,19 @@ export function keepFocusedVisible(margin = 8): void {
  */
 export function keepVisible(el: HTMLElement, margin = 8, fallback?: HTMLElement): void {
   for (const box of scrollParents(fallback ?? el)) {
-    const outer = box.getBoundingClientRect()
+    const outer = box.getBoundingClientRect();
     // A sticky header covers the top of the box; its height is declared as scroll-padding-top.
-    const top = outer.top + (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0)
-    const room = outer.bottom - top - 2 * margin
-    const target = fallback && el.getBoundingClientRect().height > room ? fallback : el
+    const top = outer.top + (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0);
+    const room = outer.bottom - top - 2 * margin;
+    const target = fallback && el.getBoundingClientRect().height > room ? fallback : el;
     // Measured fresh each time: scrolling an inner box moves the element.
-    const inner = target.getBoundingClientRect()
-    if (inner.top >= top + margin && inner.bottom <= outer.bottom - margin) { continue }
+    const inner = target.getBoundingClientRect();
+    if (inner.top >= top + margin && inner.bottom <= outer.bottom - margin) {
+      continue;
+    }
 
     // Center it in the part below the header, so rows above and below stay visible for context.
-    const shift = inner.top + inner.height / 2 - (top + (outer.bottom - top) / 2)
-    box.scrollTop += shift
+    const shift = inner.top + inner.height / 2 - (top + (outer.bottom - top) / 2);
+    box.scrollTop += shift;
   }
 }

@@ -2,7 +2,7 @@ import type { Race, SprintRace, TimeKeeperRace } from '../models/race';
 import { SprintViewModel } from './SprintViewModel.svelte';
 import { TimeKeeperViewModel } from './TimeKeeperViewModel.svelte';
 
-export { SprintViewModel, TimeKeeperViewModel }
+export { SprintViewModel, TimeKeeperViewModel };
 
 export type AnyRaceViewModel = SprintViewModel | TimeKeeperViewModel;
 

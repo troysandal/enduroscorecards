@@ -1,10 +1,10 @@
-import { SprintEnduro, SprintTest, SprintTestTime } from "./sprint"
-import { TimeKeeperEnduro } from "./timekeeper"
+import { SprintEnduro, SprintTest, SprintTestTime } from './sprint';
+import { TimeKeeperEnduro } from './timekeeper';
 
 /**
  * POJOS representing Sprint enduros - parallel to the classes in sprint.ts
  * We persist these objects to the DB, ModelView uses them for editing.
- * We don't do this for Time Keepers and maybe should but TK classes are 
+ * We don't do this for Time Keepers and maybe should but TK classes are
  * already POJOS.  Yet doing so would be symetric.
  */
 export type SprintTestTimeData = {
@@ -21,16 +21,15 @@ export type SprintEnduroData = {
   tests: SprintTestData[];
 };
 
-
 export function toSprint(data: SprintEnduroData): SprintEnduro {
   const enduro = new SprintEnduro();
   enduro.riderMinute = data.riderMinute;
   const nanTest = new SprintTest(
-      new SprintTestTime(NaN, NaN, NaN),
-      new SprintTestTime(NaN, NaN, NaN)
-    )
+    new SprintTestTime(NaN, NaN, NaN),
+    new SprintTestTime(NaN, NaN, NaN),
+  );
   enduro.tests = data.tests.map((test) => {
-    return SprintTest.fromTimes(test.enter, test.exit) || nanTest
+    return SprintTest.fromTimes(test.enter, test.exit) || nanTest;
   });
   return enduro;
 }
@@ -59,21 +58,21 @@ export function sprintsAreEqual(a: SprintEnduroData, b: SprintEnduroData): boole
 }
 
 interface RaceBase {
-  id: string
-  name: string
-  createdAt: Date
+  id: string;
+  name: string;
+  createdAt: Date;
   /** Local calendar date the race ran, 'YYYY-MM-DD', or null when unknown. A string, not a Date, so no timezone can shift it. */
-  raceDate: string | null
-  imagePath?: string
+  raceDate: string | null;
+  imagePath?: string;
 }
 
-export type TimeKeeperRace = RaceBase & { raceType: "time_keeper"; timeCard: TimeKeeperEnduro };
-export type SprintRace = RaceBase & { raceType: "sprint"; timeCard: SprintEnduroData };
+export type TimeKeeperRace = RaceBase & { raceType: 'time_keeper'; timeCard: TimeKeeperEnduro };
+export type SprintRace = RaceBase & { raceType: 'sprint'; timeCard: SprintEnduroData };
 
 export type Race = TimeKeeperRace | SprintRace;
 
 export type RaceType = Race['raceType'];
 
-export const newRaceId = () => Math.random().toString(36).slice(2)
+export const newRaceId = () => Math.random().toString(36).slice(2);
 
-export { TimeKeeperEnduro, SprintEnduro }
+export { TimeKeeperEnduro, SprintEnduro };

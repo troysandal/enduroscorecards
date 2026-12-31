@@ -1,53 +1,57 @@
 // Sharing an image, or on native any file. Native: the system share sheet through @capacitor/share. Web and PWA: the
 // browser's share sheet where it takes files, a download otherwise. See DESIGN.md "Sharing".
-import { Share } from '@capacitor/share'
-import { alertDialog } from '../dialogs.svelte'
-import { getRunMode } from '../../platform'
-import { writeCacheFile } from './cacheFile'
+import { Share } from '@capacitor/share';
+import { alertDialog } from '../dialogs.svelte';
+import { getRunMode } from '../../platform';
+import { writeCacheFile } from './cacheFile';
 
 /** Native only: opens the share sheet for a file in the cache directory. Throws if it can't be opened. */
 export async function shareFile(uri: string, title: string): Promise<void> {
   try {
-    await Share.share({ title, files: [uri] })
+    await Share.share({ title, files: [uri] });
   } catch (error) {
     // Closing the share sheet rejects too.
-    if (!/cancel/i.test(String((error as Error)?.message ?? error))) { throw error }
+    if (!/cancel/i.test(String((error as Error)?.message ?? error))) {
+      throw error;
+    }
   }
 }
 
 function download(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 async function shareWeb(blob: Blob, fileName: string, title: string): Promise<void> {
-  const files = [new File([blob], fileName, { type: blob.type })]
+  const files = [new File([blob], fileName, { type: blob.type })];
   if (navigator.canShare?.({ files })) {
     try {
-      await navigator.share({ title, files })
-      return
+      await navigator.share({ title, files });
+      return;
     } catch (error) {
-      if ((error as Error).name === 'AbortError') { return }
-      console.warn('Web share failed, downloading instead', error)
+      if ((error as Error).name === 'AbortError') {
+        return;
+      }
+      console.warn('Web share failed, downloading instead', error);
     }
   }
-  download(blob, fileName)
+  download(blob, fileName);
 }
 
 /** Never throws: a failure is reported in a dialog. */
 export async function shareImage(blob: Blob, fileName: string, title: string): Promise<void> {
   try {
     if (getRunMode() === 'native') {
-      await shareFile(await writeCacheFile(blob, `share/${fileName}`), title)
+      await shareFile(await writeCacheFile(blob, `share/${fileName}`), title);
     } else {
-      await shareWeb(blob, fileName, title)
+      await shareWeb(blob, fileName, title);
     }
   } catch (error) {
-    console.warn('Share failed', error)
-    await alertDialog({ title: 'Share failed', message: 'The score card could not be shared.' })
+    console.warn('Share failed', error);
+    await alertDialog({ title: 'Share failed', message: 'The score card could not be shared.' });
   }
 }

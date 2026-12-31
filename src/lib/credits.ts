@@ -1,20 +1,20 @@
 // What the Open Source Credits sheet lists. The license texts are bundled, so it works offline.
-import svelteLicense from '../assets/licenses/svelte.txt?raw'
-import tailwindLicense from '../assets/licenses/tailwindcss.txt?raw'
-import capacitorLicense from '../assets/licenses/capacitor.txt?raw'
-import mplLicense from '../assets/licenses/mpl-2.0.txt?raw'
-import mailComposerLicense from '../assets/licenses/capawesome-mail-composer.txt?raw'
-import ionicIosLicense from '../assets/licenses/ionic-ios.txt?raw'
-import apacheLicense from '../assets/licenses/apache-2.0.txt?raw'
-import interLicense from '../assets/fonts/LICENSE-inter.txt?raw'
-import jetbrainsLicense from '../assets/fonts/LICENSE-jetbrains-mono.txt?raw'
+import svelteLicense from '../assets/licenses/svelte.txt?raw';
+import tailwindLicense from '../assets/licenses/tailwindcss.txt?raw';
+import capacitorLicense from '../assets/licenses/capacitor.txt?raw';
+import mplLicense from '../assets/licenses/mpl-2.0.txt?raw';
+import mailComposerLicense from '../assets/licenses/capawesome-mail-composer.txt?raw';
+import ionicIosLicense from '../assets/licenses/ionic-ios.txt?raw';
+import apacheLicense from '../assets/licenses/apache-2.0.txt?raw';
+import interLicense from '../assets/fonts/LICENSE-inter.txt?raw';
+import jetbrainsLicense from '../assets/fonts/LICENSE-jetbrains-mono.txt?raw';
 
 export interface Credit {
-  name: string
-  license: string
-  url: string
+  name: string;
+  license: string;
+  url: string;
   /** The license text. Omitted when the terms are not a text to reproduce (ML Kit's and Play Billing's are Google's terms). */
-  text?: string
+  text?: string;
 }
 
 export const credits: Credit[] = [
@@ -68,4 +68,4 @@ export const credits: Credit[] = [
     url: 'https://www.jetbrains.com/lp/mono/',
     text: jetbrainsLicense,
   },
-]
+];

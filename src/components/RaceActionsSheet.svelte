@@ -1,18 +1,21 @@
 <script lang="ts">
-  import Sheet from './Sheet.svelte'
+  import Sheet from './Sheet.svelte';
 
   interface Props {
-    name: string
-    onDelete: () => void
-    onClose: () => void
+    name: string;
+    onDelete: () => void;
+    onClose: () => void;
   }
 
-  let { name, onDelete, onClose }: Props = $props()
+  let { name, onDelete, onClose }: Props = $props();
 </script>
 
 <Sheet title="Score card actions" labelledBy="race-actions-title" dataCy="race-actions" {onClose}>
   <div class="px-4 pt-4 md:px-6">
-    <h2 id="race-actions-title" class="font-display text-lg font-extrabold tracking-tight mb-4 text-foreground truncate">
+    <h2
+      id="race-actions-title"
+      class="font-display text-lg font-extrabold tracking-tight mb-4 text-foreground truncate"
+    >
       {#if name}{name}{:else}<span class="text-muted-foreground italic">Untitled</span>{/if}
     </h2>
     <button

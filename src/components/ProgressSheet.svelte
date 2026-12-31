@@ -2,7 +2,7 @@
   // A sheet with a spinner, for work that takes a moment and can be abandoned: a scan, the attachments of a
   // feedback mail. Every way of closing it (the Cancel button, a tap outside, Escape, Android Back) calls
   // `onCancel`. See DESIGN.md "Sheets and dialogs".
-  import Sheet from './Sheet.svelte'
+  import Sheet from './Sheet.svelte';
 
   interface Props {
     title: string;
@@ -24,7 +24,9 @@
       aria-hidden="true"
     ></div>
     <div role="status">
-      <h2 id={titleId} class="font-display text-lg font-extrabold tracking-tight text-foreground">{title}</h2>
+      <h2 id={titleId} class="font-display text-lg font-extrabold tracking-tight text-foreground">
+        {title}
+      </h2>
       <p class="mt-1 text-sm text-muted-foreground">{message}</p>
     </div>
   </div>

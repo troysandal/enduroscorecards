@@ -1,5 +1,7 @@
 function isTruthy(value: string | undefined): boolean {
-  if (!value) { return false; }
+  if (!value) {
+    return false;
+  }
   return ['true', '1', 'yes', 'on'].includes(value.trim().toLowerCase());
 }
 
