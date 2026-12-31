@@ -96,7 +96,7 @@ describe('touch targets', () => {
     cy.getBySel('about')
       .find('a')
       .should(($links) => {
-        expect($links).to.have.length(3);
+        expect($links).to.have.length(4);
         $links.each((_, a) => {
           expect(a.getBoundingClientRect().height, describeEl(a)).to.be.at.least(MIN - 0.5);
         });

@@ -139,6 +139,7 @@ describe('Home menu', () => {
     cy.getBySel('home-menu').should('not.exist');
     cy.getBySel('about').should('be.visible').and('contain.text', 'Why I love racing Enduros');
     cy.getBySel('about-contact').should('contain.text', 'Send me Feedback');
+    cy.getBySel('about-privacy').should('contain.text', 'How your data is handled');
     cy.getBySel('about-website').should('contain.text', 'Learn More');
     cy.getBySel('about-github').should('contain.text', 'Yes, it’s Open Source');
     cy.getBySel('about-tip').should('not.exist'); // iOS and Android only
@@ -151,6 +152,9 @@ describe('Home menu', () => {
         expect(body).to.contain('Platform:');
         expect(body).to.not.contain('schemaVersion');
       });
+    cy.getBySel('about-privacy')
+      .should('have.attr', 'href', 'https://planettroy.com/enduroscorecards/privacy/')
+      .and('have.attr', 'target', '_blank');
     cy.getBySel('about-website').should(
       'have.attr',
       'href',
