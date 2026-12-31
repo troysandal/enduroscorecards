@@ -103,7 +103,7 @@
                     ? 'text-destructive'
                     : 'text-foreground'}"
               >
-                <!-- One line: any whitespace here would show between the digits and brackets. -->
+                <!-- No whitespace between the digits and brackets: it would show. -->
                 {#if score.timeKeeper}{score.timeKeeper.points}({score.timeKeeper.emergencyPoints}){:else}{score.text}{/if}
               </span>
               <svg

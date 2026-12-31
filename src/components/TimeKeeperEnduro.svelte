@@ -22,13 +22,20 @@
   <div class="overflow-x-auto flex-1 overflow-y-auto overscroll-contain scroll-pt-8 md:scroll-pt-14">
     <table class="w-full">
         <colgroup>
-        <col class="w-11 md:w-16"> <!-- Flag/Image -->
-        <col class="w-6 md:w-12"> <!-- Chk. # -->
-        <col class="w-11 md:w-20"> <!-- Minute Input -->
-        <col class="w-11 md:w-20"> <!-- Second Input -->
-        <col class="w-10 md:w-20"> <!-- Points Input -->
-        <col class="w-10 md:w-24"> <!-- Emergency Points -->
-        <col class="w-11 md:w-16"> <!-- Drop Checkbox -->
+        <!-- Flag/Image -->
+        <col class="w-11 md:w-16">
+        <!-- Chk. # -->
+        <col class="w-6 md:w-12">
+        <!-- Minute Input -->
+        <col class="w-11 md:w-20">
+        <!-- Second Input -->
+        <col class="w-11 md:w-20">
+        <!-- Points Input -->
+        <col class="w-10 md:w-20">
+        <!-- Emergency Points -->
+        <col class="w-10 md:w-24">
+        <!-- Drop Checkbox -->
+        <col class="w-11 md:w-16">
         </colgroup>
 
         <thead class="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--color-border)]">

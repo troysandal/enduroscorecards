@@ -22,6 +22,8 @@ const CARDS: Record<string, string> = {
 
 // [enter, exit] as written on the card: [hour, minute, second]
 type CardTime = [number, number, number];
+// One line per test, like the card
+// oxfmt-ignore
 const SPRINT_TESTS: [CardTime, CardTime][] = [
   [[9, 41, 0], [9, 59, 13]],
   [[10, 9, 0], [10, 37, 26]],

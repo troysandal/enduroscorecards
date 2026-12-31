@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "semi": true,
+  "singleQuote": true,
+  "sortPackageJson": false,
+  // What .gitignore lists is skipped already
+  "ignorePatterns": [
+    "/ios",
+    "/android",
+    "/.claude",
+    // One card per line, see test/specs/raceFixture.ts
+    "/test/fixtures",
+    "package-lock.json",
+    // Only code is formatted: prose and its tables are laid out by hand
+    "*.md",
+    "*.yml",
+    "*.yaml"
+  ]
+}
