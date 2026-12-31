@@ -19,3 +19,13 @@ _Avoid_: Pending card, eligible card, unsent card
 **Contribution ID**:
 A random identifier belonging to one **Contribution**. It says nothing about the rider or the phone.
 _Avoid_: Card ID, upload ID
+
+## Scoring
+
+**ScoringSpec**:
+The rules that say how Time Keeping enduros are scored, in the AMA and Brand X formats. Where a club's or association's rule book says something else, the ScoringSpec wins. The app leaves a few of its rules out on purpose.
+_Avoid_: The spec, the official rules, the rule book
+
+**ScoringCorpus**:
+The posted results of real Time Keeping enduros that the app's scoring is checked against. It is evidence of how cards were scored, not a source of rules: those are in the **ScoringSpec**. It has no **Contributions** in it.
+_Avoid_: Test corpus, official results, the site
