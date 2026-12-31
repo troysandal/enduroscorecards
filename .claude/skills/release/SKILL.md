@@ -1,13 +1,13 @@
 ---
 name: release
-description: Take a new version of Enduro Score Cards from main to ready-to-upload for the App Store and Google Play. Sets the version and build number, runs every check (lint, format, types, unit, Cypress, Maestro on iOS and Android, release builds), updates the release notes, opens the release PR, prepares the native projects, then saves a copy of the uploaded builds, tags what shipped and publishes the GitHub release. The user archives, uploads and submits. Use whenever the user wants to release, ship, cut or prepare a store build, get a version ready for TestFlight or Play Console, bump the build number, or asks whether the app is ready to release. For the "What's New" text alone, use release-notes.
+description: Take a new version of Enduro Score Cards from main to ready-to-upload for the App Store and Google Play. Checks the privacy policy and terms, sets the version and build number, runs every check (lint, format, types, unit, Cypress, Maestro on iOS and Android, release builds), updates the release notes, opens the release PR, prepares the native projects, then saves a copy of the uploaded builds, tags what shipped and publishes the GitHub release. The user archives, uploads and submits. Use whenever the user wants to release, ship, cut or prepare a store build, get a version ready for TestFlight or Play Console, bump the build number, or asks whether the app is ready to release. For the "What's New" text alone, use release-notes.
 ---
 
 # Release
 
 The stores must get exactly the code that was tested. That is what the order below protects: fix the version first, test that commit, and check again after the merge that nothing else came in.
 
-The user merges the PR, archives, uploads and submits. Never merge, sign or upload for them. Asking for a release does cover the commits, the push and the PR described here.
+The user merges the PR, archives, uploads and submits. Never merge, sign or upload for them. Asking for a release does cover the commits, the push and the PR described here for this repo, but not the website (step 1).
 
 ## 1. Agree on what ships
 
@@ -46,14 +46,58 @@ A last number of 0 is left off, as in earlier releases (`set-version` writes 1.3
 
 **Build number**: one counter for both apps that only goes up. It never resets, not even for a new major version, and is never reused. Skipping numbers is fine. When it has to be raised, the next one is the highest of the project, App Store Connect and Play Console, plus 1. A number that is kept must still be higher than both stores' highest. If an unshipped release keeps its build but its version changes, raise the build too, because `set-version` refuses the same number twice.
 
-Then ask, in one go:
+Stop if there is nothing new for users since the last release, or if CI is red on main.
+
+### Check the privacy policy and terms
+
+The policy promises to be updated before a release that changes how the app handles data. So compare the same commits, from the last released build's tag to `origin/main`, with both live pages:
+
+```bash
+for page in privacy terms; do
+  echo "=== $page, live"; curl -fsSL "https://planettroy.com/enduroscorecards/$page/" || echo "FETCH FAILED"
+  echo "=== $page, source"
+  gh api -H 'Accept: application/vnd.github.raw' "repos/troysandal/planettroy/contents/src/enduroscorecards/$page.html?ref=main"
+done
+git diff <last tag> origin/main -- src index.html public vite.config.js android ios package.json capacitor.config.ts DESIGN.md
+git diff --stat <last tag> origin/main -- package-lock.json    # if it changed, look up which app packages did
+```
+
+The live page is what users are promised; the GitHub file is its source. If their text differs, an edit was merged but isn't live: tell the user, and get it live before step 7's list. If a live page can't be fetched, the check hasn't been done: say so, and do it before step 7's list.
+
+Go through every row, reading the changed code itself, because commit titles rarely mention data:
+
+| Look for | Mostly in |
+|---|---|
+| Data that leaves the phone: Feedback, Share, the recovery page's email, any new network use | `src/lib/feedback.ts`, `src/lib/mail.svelte.ts`, `src/lib/share/`, `src/pages/`; new `fetch` calls and URLs anywhere |
+| New files or fields kept on the phone, and what deletes them | `src/db/`, `src/lib/photos.ts` |
+| New permissions, plugins or SDKs, and what they send | `AndroidManifest.xml`, `Info.plist`, `package.json` and its lock file. An update of a package can add some too, such as `timecard-scanner` |
+| Purchases and tips | `src/lib/tips.svelte.ts`, `src/components/TipSheet.svelte` |
+| How scores are calculated, and features turned on or off | `src/lib/scoring/`, `src/lib/SprintUtil.ts`. Also compare the scanner's setting in the build command of step 6 with what the pages say about scanning, even if it didn't change |
+| What `DESIGN.md` says the policy must cover | its "Feedback" section. Check this against the live page even if nothing changed |
+
+Report two things:
+
+- **The pages**: "no changes needed", with the changes you considered for each row, or the suggested edits.
+- **Whether data handling changed**, even if the pages already cover it. Step 7 needs this for the store forms.
+
+Make suggested edits in a new clone, not in the user's own checkout, and leave them uncommitted. If this release already has a clone, use that one:
+
+```bash
+MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+gh repo clone troysandal/planettroy "$MAIN/../planettroy-policy-1.3"
+```
+
+Edit `src/enduroscorecards/privacy.html` and `terms.html` there, following that repo's `AGENTS.md`. Show the user the diff, the path of the clone, and the change in the app behind each edit. Push nothing until the user accepts the edits. Accepting them covers the commit and the push to `main` in step 7, which makes them live. Say so when you ask. Take any edit the user rejects out of the clone right away, so that it can't be pushed with the others. If the release needs that edit, agree on other wording before step 2, because step 7 stops without it.
+
+### Ask the user
+
+Ask in one go:
 
 - **The bullets and the version**: show both, and say which bullet decided the bump.
 - **Where it is going** on each store: TestFlight or the App Store; Internal, Closed or Open testing, or Production. Ask which build is on that track now, because the tracks can be far apart.
 - **The highest build number in App Store Connect and in Play Console**: only the user can see these. In Play Console it is in the App bundle explorer; a track's own page shows only the builds on that track. Xcode has silently raised a taken number at upload before, so the number in the project isn't proof.
-- **Open PRs** that look like they belong in this release. If one is merged, go over the bullets and the version again.
-
-Stop if there is nothing new for users since the last release, or if CI is red on main.
+- **The privacy policy and terms**: the result of the check, and whether they accept the edits, if there are any.
+- **Open PRs** that look like they belong in this release. If one is merged, go over the bullets, the version and the policy check again.
 
 ## 2. Set the version
 
@@ -80,7 +124,7 @@ Run it in the background. It takes about 10 minutes, starts its own dev server, 
 
 Only `PASSED` counts, from a run with no arguments. A step that couldn't run (no simulator, Maestro missing) hasn't passed.
 
-If something fails, read its log and find the cause. Rerun that step alone to tell a flaky test from a real failure, and mention a flaky one in the PR. Don't skip, loosen or quarantine a test to get a release out. Show the user a real failure and what would fix it. A fix changes what ships, so it normally goes to main in its own PR; then rebase the release branch on it, check that the bullets still lead to the same version, and run everything again.
+If something fails, read its log and find the cause. Rerun that step alone to tell a flaky test from a real failure, and mention a flaky one in the PR. Don't skip, loosen or quarantine a test to get a release out. Show the user a real failure and what would fix it. A fix changes what ships, so it normally goes to main in its own PR; then rebase the release branch on it, check that the bullets still lead to the same version, repeat the policy check for the new commits (new or changed edits need the user's approval too), and run everything again.
 
 Report the skipped tests as well as the passed ones. Some are skipped on purpose (screenshots, race cards with a `knownIssue`), so look for a count that has grown.
 
@@ -135,15 +179,25 @@ grep -c '"server"' ios/App/App/capacitor.config.json android/app/src/main/assets
 
 ## 7. Hand over
 
-Give the user this list, filled in:
+**Before the build is uploaded, both live pages must be right for what ships**, whichever step found the gap. If the user accepted edits, publish them now that the release can no longer change:
+
+1. In the clone, run `git pull --ff-only --autostash`, and set the Effective Date of each page you edited to today.
+2. Read `git status` and `git diff`. The pull can leave conflict markers and still succeed. The diff must hold only the edits the user accepted, and the dates. If it holds anything else, show it and ask again.
+3. Commit and push to `main`. The push deploys the site.
+4. Find the deploy of that commit with `gh run list --repo troysandal/planettroy --branch main --commit <full sha>` (it can take a few seconds to appear), and wait for it with `gh run watch <id> --repo troysandal/planettroy --exit-status`. Then fetch the live pages again. They must show the new text and the new date. If the deploy failed, show the user its log.
+
+If a needed edit was rejected or isn't live, stop here and say which gap is left.
+
+Then give the user this list, filled in. Leave out the store forms if data handling didn't change:
 
 1. **On a phone**, try what the automated tests can't: take a photo and choose one, share a card and open Tip Me!. Add anything risky in this release.
-2. **iOS**: `npx cap open ios`, choose Any iOS Device, then Product > Archive > Distribute App. Choose Custom > App Store Connect > Upload and turn off **Manage Version and Build Number**. With it on, Xcode raises a taken build number only in the copy it uploads, so iOS no longer matches Android and the tag. The upload summary must say 1.3 (11). If it shows a higher build, or the upload fails because the number is taken, stop: both apps need a new one.
-3. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release, into the default folder (`android/app/release`), where step 8 looks for it. Upload the `.aab` in Play Console and check that it says 11 (1.3). If signing fails with "Operation not permitted" on the `.jks` file, Android Studio has reused a Gradle daemon started from a terminal, such as by the checks, and macOS doesn't let that one read the Desktop. Find it with `./gradlew --status` in `android/`, stop it if it is idle (ask first if another session started it), and build again.
-4. **What's New**: the text for each track it is going to, ready to paste, with the short version for Play Console.
-5. **After the upload**, update a phone that has the previous build from TestFlight and Play, and check that its saved cards are still there. This needs the store's own build, because a phone can refuse a local build over it.
-6. Don't build again in either program until I have saved the builds: a new one replaces the `.aab` that was uploaded.
-7. Tell me when both are uploaded, so I can save the builds and tag it.
+2. **The store forms**: before uploading, check App Privacy in App Store Connect and Data safety in Play Console against what changed: <the changes in data handling>.
+3. **iOS**: `npx cap open ios`, choose Any iOS Device, then Product > Archive > Distribute App. Choose Custom > App Store Connect > Upload and turn off **Manage Version and Build Number**. With it on, Xcode raises a taken build number only in the copy it uploads, so iOS no longer matches Android and the tag. The upload summary must say 1.3 (11). If it shows a higher build, or the upload fails because the number is taken, stop: both apps need a new one.
+4. **Android**: `npx cap open android`, then Build > Generate Signed App Bundle > release, into the default folder (`android/app/release`), where step 8 looks for it. Upload the `.aab` in Play Console and check that it says 11 (1.3). If signing fails with "Operation not permitted" on the `.jks` file, Android Studio has reused a Gradle daemon started from a terminal, such as by the checks, and macOS doesn't let that one read the Desktop. Find it with `./gradlew --status` in `android/`, stop it if it is idle (ask first if another session started it), and build again.
+5. **What's New**: the text for each track it is going to, ready to paste, with the short version for Play Console.
+6. **After the upload**, update a phone that has the previous build from TestFlight and Play, and check that its saved cards are still there. This needs the store's own build, because a phone can refuse a local build over it.
+7. Don't build again in either program until I have saved the builds: a new one replaces the `.aab` that was uploaded.
+8. Tell me when both are uploaded, so I can save the builds and tag it.
 
 ## 8. Save the builds, tag it and publish the GitHub release
 
@@ -175,4 +229,4 @@ Leave out `--prerelease` if it went to production on either store. When a tagged
 
 `docs/release_notes.md` stays the source: to correct the notes, change it there first, then run `gh release edit`. The repo is public, so don't attach the `.aab`, `.ipa` or `.xcarchive`.
 
-Then remove the release worktree and its branch.
+Then remove the release worktree and its branch, and the website clone if there is one. First check that it has no uncommitted changes and that its commit is on its own `origin/main`.
