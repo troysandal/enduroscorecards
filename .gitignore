@@ -145,4 +145,6 @@ cypress/downloads
 *.key
 # Screenshot harness output
 screenshots/
+# Worktrees hold copies of the source, which Tailwind would scan for class names
+.claude/worktrees/
 .build/

@@ -8,17 +8,20 @@
 # The smoke steps ERASE the app's data on their simulator and emulator (see .maestro/README.md).
 set -uo pipefail
 
-cd "$(git rev-parse --show-toplevel)" || exit 1
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
 
 ALL=(lint format types types-cypress unit e2e build-web smoke-ios release-ios smoke-android release-android)
 if [[ $# -gt 0 ]]; then STEPS=("$@"); else STEPS=("${ALL[@]}"); fi
 for step in "${STEPS[@]}"; do
-  [[ " ${ALL[*]} " == *" $step "* ]] || { echo "check: no step '$step'. Steps: ${ALL[*]}" >&2; exit 2; }
+  known=no
+  for name in "${ALL[@]}"; do [[ $step != "$name" ]] || known=yes; done
+  [[ $known == yes ]] || { echo "check: no step '$step'. Steps: ${ALL[*]}" >&2; exit 2; }
 done
 
-if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
-  echo "check: commit your changes first. The result has to describe a commit." >&2
-  git status --short --untracked-files=no >&2
+if [[ -n $(git status --porcelain) ]]; then
+  echo "check: commit or remove your changes first. The result has to describe a commit." >&2
+  git status --short >&2
   exit 2
 fi
 SHA=$(git rev-parse --short HEAD)
@@ -28,10 +31,15 @@ mkdir -p "$LOGS"
 export ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 # What the stores get: no live-reload server and no scanner, whatever .env or the shell says.
 export CAP_DEV=false VITE_ENABLE_CARD_SCANNER=false
+# These would override this checkout's own .env, or build and test in another mode.
+unset NODE_ENV CERT_KEY_PATH CERT_CRT_PATH
 
 SERVER=""
 stop_server() {
-  [[ -z $SERVER ]] || kill "$SERVER" 2>/dev/null
+  if [[ -n $SERVER ]]; then
+    kill "$SERVER" 2>/dev/null
+    wait "$SERVER" 2>/dev/null
+  fi
   SERVER=""
 }
 trap stop_server EXIT
@@ -49,7 +57,9 @@ e2e() {
     kill -0 "$SERVER" 2>/dev/null || break
     sleep 1
   done
-  if ! curl -skf "https://localhost:$port" >/dev/null; then
+  # If our server stopped, whatever answers on this port isn't this checkout.
+  if ! kill -0 "$SERVER" 2>/dev/null || ! curl -skf "https://localhost:$port" >/dev/null; then
+    stop_server
     echo "The dev server didn't answer on https://localhost:$port. Without cert.key and cert.crt (or a .env"
     echo "that points at them) it serves plain http. Its log:"
     cat "$LOGS/vite.log"
@@ -85,6 +95,7 @@ run() {
     release-ios) release_ios ;;
     smoke-android) npm run test:smoke:android ;;
     release-android) release_android ;;
+    *) echo "No command for step '$1'"; return 1 ;;
   esac
 }
 
@@ -97,9 +108,9 @@ for step in "${STEPS[@]}"; do
 done
 
 # cap sync can rewrite native project files. A change means the commit isn't what was built.
-changed=$(git status --porcelain --untracked-files=no)
+changed=$(git status --porcelain)
 if [[ -n $changed ]]; then
-  printf 'The checks changed tracked files:\n%s\n' "$changed"
+  printf 'The checks left changed or new files:\n%s\n' "$changed"
   FAILED+=(clean-tree)
 fi
 if [[ $(git rev-parse --short HEAD) != "$SHA" ]]; then
