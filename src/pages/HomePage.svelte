@@ -159,7 +159,9 @@
     onDelete={() => {
       const target = menuFor;
       menuFor = null;
-      if (target) onDelete(target.id);
+      if (target) {
+        onDelete(target.id);
+      }
     }}
   />
 {/if}

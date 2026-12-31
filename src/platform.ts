@@ -13,9 +13,10 @@ function detectStandalone(): boolean {
       : false;
   return (
     mq ||
+    // iOS Safari's non-standard flag
     (typeof navigator !== 'undefined' &&
       (navigator as Navigator & { standalone?: boolean }).standalone === true)
-  ); // iOS Safari's non-standard flag
+  );
 }
 
 export const isInstalledPwa = detectStandalone();

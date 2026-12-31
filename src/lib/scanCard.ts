@@ -33,8 +33,9 @@ function isCameraCancel(e: unknown): boolean {
   return (
     error?.code === CameraErrorCode.TakePhotoCancelled ||
     error?.code === CameraErrorCode.ChooseMediaCancelled ||
+    // older iOS rejects with only "User cancelled photos app"
     /cancel/i.test(error?.message ?? '')
-  ); // older iOS rejects with only "User cancelled photos app"
+  );
 }
 
 /** True when the camera can't be used at all (access withdrawn, or no camera hardware). */

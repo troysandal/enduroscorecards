@@ -49,7 +49,9 @@
     aria-disabled={canDelete ? undefined : 'true'}
     class="btn-trash text-sm font-medium bg-keypad-key rounded-md aria-disabled:text-muted-foreground aria-disabled:opacity-50 transition"
     onclick={() => {
-      if (canDelete) onDelete();
+      if (canDelete) {
+        onDelete();
+      }
     }}
   >
     {@html icons.trash}

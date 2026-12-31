@@ -71,8 +71,9 @@
     const v = value;
     const parsed = untrack(() => (isValid() ? parseInt(strValue) : NaN));
     if (Object.is(v, parsed)) {
+      // text already represents v, so do nothing
       return;
-    } // text already represents v, so do nothing
+    }
     strValue = Number.isFinite(v) ? String(v) : ''; // external change, so overwrite the text
   });
 </script>

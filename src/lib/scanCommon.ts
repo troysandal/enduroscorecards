@@ -9,8 +9,9 @@ export async function onScanViewModel(
   source?: PhotoSource,
 ): Promise<boolean> {
   if (viewModel.scanning) {
+    // one scan at a time
     return false;
-  } // one scan at a time
+  }
   if (config.enableScanner) {
     return scan(viewModel);
   } else {

@@ -45,8 +45,9 @@ function expectTargets(
   doc.querySelectorAll(TAPPABLE).forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) {
+      // not displayed
       return;
-    } // not displayed
+    }
     const rule = exempt(el);
     if (rule === 'skip') {
       return;

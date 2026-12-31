@@ -57,8 +57,9 @@
 
   function askSource(fromViewer: boolean): boolean {
     if (viewModel.scanning) {
+      // one scan at a time
       return false;
-    } // one scan at a time
+    }
     retaking = fromViewer;
     pickingSource = true;
     return true;
