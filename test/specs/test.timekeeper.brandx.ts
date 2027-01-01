@@ -5,6 +5,7 @@ import {
   Secret,
   Known,
   Emergency,
+  Finish,
   CheckpointTypes,
   ScoreFormat,
 } from '../../src/models/timekeeper';
@@ -363,6 +364,66 @@ describe('BrandX Time Keeper Enduros', async () => {
       enduro.checkpoints[0]!.drop = true;
       expect(enduro.points).to.equal(0);
       expect(enduro.emergencyPoints).to.equal(0);
+    });
+  });
+
+  describe('Finish Controls', () => {
+    // Row 20. The Secret before the Finish sets the due minute.
+    const finish = (dueMinute: number, minute: number, drop = false) => {
+      const enduro: BrandXEnduro = new BrandXEnduro(20);
+      enduro.checkpoints = [new Secret(dueMinute), new Finish(minute, drop)];
+      return enduro.score;
+    };
+
+    it('Has correct type', () => {
+      expect(new Finish(0).type).to.equal(CheckpointTypes.Finish);
+    });
+
+    // ScoringSpec, not rule text: NETRA VII.A.4 charges any time before the original minute.
+    describe('is free up to 15 minutes before the start minute (ScoringSpec, not rule text)', () => {
+      it.each([
+        [23, 19],
+        [23, 15],
+        [23, 14],
+        [23, 5],
+        [18, 19], // due before the start minute, so after the due minute but still early
+      ])('due %i, Finish at %i', (due, minute) => {
+        const score = finish(due, minute);
+        expect(score.checkScores[1]!.points).to.equal(0);
+        expect(score.disqualified).to.be.false;
+      });
+    });
+
+    // 4 is 16 before the start minute, but only 14 before a due minute of 18
+    it.each([23, 18])('disqualifies at 16 minutes before the start minute, due %i', (due) => {
+      const score = finish(due, 4);
+      expect(score.disqualified).to.be.true;
+      expect(score.scoredChecks).to.equal(1);
+    });
+
+    it.each([
+      [23, 20, 0],
+      [23, 23, 0],
+      [23, 24, 1],
+      [18, 20, 0],
+      [18, 21, 1],
+    ])('scores late like a Known: due %i, Finish at %i -> %i', (due, minute, expected) => {
+      const score = finish(due, minute);
+      expect(score.checkScores[1]!.points).to.equal(expected);
+      expect(score.checkScores[1]!.emergencyPoints).to.equal(0);
+      expect(score.disqualified).to.be.false;
+    });
+
+    it('Rule VII A.7 - DQ at > 1 hour late from starting minute', () => {
+      expect(finish(23, 80).disqualified).to.be.false;
+      expect(finish(23, 81).disqualified).to.be.true;
+    });
+
+    it.each([4, 24])('Does not count when dropped, Finish at %i', (minute) => {
+      const score = finish(23, minute, true);
+      expect(score.points).to.equal(3); // the Secret's
+      expect(score.disqualified).to.be.false;
+      expect(score.scoredChecks).to.equal(2);
     });
   });
 

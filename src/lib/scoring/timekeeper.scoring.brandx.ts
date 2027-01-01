@@ -144,6 +144,9 @@ export class SecretScoring extends TimedScoring {
  * line of scoring.
  */
 export class KnownScoring extends CheckScoring {
+  /** Minutes before the start minute that still count. Any earlier disqualifies. */
+  protected readonly maxEarly: number = 5;
+
   constructor(check: Checkpoint) {
     super(check);
   }
@@ -181,7 +184,7 @@ export class KnownScoring extends CheckScoring {
   /**
    * Two disqualifications:
    *  - more than 60 minutes after the start minute (Rule VII.A.7)
-   *  - more than 5 minutes BEFORE the start minute. NOT in the NETRA rules:
+   *  - more than maxEarly minutes BEFORE the start minute. NOT in the NETRA rules:
    *    since 2013 the early-arrival suspension (VII.B.2) applies only to
    *    Secret and Emergency checks. The ScoringSpec ends the card at a Known
    *    too, measured from the start minute.
@@ -190,7 +193,7 @@ export class KnownScoring extends CheckScoring {
   disqualified(context: ScoreContext): boolean {
     return (
       this.check.minute - context.startingMinute > 60 ||
-      context.startingMinute - this.check.minute > 5
+      context.startingMinute - this.check.minute > this.maxEarly
     );
   }
 }
@@ -198,11 +201,27 @@ export class KnownScoring extends CheckScoring {
 /**
  * Finish Control
  *
- * Scored the same as a Known.  This class is here so ScoreKeeper works.
+ * A Known at the end of the enduro. Scored like a Known, except that arriving up
+ * to 15 minutes before the start minute is free.
+ *
+ * ScoringSpec
+ * Defines the Finish Control and its 15 minutes. Neither is in the NETRA rules:
+ * Rule VII.A.4 penalizes any time recorded before the rider's original minute.
+ * Older posted results scored it as a Known: enter those as a Known.
+ * See docs/rules/timekeeper-scoring.md.
  */
 export class FinishScoring extends KnownScoring {
+  protected readonly maxEarly = 15;
+
   constructor(check: Checkpoint) {
     super(check);
+  }
+
+  points(riderMinute: number, startMinute: number): number {
+    if (this.check.minute < startMinute) {
+      return 0;
+    }
+    return super.points(riderMinute, startMinute);
   }
 }
 
