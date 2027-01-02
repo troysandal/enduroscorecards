@@ -2,10 +2,11 @@
   <defs>
     <pattern id="checkers" width="128" height="128" patternUnits="userSpaceOnUse">
       <rect width="100%" height="100%" fill="white"/>
-      <rect width="64" height="64" fill="yellow"/>
-      <rect x="64" y="64" width="64" height="64" fill="yellow"/>
+      <rect width="64" height="64" fill="black"/>
+      <rect x="64" y="64" width="64" height="64" fill="black"/>
     </pattern>
   </defs>
   <rect width="100%" height="100%" fill="url(#checkers)" />
-  <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="black" style="font-size:488;font-family:Arial;font-weight:600">K</text>
+  <!-- K as a path, so it looks the same without Arial. Its outline starts and ends on the checker grid (y 64 and 448). -->
+  <path d="M116 84H187V237L328 84H424L295 218 431 428H340L245 267 187 323V428H116Z" fill="#ffff00" stroke="black" stroke-width="40" paint-order="stroke" />
 </svg>
