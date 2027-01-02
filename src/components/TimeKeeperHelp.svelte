@@ -16,7 +16,8 @@
       'In AMA National that should be the minute you left, not the minute you arrived. ' +
       'In Brand X, any minute from your original minute up to your due minute is free.',
     [CheckpointTypes.Finish]:
-      'An optional, AMA National thing, only at the end of the race. In AMA National, arriving up to 15 minutes early is free. If used in a Brand X it just scores like a regular Known.',
+      'An optional control, only at the end of the race. Arriving up to 15 minutes before your original minute is free. ' +
+      'In Brand X, any minute from there up to your due minute is free too.',
     [CheckpointTypes.Start]:
       'The start of the race, or of a section after a break. AMA only, not used in BrandX.',
   };

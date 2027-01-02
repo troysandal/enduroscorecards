@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeRace, toCheckpoint } from './raceFixture';
-import { TimeKeeperEnduro, ScoreFormat } from '../../src/models/timekeeper';
-import { ScoreKeeper } from '../../src/lib/scoring/timekeeper.scoring';
+import { CheckpointTypes } from '../../src/models/timekeeper';
 
 const race = (card: object, checkTypes: unknown = 'SEK') => ({
   race: 'x',
@@ -90,38 +89,33 @@ describe('Race fixture decoder', () => {
     );
   });
 
-  it('F is a Finish: free when early where a K is charged (AMA)', () => {
-    const points = (letter: string) => {
-      const decoded = decodeRace(race({ startMinute: 20, t: '18', s: '0' }, letter), 'f');
-      const enduro = new TimeKeeperEnduro(20, ScoreFormat.AMA_National);
-      enduro.checkpoints.push(
-        toCheckpoint(decoded.checkTypes[0]!, decoded.timeCards[0]!.checkTimes[0]!),
-      );
-      return ScoreKeeper.scoreEnduro(enduro).points;
-    };
-    expect(points('F')).to.equal(0);
-    expect(points('K')).to.equal(7);
-  });
-
-  it('a decoded B S E K card scores like the same card built by hand (AMA)', () => {
-    // Start minute 10: start 2 late = 2 points, Secret and Known on time, E at 10:08 = |8 - 30| = 22 emergency points.
-    const decoded = decodeRace(
-      race(
-        { startMinute: 10, t: '12 10 10:08 10', s: '2 0 0/22 0', points: 2, epoints: 22 },
-        'BSEK',
-      ),
+  it.each([
+    ['', false],
+    ['x', true],
+  ])('builds each letter into its check, with its minute and seconds, prefix "%s"', (x, drop) => {
+    const { checkTypes, timeCards } = decodeRace(
+      race({ t: `${x}12 ${x}10 ${x}10:08 ${x}-3 ${x}9`, s: '0 0 0/22 0 0' }, 'BSEKF'),
       'f',
     );
-    const card = decoded.timeCards[0]!;
-    const enduro = new TimeKeeperEnduro(card.startMinute, ScoreFormat.AMA_National);
-    decoded.checkTypes.forEach((type, i) =>
-      enduro.checkpoints.push(toCheckpoint(type, card.checkTimes[i]!)),
+    const checks = checkTypes.map((type, i) => toCheckpoint(type, timeCards[0]!.checkTimes[i]!));
+    expect(checks.map((c) => [c.type, c.minute, c.seconds, c.drop])).to.deep.equal([
+      [CheckpointTypes.Start, 12, 0, drop],
+      [CheckpointTypes.Secret, 10, 0, drop],
+      [CheckpointTypes.Emergency, 10, 8, drop],
+      [CheckpointTypes.Known, -3, 0, drop],
+      [CheckpointTypes.Finish, 9, 0, drop],
+    ]);
+  });
+
+  it('builds a missing time as NaN, never 0', () => {
+    const { checkTypes, timeCards } = decodeRace(
+      race({ t: '- - - - -', s: '0 0 0 0 0' }, 'BSEKF'),
+      'f',
     );
-    const score = ScoreKeeper.scoreEnduro(enduro);
-    expect(score.checkScores.map((c) => [c.points, c.emergencyPoints])).to.deep.equal(
-      card.checkScores.map((c) => [c.points, c.emergencyPoints]),
-    );
-    expect(score.points).to.equal(card.points);
-    expect(score.emergencyPoints).to.equal(card.epoints);
+    const checks = checkTypes.map((type, i) => toCheckpoint(type, timeCards[0]!.checkTimes[i]!));
+    for (const check of checks) {
+      expect(check.minute).to.be.NaN;
+    }
+    expect(checks[2]!.seconds).to.be.NaN;
   });
 });

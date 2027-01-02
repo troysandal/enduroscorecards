@@ -29,7 +29,9 @@ Fixtures are in a compact one-card-per-line format (see "Fixture format" at the 
 - Known columns forced dropped by evidence (`src/overrides.ts`): NETRA 2026 Rocktoberfast #3,
   NETRA 2026 Noble Woods #7 (every rider scored 0 although every time was 10–46 minutes past their own minute) and
   ECEA 2020 Beehive #12 (Step 10).
-- Known columns that are really the Finish Control are typed `F` (`FINISH` in `src/overrides.ts`, Step 11).
+- Known columns that are really the Finish Control are typed `F` (`FINISH` in `src/overrides.ts`, Step 11). In BrandX, keep the
+  final control `K` when the posted results are older ones, which scored it like a Known. Type it `F` only when they gave riders
+  the free 15 minutes early. No BrandX race here has an `F`.
 - A column with no check icon and blank for every rider (NETRA 2022 Black & Blue #8) is a dropped
   Secret; the posted results still count it in Max Chk.
 - An E posted without seconds, or with seconds outside 0–59, is typed `S` for that card only (Steps 2 and 4).

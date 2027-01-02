@@ -19,11 +19,12 @@ The minute on the scorecard is what gets scored. If the arrival time was written
 **BrandX: the due minute moves**
 The racer is due at the first check on their row. After that, they're due on the minute recorded for them at the previous check, whether they were late or early there.
 * **Start Control, Secret, Emergency:** scored against the due minute, with 1 per minute late, and 2 then 5 per minute early. Emergency points are also measured from the due minute.
-* **Known Control and Finish Control (same rule for both):**
+* **Known Control:**
   * Going through anywhere from the original row up to the due minute is 0, so a late racer can make up time here.
-  * Later than the due minute is 1 per minute.
-  * Earlier than the original row is a burn: 2, then 5 per minute, counted from the row. There's no free 15 minutes at a BrandX Finish Control.
-* **Burning out is more than 5 minutes early**, not 15. It's measured from the due minute, or from the row at a Known or Finish Control.
+  * Later than the due minute (or the row, if that is later) is 1 per minute.
+  * Earlier than the original row is a burn: 2, then 5 per minute, counted from the row.
+* **Finish Control:** same as a Known Control, except that up to 15 minutes earlier than the original row is 0. Older posted results scored a BrandX Finish Control exactly like a Known Control, with no free 15 minutes.
+* **Burning out is more than 5 minutes early**, not 15, except at a Finish Control, where it's more than 15. It's measured from the due minute, or from the row at a Known or Finish Control.
 * **Houring out is more than 60 minutes past the original row**, not the due minute.
 
 ⠀Example, row 20:
